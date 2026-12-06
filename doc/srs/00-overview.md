@@ -88,7 +88,7 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 Tài liệu liên quan:
 - [`../api-contract.md`](../api-contract.md): danh sách endpoint (method, path, mô tả). **Nguồn sự thật cho API.**
 - [`../database/sevent_schema.sql`](../database/sevent_schema.sql), `../database/sevent_erd.drawio`: thiết kế CSDL.
-- [`../CONTRIBUTING.md`](../CONTRIBUTING.md): quy ước code, branch, commit, PR, AI-Usage.
+- [`../CONTRIBUTING.md`](../CONTRIBUTING.md): quy ước code, branch, commit, PR, CI.
 - `report-spec.md` (tuần 2): chi tiết công thức báo cáo; phần tối thiểu ở BR file mục 10.
 
 ## 7. Ma trận phân quyền *(đề xuất)*
@@ -141,7 +141,7 @@ Luồng thầy yêu cầu: *Create → Publish → Register → Confirm/Waitlist
 
 **Kịch bản demo end-to-end (theo yêu cầu của thầy):** Participant đăng ký phiên trên FE đã deploy → API ghi DB → Organiser mở dashboard thấy tổng lượt đăng ký tăng 1 → Organiser nhập 1 file XML lỗi (bị từ chối, DB không đổi) rồi 1 file hợp lệ (dashboard tăng tương ứng).
 
-**Quy tắc biên dùng để test và ghi vào AI-Usage:** phiên `capacity = 2` đã có 1 `Confirmed`; người thứ 2 đăng ký → `Confirmed`; người thứ 3 → `Waitlisted` số 1; người thứ 2 hủy → người thứ 3 tự lên `Confirmed` (BR-22, BR-23).
+**Quy tắc biên dùng để test:** phiên `capacity = 2` đã có 1 `Confirmed`; người thứ 2 đăng ký → `Confirmed`; người thứ 3 → `Waitlisted` số 1; người thứ 2 hủy → người thứ 3 tự lên `Confirmed` (BR-22, BR-23).
 
 ## 9. Danh sách use case
 

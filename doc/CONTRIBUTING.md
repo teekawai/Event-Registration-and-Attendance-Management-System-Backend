@@ -45,7 +45,6 @@ Event-Registration-and-Attendance-Management-System-Backend/
 ├── Reports/            # Truy vấn tổng hợp.
 └── Program.cs
 doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, database/, xml/ ...
-AI-Usage/               # Bằng chứng sử dụng AI (mục 10).
 ```
 Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng thêm lớp Repository: service dùng `AppDbContext` trực tiếp (EF Core đã là repository + unit of work).
 
@@ -86,7 +85,7 @@ Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng th�
 ## 8. Test
 - Project test: `SEvent.Tests` (xUnit). Integration test dùng `SEvent.Tests/Infrastructure/SEventApiFactory` (WebApplicationFactory).
 - Mỗi BR có logic phức tạp phải có test: BR-22, BR-23, BR-24, BR-28, BR-29, BR-33, BR-34, BR-52…BR-55. Tên test: `Method_Condition_ExpectedResult`, ví dụ `Register_SessionFull_ReturnsWaitlisted`.
-- Test quy tắc biên (`srs/00-overview.md` mục 8) là bắt buộc và ghi vào AI-Usage.
+- Test quy tắc biên (`srs/00-overview.md` mục 8) là bắt buộc.
 - Coverage: `dotnet test --settings coverage.runsettings --results-directory TestResults` (coverlet), báo cáo bằng `dotnet tool restore && dotnet reportgenerator ...` (lệnh đầy đủ trong skill `contribute`, `references/backend.md`). CI đăng bảng coverage lên job summary. Chưa có ngưỡng tối thiểu; PR thêm logic thì coverage không được giảm.
 - Postman collection lưu ở `doc/postman/`, mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi.
 
@@ -112,7 +111,7 @@ Refs #12
 - `loại`: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`.
 - `phạm vi`: `auth`, `event`, `session`, `registration`, `attendance`, `feedback`, `certificate`, `xml`, `report`, `db`, `seed` (FE thêm `ui`, `layout`, `api`). Bỏ phạm vi được khi thay đổi toàn repo (`ci: ...`).
 - Ví dụ: `feat(registration): auto-promote waitlist on cancellation (BR-23)`.
-- Commit nhỏ, mỗi commit 1 ý. Code do AI gợi ý thì thêm dòng `AI: AI-0xx` ở cuối commit (mục 10).
+- Commit nhỏ, mỗi commit 1 ý.
 - Mỗi người commit bằng tài khoản GitHub của chính mình (`git config user.email` trùng email GitHub), để thầy thấy đóng góp.
 
 ### 9.3 Pull Request
@@ -140,13 +139,9 @@ Refs #12
 - Không tắt/bỏ qua bước CI để PR xanh. Sửa workflow bằng PR loại `ci`. `pr-checks.yml` dùng chung với repo Frontend: sửa thì sửa cả 2 bản cho giống nhau.
 - Repo không bật branch protection: GitHub không tự chặn merge khi CI đỏ, nên người merge phải tự kiểm tra `build` + `pr-lint` xanh và đã có approve.
 
-## 10. Ghi nhận sử dụng AI
-Thầy bắt buộc và chấm 1 điểm cho phần này.
-- Mỗi lần dùng AI cho việc liên quan đến repo: thêm 1 dòng vào `AI-Usage/register.md` với mã `AI-0xx`, ngày, người, công cụ, mục đích, quyết định (Chấp nhận / Sửa / Từ chối / Chỉ để học), commit liên quan.
-- Lưu nguyên prompt và tóm tắt kết quả vào `AI-Usage/prompts/AI-0xx.md`.
+## 10. Dùng AI
 - Code từ AI phải được đọc hiểu, chạy thử, có test trước khi commit; người commit chịu trách nhiệm giải thích được khi bảo vệ.
 - Không đưa mật khẩu, khóa API, chuỗi kết nối, dữ liệu cá nhân thật cho AI.
-- Mỗi người tự ghi lại ít nhất 1 trường hợp AI đề xuất sai hoặc bị nhóm sửa/từ chối (cả nhóm cần ≥ 3).
 
 ## 11. Definition of Done
 Một issue chỉ được đóng khi:
@@ -155,4 +150,3 @@ Một issue chỉ được đóng khi:
 - [ ] Có test cho BR liên quan, CI xanh.
 - [ ] Có ít nhất 1 request mẫu trong Postman collection.
 - [ ] PR đã được review và merge; đã deploy và thử trên môi trường deploy.
-- [ ] Ghi AI-Usage nếu có dùng AI.
