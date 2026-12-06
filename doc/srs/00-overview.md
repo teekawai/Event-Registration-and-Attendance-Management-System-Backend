@@ -75,7 +75,7 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 
 | Mã | Yêu cầu |
 |---|---|
-| NFR-01 | BE: ASP.NET Core Web API (.NET 10) + EF Core + SQL Server. FE: React (JavaScript, không TypeScript) + Vite. Thư viện UI và biểu đồ: chưa chốt. Giao tiếp REST/JSON. |
+| NFR-01 | BE: ASP.NET Core Web API (.NET 10) + EF Core + SQL Server. FE: React (TypeScript) + Vite. Thư viện UI và biểu đồ: chưa chốt. Giao tiếp REST/JSON. |
 | NFR-02 | Triển khai: cả API và FE đều phải deploy; FE gọi API đã deploy, không dùng localhost khi demo. **Nền tảng deploy chưa chốt.** |
 | NFR-03 | Swagger/OpenAPI mô tả đủ mọi endpoint, có nút Authorize cho JWT; bật cả trên bản deploy. |
 | NFR-04 | Validate ở cả FE (trước khi gửi) và BE (bắt buộc, không tin FE). Lỗi trả theo một format chung (ProblemDetails, nhóm sẽ chốt chi tiết). |
@@ -147,7 +147,7 @@ Luồng thầy yêu cầu: *Create → Publish → Register → Confirm/Waitlist
 
 Route, màn hình và chi tiết UI trong các use case là đề xuất; nhóm sẽ chốt sau (UI để sau).
 
-42 chức năng, mỗi chức năng 1 file trong `use-cases/`. Ai làm chức năng nào xem [bản kế hoạch và phân công](https://claude.ai/artifact/EWdcJk1GE3wQmVUKbJ2U58) (chỉ ghi ở đó). "Trạng thái": `Chưa làm` → `Đang làm` → `Xong` (xong = đạt Definition of Done trong CONTRIBUTING mục 11).
+42 chức năng, mỗi chức năng 1 file trong `use-cases/`. Ai làm chức năng nào xem [bản kế hoạch và phân công](../plan.md). "Trạng thái": `Chưa làm` → `Đang làm` → `Xong` (xong = đạt Definition of Done trong CONTRIBUTING mục 11).
 
 | Mã | Tên | File | Trạng thái |
 |---|---|---|---|

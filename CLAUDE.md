@@ -20,6 +20,7 @@ Mục lục đầy đủ: [`doc/README.md`](doc/README.md).
 | Danh sách endpoint (method, path, mô tả) | `doc/api-contract.md` |
 | Bảng, cột, ràng buộc DB | `doc/database/sevent_schema.sql` |
 | Cấu trúc thư mục, quy ước code, git, test, CI | `doc/CONTRIBUTING.md` |
+| Mốc thời gian, ai làm use case nào | `doc/plan.md` |
 
 Khi nhận việc theo mã (ví dụ "làm FR-PA-04"), đọc file use case đó + các BR nó trỏ tới + endpoint tương ứng trong `api-contract.md` **trước khi viết code**.
 
