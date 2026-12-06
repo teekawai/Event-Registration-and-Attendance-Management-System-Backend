@@ -106,4 +106,5 @@ gh pr checks <n> --watch --interval 10
 
 - Red → `gh run view <run-id> --log-failed`, fix, commit, push, repeat.
 - Green → give the user the PR link, CI result with coverage, and remind them: one other member must review and approve, merge with **Squash and merge**, delete the branch afterwards.
+- Suggest a self-review before asking a teammate: open a **new** Claude Code session (not this one, it wrote the code) and run `/review-pr <n>` there.
 - **Never merge the PR yourself.**
