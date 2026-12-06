@@ -48,7 +48,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Ghi mã BR ở chỗ cài đặt (`// BR-23: ...`) và trong commit (`feat(registration): ... (BR-23)`).
 - Viết test cho BR phức tạp (danh sách ở CONTRIBUTING mục 8), tên `Method_Condition_ExpectedResult`. Dùng tiêu chí chấp nhận trong file use case làm test case.
 - Đổi API → sửa `doc/api-contract.md` **trong cùng PR**. Đổi DB → sửa `doc/database/sevent_schema.sql` + thêm migration mới.
-- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng; quy trình branch/PR chưa chốt, xem CONTRIBUTING mục 9).
+- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng). Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
 
 **Không làm:**
 - Không thêm chức năng nằm trong mục "KHÔNG làm" của `00-overview.md` (ví dụ đổi mật khẩu, khóa tài khoản, check-out, thu hồi chứng nhận, gửi email, job nền).
