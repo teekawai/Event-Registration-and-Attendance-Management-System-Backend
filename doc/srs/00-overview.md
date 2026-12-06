@@ -147,7 +147,7 @@ Luồng thầy yêu cầu: *Create → Publish → Register → Confirm/Waitlist
 
 Route, màn hình và chi tiết UI trong các use case là đề xuất; nhóm sẽ chốt sau (UI để sau).
 
-42 chức năng, mỗi chức năng 1 file trong `use-cases/`. Ai làm chức năng nào xem [bản kế hoạch và phân công](https://claude.ai/artifact/EWdcJk1GE3wQmVUKbJ2U58) (chỉ ghi ở đó). "Trạng thái": `Chưa làm` → `Đang làm` → `Xong` (xong = đạt Definition of Done trong CONTRIBUTING mục 11).
+42 chức năng, mỗi chức năng 1 file trong `use-cases/`. Ai làm chức năng nào xem [bản kế hoạch và phân công](../plan.md). "Trạng thái": `Chưa làm` → `Đang làm` → `Xong` (xong = đạt Definition of Done trong CONTRIBUTING mục 11).
 
 | Mã | Tên | File | Trạng thái |
 |---|---|---|---|

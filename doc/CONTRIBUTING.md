@@ -118,7 +118,7 @@ Refs #12
 - Tiêu đề PR theo format commit, ≤ 72 ký tự (CI kiểm tra). Mô tả (tiếng Việt) theo template `.github/pull_request_template.md`: tóm tắt + `Closes #12`, thay đổi chính, FR/BR và PR liên quan, cách kiểm tra (ảnh Swagger/Postman), checklist.
 - Điều kiện merge:
   1. Build và test trên CI xanh.
-  2. Có **ít nhất 1 approve** của người review theo [bản kế hoạch và phân công](https://claude.ai/artifact/EWdcJk1GE3wQmVUKbJ2U58).
+  2. Có **ít nhất 1 approve** của người review theo [bản kế hoạch và phân công](plan.md).
   3. Đã cập nhật tài liệu nếu đổi contract/DB.
 - Người review phải để lại **ít nhất 1 nhận xét cụ thể** (không chỉ "LGTM"), vì thầy chấm bằng chứng peer review. Review trong 24 giờ.
 - PR nhỏ: dưới khoảng 400 dòng thay đổi (không tính migration). Lớn hơn thì tách.
