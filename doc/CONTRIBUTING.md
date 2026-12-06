@@ -45,7 +45,6 @@ Event-Registration-and-Attendance-Management-System-Backend/
 ├── Reports/            # Truy vấn tổng hợp.
 └── Program.cs
 doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, database/, xml/ ...
-AI-Usage/               # Bằng chứng sử dụng AI (mục 10).
 ```
 Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng thêm lớp Repository: service dùng `AppDbContext` trực tiếp (EF Core đã là repository + unit of work).
 
@@ -58,6 +57,8 @@ Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng th�
 - Hằng số role, trạng thái dùng `enum` C# lưu dạng chuỗi (`HasConversion<string>()`), không viết chuỗi rời rạc `"Confirmed"` trong code.
 - Thời gian: luôn `DateTimeOffset.UtcNow` / kiểu `DateTimeOffset` (hoặc `DateTime` Kind=Utc); không dùng `DateTime.Now`. Lấy thời gian qua `TimeProvider` inject để test được BR liên quan thời gian.
 - Comment bằng tiếng Việt hoặc tiếng Anh đều được, nhưng chỉ viết khi giải thích **tại sao**. Chỗ cài đặt một BR thì ghi mã: `// BR-23: tự động đẩy danh sách chờ`.
+- Namespace gốc là `SEvent` (`SEvent.Services`, `SEvent.Controllers`…), dùng file-scoped namespace.
+- Lint: quy tắc trong `.editorconfig` + .NET analyzer (`Directory.Build.props`, `AnalysisLevel=latest-recommended`). CI build với `-warnaserror` nên mọi cảnh báo đều làm đỏ CI. Tắt rule phải ghi lý do trong `.editorconfig`.
 - Chạy `dotnet format` trước khi commit.
 
 ## 5. Database và EF Core
@@ -82,21 +83,24 @@ Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng th�
 - Lỗi vi phạm unique/foreign key của DB (`DbUpdateException`) được middleware đổi thành `409 CONFLICT`, làm lưới an toàn; service vẫn phải kiểm tra trước.
 
 ## 8. Test
-- Project test: `SEvent.Tests` (xUnit), tạo khi viết test đầu tiên.
+- Project test: `SEvent.Tests` (xUnit). Integration test dùng `SEvent.Tests/Infrastructure/SEventApiFactory` (WebApplicationFactory).
 - Mỗi BR có logic phức tạp phải có test: BR-22, BR-23, BR-24, BR-28, BR-29, BR-33, BR-34, BR-52…BR-55. Tên test: `Method_Condition_ExpectedResult`, ví dụ `Register_SessionFull_ReturnsWaitlisted`.
-- Test quy tắc biên (`srs/00-overview.md` mục 8) là bắt buộc và ghi vào AI-Usage.
+- Test quy tắc biên (`srs/00-overview.md` mục 8) là bắt buộc.
+- Coverage: `dotnet test --settings coverage.runsettings --results-directory TestResults` (coverlet), báo cáo bằng `dotnet tool restore && dotnet reportgenerator ...` (lệnh đầy đủ trong skill `contribute`, `references/backend.md`). CI đăng bảng coverage lên job summary. Chưa có ngưỡng tối thiểu; PR thêm logic thì coverage không được giảm.
 - Postman collection lưu ở `doc/postman/`, mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi.
 
-## 9. Git: branch, commit, PR *(chưa chốt, devops chốt sau)*
+## 9. Git: branch, commit, PR, CI
+
+Team Frontend dùng cùng quy ước branch/commit/PR (repo Frontend có `docs/CONTRIBUTING.md` và skill riêng). Claude Code đọc quy trình của repo này qua skill `.claude/skills/contribute/` (gõ `/contribute`).
 
 ### 9.1 Branch
-- `main` luôn chạy được và tự deploy. Không push thẳng lên `main` (branch protection: chưa chốt, devops chốt sau).
+- `main` luôn chạy được và tự deploy. Không push thẳng lên `main` (repo không bật branch protection, mọi người tự tuân thủ).
 - Mỗi issue 1 branch, tách từ `main` mới nhất: `<loại>/<số-issue>-<mô-tả-ngắn>`
   - `feat/12-registration-waitlist`, `fix/30-checkin-timezone`, `docs/5-api-contract`, `chore/8-ci-deploy`.
 - Xóa branch sau khi merge.
 
 ### 9.2 Commit
-Theo [Conventional Commits](https://www.conventionalcommits.org/), mô tả tiếng Việt hoặc tiếng Anh, ngắn gọn, ở thể mệnh lệnh:
+Theo [Conventional Commits](https://www.conventionalcommits.org/), viết **tiếng Anh**, ngắn gọn, ở thể mệnh lệnh (tiêu đề PR cũng tiếng Anh vì Squash merge biến nó thành commit; mô tả PR viết tiếng Việt):
 ```
 <loại>(<phạm vi>): <mô tả>
 
@@ -105,13 +109,13 @@ Theo [Conventional Commits](https://www.conventionalcommits.org/), mô tả ti�
 Refs #12
 ```
 - `loại`: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`.
-- `phạm vi`: `auth`, `event`, `session`, `registration`, `attendance`, `feedback`, `certificate`, `xml`, `report`, `db`, `seed`.
-- Ví dụ: `feat(registration): tự động đẩy danh sách chờ khi hủy (BR-23)`.
-- Commit nhỏ, mỗi commit 1 ý. Code do AI gợi ý thì thêm dòng `AI: AI-0xx` ở cuối commit (mục 10).
+- `phạm vi`: `auth`, `event`, `session`, `registration`, `attendance`, `feedback`, `certificate`, `xml`, `report`, `db`, `seed` (FE thêm `ui`, `layout`, `api`). Bỏ phạm vi được khi thay đổi toàn repo (`ci: ...`).
+- Ví dụ: `feat(registration): auto-promote waitlist on cancellation (BR-23)`.
+- Commit nhỏ, mỗi commit 1 ý.
 - Mỗi người commit bằng tài khoản GitHub của chính mình (`git config user.email` trùng email GitHub), để thầy thấy đóng góp.
 
 ### 9.3 Pull Request
-- Tiêu đề PR theo format commit. Mô tả gồm: issue liên quan (`Closes #12`), làm gì, các FR/BR liên quan, cách test (ảnh Swagger/Postman), mục AI-Usage liên quan nếu có.
+- Tiêu đề PR theo format commit, ≤ 72 ký tự (CI kiểm tra). Mô tả (tiếng Việt) theo template `.github/pull_request_template.md`: tóm tắt + `Closes #12`, thay đổi chính, FR/BR và PR liên quan, cách kiểm tra (ảnh Swagger/Postman), checklist.
 - Điều kiện merge:
   1. Build và test trên CI xanh.
   2. Có **ít nhất 1 approve** của người review theo [bản kế hoạch và phân công](https://claude.ai/artifact/EWdcJk1GE3wQmVUKbJ2U58).
@@ -124,13 +128,20 @@ Refs #12
 - Mỗi việc là 1 issue, có người được assign, nhãn (`backend`, `frontend`, `docs`, `bug`, `feedback`) và milestone (M1 09/12, M2 16/12, M3 23/12).
 - Góp ý cho nhau hằng tuần bằng issue nhãn `feedback`.
 
-## 10. Ghi nhận sử dụng AI
-Thầy bắt buộc và chấm 1 điểm cho phần này.
-- Mỗi lần dùng AI cho việc liên quan đến repo: thêm 1 dòng vào `AI-Usage/register.md` với mã `AI-0xx`, ngày, người, công cụ, mục đích, quyết định (Chấp nhận / Sửa / Từ chối / Chỉ để học), commit liên quan.
-- Lưu nguyên prompt và tóm tắt kết quả vào `AI-Usage/prompts/AI-0xx.md`.
+### 9.5 CI (GitHub Actions)
+| Workflow | Check | Nội dung |
+|---|---|---|
+| `.github/workflows/ci.yml` | `build` | `dotnet restore` → `dotnet format --verify-no-changes` → `dotnet build -c Release -warnaserror` → `dotnet test` + coverage |
+| `.github/workflows/pr-checks.yml` | `pr-lint` | Tiêu đề PR theo Conventional Commits; tên branch `<loại>/<số-issue>-<mô-tả>` |
+
+- Chạy đúng các lệnh trên ở local trước khi push. CI đỏ thì không xin review.
+- Claude Code: `/create-pr` để chuẩn bị và mở PR, `/review-pr <số>` để review PR.
+- Không tắt/bỏ qua bước CI để PR xanh. Sửa workflow bằng PR loại `ci`. `pr-checks.yml` dùng chung với repo Frontend: sửa thì sửa cả 2 bản cho giống nhau.
+- Repo không bật branch protection: GitHub không tự chặn merge khi CI đỏ, nên người merge phải tự kiểm tra `build` + `pr-lint` xanh và đã có approve.
+
+## 10. Dùng AI
 - Code từ AI phải được đọc hiểu, chạy thử, có test trước khi commit; người commit chịu trách nhiệm giải thích được khi bảo vệ.
 - Không đưa mật khẩu, khóa API, chuỗi kết nối, dữ liệu cá nhân thật cho AI.
-- Mỗi người tự ghi lại ít nhất 1 trường hợp AI đề xuất sai hoặc bị nhóm sửa/từ chối (cả nhóm cần ≥ 3).
 
 ## 11. Definition of Done
 Một issue chỉ được đóng khi:
@@ -139,4 +150,3 @@ Một issue chỉ được đóng khi:
 - [ ] Có test cho BR liên quan, CI xanh.
 - [ ] Có ít nhất 1 request mẫu trong Postman collection.
 - [ ] PR đã được review và merge; đã deploy và thử trên môi trường deploy.
-- [ ] Ghi AI-Usage nếu có dùng AI.

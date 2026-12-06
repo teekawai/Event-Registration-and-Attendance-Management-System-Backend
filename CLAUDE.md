@@ -19,7 +19,7 @@ Mục lục đầy đủ: [`doc/README.md`](doc/README.md).
 | Một chức năng cụ thể `FR-xx-nn` | `doc/srs/use-cases/FR-xx-nn-*.md` |
 | Danh sách endpoint (method, path, mô tả) | `doc/api-contract.md` |
 | Bảng, cột, ràng buộc DB | `doc/database/sevent_schema.sql` |
-| Cấu trúc thư mục, quy ước code, git, test, AI-Usage | `doc/CONTRIBUTING.md` |
+| Cấu trúc thư mục, quy ước code, git, test, CI | `doc/CONTRIBUTING.md` |
 
 Khi nhận việc theo mã (ví dụ "làm FR-PA-04"), đọc file use case đó + các BR nó trỏ tới + endpoint tương ứng trong `api-contract.md` **trước khi viết code**.
 
@@ -48,7 +48,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Ghi mã BR ở chỗ cài đặt (`// BR-23: ...`) và trong commit (`feat(registration): ... (BR-23)`).
 - Viết test cho BR phức tạp (danh sách ở CONTRIBUTING mục 8), tên `Method_Condition_ExpectedResult`. Dùng tiêu chí chấp nhận trong file use case làm test case.
 - Đổi API → sửa `doc/api-contract.md` **trong cùng PR**. Đổi DB → sửa `doc/database/sevent_schema.sql` + thêm migration mới.
-- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng; quy trình branch/PR chưa chốt, xem CONTRIBUTING mục 9).
+- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng). Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
 
 **Không làm:**
 - Không thêm chức năng nằm trong mục "KHÔNG làm" của `00-overview.md` (ví dụ đổi mật khẩu, khóa tài khoản, check-out, thu hồi chứng nhận, gửi email, job nền).
@@ -58,13 +58,6 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Không commit secret (chuỗi kết nối, `Jwt:Key`). Không đọc/in giá trị trong user-secrets hay biến môi trường trên server deploy.
 - Không cho phép DTD/external entity khi đọc XML (BR-56).
 - Không push thẳng lên `main`, không `git push --force`.
-
-## Ghi nhận sử dụng AI (bắt buộc, thầy chấm điểm)
-Theo CONTRIBUTING mục 10. Sau mỗi việc có dùng Claude cho repo này, nhắc người dùng (hoặc tự thêm nếu được yêu cầu):
-- 1 dòng trong `AI-Usage/register.md`: mã `AI-0xx`, ngày, người, công cụ, mục đích, quyết định (Chấp nhận / Sửa / Từ chối / Chỉ để học), commit liên quan.
-- Prompt + tóm tắt kết quả trong `AI-Usage/prompts/AI-0xx.md`.
-- Commit có code do AI gợi ý thêm dòng `AI: AI-0xx` ở cuối message.
-- Khi đề xuất của AI bị sửa hoặc từ chối, ghi lại lý do (nhóm cần ≥ 3 trường hợp).
 
 ## Ngôn ngữ
 Người dùng viết tiếng Việt; trả lời bằng tiếng Việt. Tên code (class, biến, endpoint) bằng tiếng Anh theo cột "Code" trong bảng thuật ngữ (`00-overview.md` mục 4). Thông báo lỗi trả cho người dùng (`title`, `detail`) bằng tiếng Việt.
