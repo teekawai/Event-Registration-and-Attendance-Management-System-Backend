@@ -1,0 +1,9 @@
+<!-- Áp dụng cho mọi project trong repo. CI build thêm -warnaserror nên mọi cảnh báo đều làm đỏ CI. -->
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>
