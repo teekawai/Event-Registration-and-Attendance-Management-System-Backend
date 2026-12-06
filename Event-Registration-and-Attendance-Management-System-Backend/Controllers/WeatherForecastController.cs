@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace Event_Registration_and_Attendance_Management_System_Backend.Controllers
+namespace SEvent.Controllers
 {
     [ApiController]
     [Route("[controller]")]

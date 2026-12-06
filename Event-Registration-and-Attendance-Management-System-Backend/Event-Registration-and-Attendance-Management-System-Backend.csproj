@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Event_Registration_and_Attendance_Management_System_Backend</RootNamespace>
+    <RootNamespace>SEvent</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

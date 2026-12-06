@@ -1,4 +1,4 @@
-namespace Event_Registration_and_Attendance_Management_System_Backend
+namespace SEvent
 {
     public class WeatherForecast
     {
