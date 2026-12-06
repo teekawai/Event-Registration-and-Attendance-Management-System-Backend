@@ -12,6 +12,7 @@
 
 ## Luồng thay thế / lỗi
 - 2a. Email thuộc role khác Speaker → `409`.
+- 2c. Email là Speaker do Organiser khác quản lý → `409` (BR-07).
 - 2b. Đã gán vào phiên này → `409`.
 - 2c. Thiếu họ tên/mật khẩu khi tạo mới → `400`.
 
@@ -34,4 +35,5 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 
 ## Tiêu chí chấp nhận
 - [ ] Given gán Speaker vào phiên, Then trang chi tiết sự kiện công khai hiện tên + đơn vị của Speaker ở phiên đó
+- [ ] Given email Speaker do Organiser khác tạo, When gán, Then `409` (BR-07)
 - [ ] Given Speaker đã gán, When gán lại vào cùng phiên, Then `409`

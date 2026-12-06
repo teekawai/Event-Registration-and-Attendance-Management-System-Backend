@@ -8,12 +8,13 @@
 ## Luồng chính
 1. Organiser mở tab Staff, thấy danh sách Staff đã gán.
 2. Bấm "Thêm Staff", nhập email của Staff.
-3. Nếu email đã là tài khoản Staff → gán luôn, không sửa hồ sơ.
+3. Nếu email đã là tài khoản Staff do chính Organiser này quản lý → gán luôn, không sửa hồ sơ.
 4. Nếu chưa có → tạo tài khoản Staff mới (bắt buộc họ tên, mật khẩu), rồi gán.
 5. Gỡ: bấm "Gỡ" → chỉ xóa gán, không xóa tài khoản.
 
 ## Luồng thay thế / lỗi
 - 3a. Email thuộc role khác Staff → `409`.
+- 3c. Email là Staff do Organiser khác quản lý → `409` (BR-07).
 - 3b. Staff đã được gán vào sự kiện này → `409`.
 - 4a. Thiếu họ tên/mật khẩu khi tạo mới, hoặc sai BR-05/06 → `400`.
 
@@ -36,5 +37,6 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 
 ## Tiêu chí chấp nhận
 - [ ] Given email đã thuộc Participant, When thêm làm Staff, Then `409`
+- [ ] Given email Staff do Organiser khác tạo, When thêm, Then `409` (BR-07)
 - [ ] Given gỡ Staff khỏi sự kiện, Then Staff vẫn đăng nhập được nhưng không còn thấy phiên của sự kiện đó
 - [ ] Given email Staff đã có, kèm họ tên khác, When gán, Then tên tài khoản không đổi (BR-07)

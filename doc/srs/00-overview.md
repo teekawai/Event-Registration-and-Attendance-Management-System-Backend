@@ -216,3 +216,4 @@ Route, màn hình và chi tiết UI trong các use case là đề xuất; nhóm 
 | 06/12 | Mỗi email/tài khoản một role; email các role không trùng nhau | Giảm phạm vi, giữ `users.role` đơn (A1) |
 | 06/12 | Xác thực: JWT stateless kèm refresh token (thống nhất với nhóm) | Không cần lưu phiên trên server. Hệ quả: refresh token không thu hồi trước khi hết hạn (BR-03) |
 | 06/12 | Staff/Speaker là tài khoản dùng lại được, định danh bằng email; liên hệ đi qua Organiser | Một người làm nhiều sự kiện, không phải tạo lại tài khoản mỗi lần (BR-07) |
+| 06/12 | Tài khoản Staff/Speaker do Organiser tạo ra quản lý; Organiser khác không gán được | Giữ phạm vi nhỏ, rõ ai chịu trách nhiệm tài khoản (BR-07) |
