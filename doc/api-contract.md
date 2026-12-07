@@ -14,7 +14,7 @@
 
 ### 1.2 Xác thực
 - Gửi access token ở header `Authorization: Bearer <accessToken>`. Endpoint ghi "Public" không cần token.
-- Access token là JWT chứa `sub` (user id), `email`, `name`, `role` (BR-03). Refresh token chỉ dùng cho `POST /auth/refresh` (#3a); gửi refresh token ở header `Authorization` sẽ bị `401`.
+- Access token là JWT chứa `sub` (user id), `email`, `name` và `role` (BR-03); tài khoản nhiều role có `role` là mảng (`srs/00-overview.md` A1). Refresh token chỉ dùng cho `POST /auth/refresh` (#3a); gửi refresh token ở header `Authorization` sẽ bị `401`.
 - Thời hạn *(đề xuất, cấu hình được qua `Jwt:AccessTokenMinutes`, `Jwt:RefreshTokenDays`)*: access token 60 phút, refresh token 7 ngày. Refresh không cấp refresh token mới: hết hạn refresh token thì đăng nhập lại (BR-03).
 - Response của đăng nhập/đăng ký:
   ```json
@@ -23,14 +23,14 @@
     "accessTokenExpiresAt": "2026-12-09T03:00:00+00:00",
     "refreshToken": "eyJ...",
     "refreshTokenExpiresAt": "2026-12-16T02:00:00+00:00",
-    "user": { "id": 12, "email": "an.nguyen@example.com", "fullName": "Nguyễn Văn An", "role": "Participant" }
+    "user": { "id": 12, "email": "an.nguyen@example.com", "fullName": "Nguyễn Văn An", "roles": ["Participant", "Staff"] }
   }
   ```
 
 ### 1.3 Ngày giờ và enum
 - Thời gian là chuỗi ISO 8601 **có offset**, BE luôn trả giờ UTC: `"2026-12-20T01:30:00+00:00"` (A5). FE gửi lên chuỗi có offset (`Z`, `+00:00` hoặc `+07:00` đều được), BE đổi về UTC. Chuỗi không có offset bị `400`.
 - FE hiển thị và lọc theo ngày theo giờ Việt Nam (UTC+7). Tham số lọc theo ngày (`from`, `to`) là ngày `yyyy-MM-dd` theo giờ Việt Nam, bao gồm cả 2 đầu.
-- Enum là chuỗi đúng tên trong code, phân biệt hoa thường: `role` (`Admin`, `Organiser`, `Staff`, `Speaker`, `Participant`), trạng thái sự kiện (`Draft`, `Published`, `RegistrationClosed`, `Completed`, `Cancelled`), trạng thái lượt đăng ký (`Confirmed`, `Waitlisted`, `Cancelled`, `Attended`, `Absent`), nguồn đăng ký (`Web`, `XmlImport`).
+- Enum là chuỗi đúng tên trong code, phân biệt hoa thường: role, trả trong mảng `roles` (`Admin`, `Organiser`, `Staff`, `Speaker`, `Participant`), trạng thái sự kiện (`Draft`, `Published`, `RegistrationClosed`, `Completed`, `Cancelled`), trạng thái lượt đăng ký (`Confirmed`, `Waitlisted`, `Cancelled`, `Attended`, `Absent`), nguồn đăng ký (`Web`, `XmlImport`).
 
 ### 1.4 Lỗi (ProblemDetails)
 Mọi lỗi trả `Content-Type: application/problem+json` theo [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), thêm 3 trường `code`, `errors`, `traceId`:
