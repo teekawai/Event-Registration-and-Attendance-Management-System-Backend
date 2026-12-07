@@ -24,3 +24,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-019 | Đạo | Không đọc lại, yêu cầu đẩy luôn (P25) | Merge | PR này | Đạo đọc lại khi viết reflection |
 | AI-DAO-020 | Tuấn; Đạo; bạn FE (`TooLeizy`) | Tuấn kiểm tra lại #122 sau khi sửa (BR-08, `pageSize`) và approve; Tuấn approve + merge #117. Đạo chọn phương án bảo mật. Bạn FE merge #122 (trên GitHub không có review chính thức của bạn FE, Đạo cho biết bạn ấy đã approve) | Approve / Merge | #117, #122 | Tuấn review lại #119, #120, #124; chạy migration + compose trên SQL Server |
 | AI-DAO-021 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-TUAN-006 | Tuấn | Chọn 3 phương án cho điểm chưa rõ; đọc `report-spec.md` và bảng tính tay; duyệt mô tả PR | Đồng ý | P02, P03; PR của issue #101 | Khải (FE) xác nhận các điểm *(đề xuất)*; đối chiếu với API khi làm #86 |

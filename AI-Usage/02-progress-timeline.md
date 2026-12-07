@@ -171,3 +171,15 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR này.
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 07/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-006 · Đặc tả báo cáo (#101)
+- **Initial state:** BR mục 10 chỉ có phần tối thiểu, trỏ tới `report-spec.md` chưa tồn tại; #86 (API báo cáo) và màn dashboard của Khải cần công thức chi tiết.
+- **AI action:** Claude Code, skill `/contribute`, `/create-pr`, `/ai-usage`, prompt P01–P03.
+- **AI output:** chọn #101 là issue duy nhất không phụ thuộc người khác; hỏi 3 điểm chưa rõ (chứng nhận theo phiên/sự kiện, trend có tính `Cancelled` không, dạng tỷ lệ); viết `doc/srs/report-spec.md`, `doc/database/report-example-data.sql`; phát hiện FR-AD-08 dùng `totalItems` trái contract (`totalCount`).
+- **Human evaluation:** Tuấn chọn cả 3 phương án AI khuyến nghị (P02), đọc spec và bảng tính tay, đồng ý mô tả PR (P03).
+- **Decision:** Accepted.
+- **Implementation:** issue #101, nhánh `docs/101-report-spec`, commit `217a1d8`, `16f1653`.
+- **Verification:** dựng DB tạm trên SQL Server local, chạy schema + dữ liệu ví dụ + 3 khối SQL (4 kiểu nhóm, Organiser, khoảng rỗng, 3 ca drill-down): khớp từng ô bảng tính tay. `dotnet build -c Release -warnaserror` sạch, `dotnet test` 39/39. Chưa đối chiếu với API (chưa có #86); các điểm *(đề xuất)* chưa được Khải (FE) đồng ý.
+- **Reflection:** —
