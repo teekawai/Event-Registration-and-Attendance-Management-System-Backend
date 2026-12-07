@@ -12,3 +12,5 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | Docker / chạy local | Đạo | Viết Dockerfile, compose | Chưa chạy `compose up` thật | #120 · AI-DAO-011 |
 | Thiết kế lại tài khoản/role, phạm vi nền tảng | Đạo (quyết định), cần Tuấn + FE approve | Phân tích, đề xuất, sửa tài liệu | Đối chiếu Project objective | #121, #122 · AI-DAO-012 |
 | Thư mục AI-Usage (khung) | Đạo; Tuấn gom cả nhóm (#103) | Dựng khung, ghi phần của Đạo | Đạo đọc lại | AI-DAO-013 |
+| DB: bảng `user_roles`, tài khoản chưa kích hoạt | Đạo | Viết entity, migration, schema SQL, ERD | Chờ Tuấn review, chưa chạy SQL Server | #124 · AI-DAO-015 |
+| Swagger UI | Đạo | Cấu hình + test | Chờ review | #125 · AI-DAO-017 |

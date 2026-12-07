@@ -101,3 +101,53 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR `docs(ai)` này.
 - **Verification:** prompt log đối chiếu với lịch sử phiên; không chứa email, mật khẩu, khóa.
 - **Reflection:** —
+
+### AI-DAO-015 · Migration `user_roles`
+- **Initial state:** plan thiết kế tài khoản (#121) đã được Đạo duyệt; DB còn `users.role` đơn và `managed_by_id`.
+- **AI action:** Claude Code, P16b.
+- **AI output:** entity `UserRole`, migration `UserRolesAndActivation`, `sevent_schema.sql` sinh lại, ERD thêm bảng `user_roles`.
+- **Human evaluation:** Chưa – chờ Tuấn review #124.
+- **Decision:** Deferred – chờ review và chạy migration thật.
+- **Implementation:** PR #124.
+- **Verification:** build, 4 test, `has-pending-model-changes` sạch. Migration do EF sinh xóa cột `role` trước khi chép dữ liệu; AI tự phát hiện và sắp lại. **Chưa** chạy trên SQL Server.
+- **Reflection:** —
+
+### AI-DAO-016 · `ICurrentUser` nhiều role
+- **Initial state:** `ICurrentUser.Role` chỉ đọc 1 role, trái thiết kế nhiều role (#121).
+- **AI action:** Claude Code, P16b.
+- **AI output:** `Roles`, `IsInRole(Role)`; test tài khoản `Participant` + `Staff`.
+- **Human evaluation:** Chưa – Tuấn đã approve #118 trước commit này.
+- **Decision:** Deferred – chờ Tuấn xem lại.
+- **Implementation:** commit `ca13e13` trên PR #118.
+- **Verification:** 30/30 test.
+- **Reflection:** —
+
+### AI-DAO-017 · Swagger mọi môi trường
+- **Initial state:** chỉ có `/openapi/v1.json` khi Development, đề và NFR-03 yêu cầu Swagger trên bản deploy.
+- **AI action:** Claude Code, P16b.
+- **AI output:** `MapOpenApi()` ở mọi môi trường + Swagger UI tại `/swagger`; test Production.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred – chờ review.
+- **Implementation:** PR #125.
+- **Verification:** 6/6 test, CI xanh.
+- **Reflection:** —
+
+### AI-DAO-018 · Xử lý review #117, #118
+- **Initial state:** Tuấn review #117 (Comment: thời hạn token phải nằm ở BR-03, hỏi shape của refresh) và approve #118 (2 điểm: tràn số khi phân trang, lỗi SQL 547).
+- **AI action:** Claude Code, skill `fix-pr`, P20–P23.
+- **AI output:** bảng xử lý 4 thread; khi Đạo yêu cầu phân tích sâu hơn (P21), AI mở rộng mục 4 (tách 3 trường hợp của lỗi 547 thay vì chỉ CHECK, hàm thuần `DbConflictClassifier` để test được) và giải thích vì sao không dùng `[Range]` cho trang và không xoay vòng refresh token. 5 commit, trả lời 4 thread.
+- **Human evaluation:** Đạo yêu cầu phân tích sâu hơn trước khi đồng ý (P21), duyệt kế hoạch (P22), duyệt nội dung trả lời và cho push (P23).
+- **Decision:** Accepted.
+- **Implementation:** `cf0d669`, `a543c86` (#117); `7a6c94e`, `c25d1c5` (#118); `46f95c6` (#119).
+- **Verification:** format, build `-warnaserror`; 37 test (#118), 45 test (#119); CI xanh #117, #118. Chờ Tuấn review lại.
+- **Reflection:** —
+
+### AI-DAO-019 · Ghi AI-Usage bằng skill
+- **Initial state:** các việc AI-DAO-015…018 chưa được ghi.
+- **AI action:** Claude Code, skill `ai-usage`, P24–P25.
+- **AI output:** các dòng mới ở 7 file; cập nhật kiểm chứng của AI-DAO-008, 009, 013.
+- **Human evaluation:** Đạo không xác nhận từng dòng, yêu cầu đẩy luôn (P25). AI không push thẳng `main` vì là quy tắc cứng (CONTRIBUTING 0.1), thay bằng ngoại lệ merge ngay cho PR chỉ đổi `AI-Usage/`.
+- **Decision:** Modified.
+- **Implementation:** PR này.
+- **Verification:** `grep` không có dữ liệu nhạy cảm.
+- **Reflection:** —
