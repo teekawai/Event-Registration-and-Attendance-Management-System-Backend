@@ -12,9 +12,6 @@ namespace SEvent.Middleware;
 public sealed partial class AppExceptionHandler(IProblemDetailsService problemDetails, ILogger<AppExceptionHandler> logger)
     : IExceptionHandler
 {
-    // SQL Server: 2601/2627 trùng unique, 547 vi phạm FK hoặc CHECK
-    private static readonly int[] ConstraintErrorNumbers = [2601, 2627, 547];
-
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
@@ -27,13 +24,13 @@ public sealed partial class AppExceptionHandler(IProblemDetailsService problemDe
                 Title = app.Message,
                 Extensions = { ["code"] = app.Code, ["errors"] = app.Errors },
             },
-            // Lưới an toàn khi service chưa kiểm tra trùng/đang dùng trước khi ghi (CONTRIBUTING mục 7)
-            DbUpdateException { InnerException: SqlException sql } when ConstraintErrorNumbers.Contains(sql.Number) => new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Dữ liệu bị trùng hoặc đang được sử dụng.",
-                Extensions = { ["code"] = ErrorCodes.Conflict },
-            },
+            DbUpdateException { InnerException: SqlException sql }
+                when DbConflictClassifier.ConflictTitle(sql.Number, sql.Message) is { } title => new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = title,
+                    Extensions = { ["code"] = ErrorCodes.Conflict },
+                },
             BadHttpRequestException bad => new ProblemDetails
             {
                 Status = bad.StatusCode,

@@ -58,6 +58,20 @@ public class PagingTests
     }
 
     [Fact]
+    public async Task ToPagedResultAsync_HugePage_ReturnsEmptyWithoutOverflow()
+    {
+        await using var db = await CreateDbAsync(3);
+
+        // (30000000 - 1) * 100 vượt int.MaxValue
+        var result = await db.Venues.ApplySort(null, VenueSorts, "name")
+            .ToPagedResultAsync(new PagedRequest { Page = 30_000_000, PageSize = 100 }, CancellationToken.None);
+
+        Assert.Empty(result.Items);
+        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(30_000_000, result.Page);
+    }
+
+    [Fact]
     public async Task ApplySort_DescendingField_OrdersDescending()
     {
         await using var db = await CreateDbAsync(5);

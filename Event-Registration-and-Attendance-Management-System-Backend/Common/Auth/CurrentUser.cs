@@ -7,19 +7,27 @@ namespace SEvent.Common.Auth;
 
 public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
+    private IReadOnlySet<Role>? _roles;
+
     private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
 
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
 
     public int Id => int.TryParse(Find(JwtClaimNames.Subject), NumberStyles.None, CultureInfo.InvariantCulture, out var id)
         ? id
-        : throw Unauthenticated();
+        : throw new AppException(ErrorCodes.Unauthorized, "Bạn cần đăng nhập để tiếp tục.");
 
-    public Role Role => Enum.TryParse<Role>(Find(JwtClaimNames.Role), ignoreCase: false, out var role)
-        ? role
-        : throw Unauthenticated();
+    // A1: claim "role" lặp lại cho mỗi role của tài khoản
+    public IReadOnlySet<Role> Roles => _roles ??= IsAuthenticated
+        ? Principal!.FindAll(JwtClaimNames.Role)
+            .Select(c => Enum.TryParse<Role>(c.Value, ignoreCase: false, out var role) ? role : (Role?)null)
+            .OfType<Role>()
+            .ToHashSet()
+        : new HashSet<Role>();
 
-    public bool IsAdmin => IsAuthenticated && Find(JwtClaimNames.Role) == AppRoles.Admin;
+    public bool IsInRole(Role role) => Roles.Contains(role);
+
+    public bool IsAdmin => IsInRole(Role.Admin);
 
     public void EnsureOwnerOrAdmin(int ownerId)
     {
@@ -30,7 +38,4 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     }
 
     private string? Find(string claim) => IsAuthenticated ? Principal!.FindFirst(claim)?.Value : null;
-
-    private static AppException Unauthenticated() =>
-        new(ErrorCodes.Unauthorized, "Bạn cần đăng nhập để tiếp tục.");
 }

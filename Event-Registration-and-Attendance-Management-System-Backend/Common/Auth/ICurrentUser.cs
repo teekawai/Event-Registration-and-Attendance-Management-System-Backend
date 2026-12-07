@@ -10,8 +10,10 @@ public interface ICurrentUser
     /// <summary>Id người dùng; ném <c>401</c> nếu chưa đăng nhập.</summary>
     int Id { get; }
 
-    /// <summary>Role người dùng; ném <c>401</c> nếu chưa đăng nhập.</summary>
-    Role Role { get; }
+    /// <summary>Các role của tài khoản (A1: một tài khoản có thể nhiều role). Rỗng nếu chưa đăng nhập.</summary>
+    IReadOnlySet<Role> Roles { get; }
+
+    bool IsInRole(Role role);
 
     bool IsAdmin { get; }
 

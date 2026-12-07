@@ -51,8 +51,16 @@ public static class QueryablePagingExtensions
         ArgumentNullException.ThrowIfNull(request);
 
         var total = await query.CountAsync(ct);
+
+        // Tính bằng long để page lớn không tràn int; trang vượt quá thì rỗng, không lỗi (api-contract.md mục 1.5)
+        var offset = (long)(request.Page - 1) * request.PageSize;
+        if (offset >= total)
+        {
+            return new PagedResult<T>([], request.Page, request.PageSize, total);
+        }
+
         var items = await query
-            .Skip((request.Page - 1) * request.PageSize)
+            .Skip((int)offset)
             .Take(request.PageSize)
             .ToListAsync(ct);
 

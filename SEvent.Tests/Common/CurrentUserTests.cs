@@ -8,7 +8,7 @@ namespace SEvent.Tests.Common;
 
 public class CurrentUserTests
 {
-    private static CurrentUser Create(int? id, string? role)
+    private static CurrentUser Create(int? id, params string[] roles)
     {
         var claims = new List<Claim>();
         if (id is not null)
@@ -16,10 +16,7 @@ public class CurrentUserTests
             claims.Add(new Claim("sub", id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
 
-        if (role is not null)
-        {
-            claims.Add(new Claim("role", role));
-        }
+        claims.AddRange(roles.Select(r => new Claim("role", r)));
 
         var identity = claims.Count == 0 ? new ClaimsIdentity() : new ClaimsIdentity(claims, "Bearer");
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
@@ -33,19 +30,31 @@ public class CurrentUserTests
 
         Assert.True(user.IsAuthenticated);
         Assert.Equal(7, user.Id);
-        Assert.Equal(Role.Organiser, user.Role);
+        Assert.Equal([Role.Organiser], user.Roles);
         Assert.False(user.IsAdmin);
     }
 
     [Fact]
     public void Id_Anonymous_ThrowsUnauthorized()
     {
-        var user = Create(null, null);
+        var user = Create(null);
 
         var ex = Assert.Throws<AppException>(() => user.Id);
 
         Assert.Equal(ErrorCodes.Unauthorized, ex.Code);
         Assert.False(user.IsAuthenticated);
+        Assert.Empty(user.Roles);
+    }
+
+    [Fact]
+    public void Roles_ParticipantAlsoStaff_HasBothRoles()
+    {
+        var user = Create(9, "Participant", "Staff");
+
+        Assert.True(user.IsInRole(Role.Participant));
+        Assert.True(user.IsInRole(Role.Staff));
+        Assert.False(user.IsInRole(Role.Organiser));
+        Assert.False(user.IsAdmin);
     }
 
     [Fact]
