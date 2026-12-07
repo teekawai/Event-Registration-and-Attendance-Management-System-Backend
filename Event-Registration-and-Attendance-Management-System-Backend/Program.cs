@@ -1,15 +1,35 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SEvent.Common.Auth;
+using SEvent.Common.Json;
+using SEvent.Middleware;
 using SEvent.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options =>
+        // DTO tự khai báo [Required] kèm thông báo tiếng Việt, không dùng [Required] ngầm tiếng Anh
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    .AddJsonOptions(options =>
+    {
+        // api-contract.md mục 1.3: enum dạng chuỗi, thời gian ISO 8601 có offset, trả UTC
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter());
+    });
+
+// api-contract.md mục 1.4: mọi lỗi trả ProblemDetails có code/errors/traceId
+builder.Services.AddAppProblemDetails();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 // Chuỗi kết nối lấy từ user-secrets (local) hoặc biến môi trường ConnectionStrings__Default (deploy)
 builder.Services.AddDbContext<AppDbContext>(options => options
@@ -40,6 +60,8 @@ var jwtKey = jwt["Key"] ?? throw new InvalidOperationException("Missing config: 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Giữ tên claim JWT gốc (sub, role...) thay vì map sang ClaimTypes dài của .NET
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -49,7 +71,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtClaimNames.Name,
+            RoleClaimType = JwtClaimNames.Role,
         };
     });
 builder.Services.AddAuthorization();
@@ -65,6 +89,10 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+// 401/403/404... không có body thì cũng trả ProblemDetails
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
