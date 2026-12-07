@@ -76,6 +76,10 @@ dotnet reportgenerator -reports:'TestResults/**/coverage.cobertura.xml' -targetd
 
 All must pass. Note the line coverage from `TestResults/coverage-report/SummaryGithub.md` for the description and compare with `main` if the PR adds logic (coverage must not drop).
 
+## 6a. AI usage
+
+If Claude helped with this work (it usually did), run `/ai-usage` now: entries go into the same PR as a separate `docs(ai): ...` commit. Show the new rows to the user and let them correct the human parts before committing.
+
 ## 7. Title and description
 
 - Title: Conventional Commits, ≤ 72 chars, describes the whole PR (it becomes the squash commit). Usually derived from the issue, e.g. `feat(registration): register for sessions with waitlist (BR-22, BR-23)`.
