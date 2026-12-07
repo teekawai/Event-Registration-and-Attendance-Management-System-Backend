@@ -65,10 +65,14 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// NFR-03: OpenAPI + Swagger UI bật ở mọi môi trường, kể cả bản deploy
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
 {
-    app.MapOpenApi();
-}
+    options.SwaggerEndpoint("/openapi/v1.json", "SEvent API v1");
+    options.RoutePrefix = "swagger";
+    options.DocumentTitle = "SEvent API";
+});
 
 app.UseHttpsRedirection();
 
