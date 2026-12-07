@@ -17,13 +17,13 @@
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `q` | string |  | Tìm trong họ tên, email |
-| `role` | Role |  | Lọc theo role |
+| `role` | Role |  | Lọc tài khoản **có** role này (tài khoản nhiều role xuất hiện ở mọi bộ lọc tương ứng) |
 | `sort` | string |  | `fullName`, `email`, `createdAt`, thêm `-` để giảm dần |
 | `page, pageSize` | int |  | Mặc định 1, 20; tối đa 100 |
 
 ## Giao diện (web)
 - Trang: `/admin/users`
-- Bảng: họ tên, email, role, đơn vị, SĐT, ngày tạo. Nút "Tạo Organiser" (FR-AD-02).
+- Bảng: họ tên, email, các role, đơn vị, SĐT, đã kích hoạt hay chưa, ngày tạo. Nút "Tạo Organiser" (FR-AD-02).
 
 ## API
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).

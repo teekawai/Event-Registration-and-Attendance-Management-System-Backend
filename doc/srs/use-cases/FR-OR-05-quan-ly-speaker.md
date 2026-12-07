@@ -7,22 +7,20 @@
 
 ## Luồng chính
 1. Organiser mở 1 phiên trong tab Phiên, xem danh sách Speaker của phiên.
-2. Thêm Speaker theo email, giống FR-OR-04, gán vào **phiên**.
+2. Thêm Speaker theo email, giống FR-OR-04 (tài khoản đã có thì gán + thêm role `Speaker`; chưa có thì tạo tài khoản chưa kích hoạt `Participant` + `Speaker`), gán vào **phiên**.
 3. Gỡ Speaker khỏi phiên (không xóa tài khoản).
 
 ## Luồng thay thế / lỗi
-- 2a. Email thuộc role khác Speaker → `409`.
-- 2c. Email là Speaker do Organiser khác quản lý → `409` (BR-07).
-- 2b. Đã gán vào phiên này → `409`.
-- 2c. Thiếu họ tên/mật khẩu khi tạo mới → `400`.
+- 2a. Email thuộc tài khoản `Admin`/`Organiser` → `409 CONFLICT`.
+- 2b. Đã gán vào phiên này → `409 CONFLICT`.
+- 2c. Email chưa có tài khoản mà thiếu họ tên → `400`.
 
 ## Dữ liệu
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `email` | string | ✓ | Email hợp lệ, duy nhất toàn hệ thống (BR-01) |
-| `fullName` | string | Khi tạo mới | BR-06 |
-| `password` | string | Khi tạo mới | BR-05 |
-| `phone, organization` | string |  | `organization` hiện ở trang công khai (ví dụ "FPT Software") |
+| `fullName` | string | Khi email chưa có tài khoản | BR-06; bị bỏ qua nếu tài khoản đã có |
+| `phone, organization` | string |  | Chỉ dùng khi tạo mới; `organization` hiện ở trang công khai (ví dụ "FPT Software") |
 
 ## Giao diện (web)
 - Phần "Diễn giả" trong chi tiết phiên, tab "Phiên" của `/organiser/events/:id`.
@@ -35,5 +33,6 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 
 ## Tiêu chí chấp nhận
 - [ ] Given gán Speaker vào phiên, Then trang chi tiết sự kiện công khai hiện tên + đơn vị của Speaker ở phiên đó
-- [ ] Given email Speaker do Organiser khác tạo, When gán, Then `409` (BR-07)
+- [ ] Given Speaker đã nói ở sự kiện của Organiser khác, When gán vào phiên của mình, Then được gán (BR-07)
+- [ ] Given Speaker là tài khoản cá nhân, Then người đó vẫn đăng ký tham dự phiên khác được
 - [ ] Given Speaker đã gán, When gán lại vào cùng phiên, Then `409`

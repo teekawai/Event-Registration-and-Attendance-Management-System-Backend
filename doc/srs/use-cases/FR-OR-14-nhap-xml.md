@@ -10,7 +10,7 @@
 2. Chọn file và bấm "Nhập".
 3. BE kiểm tra bước 1: cú pháp + XSD, gom mọi lỗi.
 4. BE kiểm tra bước 2: nghiệp vụ (BR-53…BR-55) trên toàn file, gom mọi lỗi.
-5. Không lỗi → ghi toàn bộ trong 1 transaction (`source = XmlImport`, tạo tài khoản Participant cho email mới), trả số lượt đã nhập và số tài khoản tạo mới.
+5. Không lỗi → ghi toàn bộ trong 1 transaction (`source = XmlImport`, email mới tạo tài khoản Participant **chưa kích hoạt**, BR-54), trả số lượt đã nhập và số tài khoản tạo mới.
 
 ## Luồng thay thế / lỗi
 - 2a. File > 2 MB, > 2000 dòng hoặc không phải XML → `400 XML_INVALID`, `stage: Schema`, 1 lỗi `line: 0` (BR-56).
@@ -22,7 +22,7 @@
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `file` | multipart file | ✓ | XML theo `registrations.xsd`, ≤ 2 MB, ≤ 2000 dòng `<registration>` |
-| `email, fullName, phone` | string | ✓ (trừ phone) | Như BR-05/06; email role khác Participant là lỗi |
+| `email, fullName, phone` | string | ✓ (trừ phone) | Như BR-06; email của tài khoản `Admin`/`Organiser` là lỗi (BR-54) |
 | `categoryName, eventId, sessionId, sessionStartAt` |  | ✓ | Phải khớp DB (BR-53) |
 | `status` | string | ✓ | Chỉ `Confirmed` hoặc `Waitlisted` (BR-54) |
 
