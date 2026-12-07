@@ -12,8 +12,8 @@ public sealed class JwtOptions
 
     public string Key { get; set; } = string.Empty;
 
-    /// <summary>BR-03: thời hạn chưa chốt, giá trị đề xuất ở api-contract.md mục 1.2.</summary>
-    public int AccessTokenMinutes { get; set; } = 60;
+    /// <summary>BR-03: access token 15 phút, refresh token 7 ngày.</summary>
+    public int AccessTokenMinutes { get; set; } = 15;
 
     public int RefreshTokenDays { get; set; } = 7;
 
