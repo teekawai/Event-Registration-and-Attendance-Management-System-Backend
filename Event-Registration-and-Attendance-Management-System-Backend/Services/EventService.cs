@@ -27,18 +27,19 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        // Admin thấy mọi sự kiện, Organiser thấy mọi sự kiện của mình, còn lại chỉ sự kiện công khai (BR-15)
+        // Admin thấy mọi sự kiện; Organiser thấy mọi sự kiện của mình và sự kiện công khai của người khác;
+        // còn lại chỉ sự kiện công khai (BR-15)
         if (currentUser.IsAdmin)
         {
-            return events.ListAsync(query, null, query.OrganiserId, ct);
+            return events.ListAsync(query, null, query.OrganiserId, null, ct);
         }
 
         if (currentUser.IsInRole(Role.Organiser))
         {
-            return events.ListAsync(query, null, currentUser.Id, ct);
+            return events.ListAsync(query, PublicStatuses, null, currentUser.Id, ct);
         }
 
-        return events.ListAsync(query, PublicStatuses, null, ct);
+        return events.ListAsync(query, PublicStatuses, null, null, ct);
     }
 
     public async Task<EventDetailDto> GetAsync(int id, CancellationToken ct)

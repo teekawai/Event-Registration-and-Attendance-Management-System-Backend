@@ -178,14 +178,15 @@ public sealed class EventServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ListAsync_Organiser_ReturnsOnlyOwnEventsInAnyStatus()
+    public async Task ListAsync_Organiser_ReturnsOwnEventsInAnyStatusAndOthersPublic()
     {
         var own = SeedEvent(EventStatus.Draft);
-        SeedEvent(EventStatus.Published, OtherOrganiserId);
+        var othersPublished = SeedEvent(EventStatus.Published, OtherOrganiserId);
+        SeedEvent(EventStatus.Draft, OtherOrganiserId);
 
         var result = await Service(Organiser).ListAsync(new EventQuery(), CancellationToken.None);
 
-        Assert.Equal(own.Id, Assert.Single(result.Items).Id);
+        Assert.Equal([own.Id, othersPublished.Id], result.Items.Select(e => e.Id).Order());
     }
 
     [Fact]

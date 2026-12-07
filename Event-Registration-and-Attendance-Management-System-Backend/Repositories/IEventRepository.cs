@@ -7,11 +7,12 @@ namespace SEvent.Repositories;
 public interface IEventRepository
 {
     /// <summary>
-    /// Danh sách đã lọc theo <paramref name="query"/>. <paramref name="statuses"/> giới hạn phạm vi theo role (BR-15);
+    /// Danh sách đã lọc theo <paramref name="query"/>. <paramref name="statuses"/> giới hạn phạm vi theo role (BR-15),
+    /// trừ sự kiện của <paramref name="ownerId"/> (lấy mọi trạng thái);
     /// <paramref name="organiserId"/> khác null thì chỉ lấy sự kiện của Organiser đó.
     /// </summary>
     Task<PagedResult<EventListItemDto>> ListAsync(
-        EventQuery query, IReadOnlyCollection<EventStatus>? statuses, int? organiserId, CancellationToken ct);
+        EventQuery query, IReadOnlyCollection<EventStatus>? statuses, int? organiserId, int? ownerId, CancellationToken ct);
 
     Task<EventDetailDto?> GetDetailAsync(int id, CancellationToken ct);
 

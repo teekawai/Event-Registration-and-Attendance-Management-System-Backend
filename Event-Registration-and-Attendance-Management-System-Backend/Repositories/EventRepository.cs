@@ -20,14 +20,16 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
     };
 
     public async Task<PagedResult<EventListItemDto>> ListAsync(
-        EventQuery query, IReadOnlyCollection<EventStatus>? statuses, int? organiserId, CancellationToken ct)
+        EventQuery query, IReadOnlyCollection<EventStatus>? statuses, int? organiserId, int? ownerId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(query);
 
         var events = db.Events.AsNoTracking();
         if (statuses is not null)
         {
-            events = events.Where(e => statuses.Contains(e.Status));
+            events = ownerId is null
+                ? events.Where(e => statuses.Contains(e.Status))
+                : events.Where(e => statuses.Contains(e.Status) || e.OrganiserId == ownerId);
         }
 
         if (organiserId is not null)
