@@ -216,7 +216,7 @@ Tuần 1 xong hàng rào và đăng nhập được trên bản deploy, tuần 2
 
 Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì sửa thẳng vào file này qua PR.
 
-- [ ] (H2, hạn 07/12) Format lỗi, phân trang, enum, ngày giờ chung cho mọi API
+- [x] (H2, hạn 07/12) Format lỗi, phân trang, enum, ngày giờ chung cho mọi API: chốt ở `api-contract.md` mục 1
 - [ ] Ai giữ nhóm use case nào trong mỗi cặp (đã chốt chia theo tầng)
 - [ ] Ngày M1, M2, M3
 - [ ] Nền tảng deploy cho API, FE và SQL Server

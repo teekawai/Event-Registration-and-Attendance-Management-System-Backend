@@ -78,7 +78,7 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 | NFR-01 | BE: ASP.NET Core Web API (.NET 10) + EF Core + SQL Server. FE: React (TypeScript) + Vite. Thư viện UI và biểu đồ: chưa chốt. Giao tiếp REST/JSON. |
 | NFR-02 | Triển khai: cả API và FE đều phải deploy; FE gọi API đã deploy, không dùng localhost khi demo. **Nền tảng deploy chưa chốt.** |
 | NFR-03 | Swagger/OpenAPI mô tả đủ mọi endpoint, có nút Authorize cho JWT; bật cả trên bản deploy. |
-| NFR-04 | Validate ở cả FE (trước khi gửi) và BE (bắt buộc, không tin FE). Lỗi trả theo một format chung (ProblemDetails, nhóm sẽ chốt chi tiết). |
+| NFR-04 | Validate ở cả FE (trước khi gửi) và BE (bắt buộc, không tin FE). Lỗi trả theo một format chung (ProblemDetails, `api-contract.md` mục 1.4). |
 | NFR-05 | Xử lý exception tập trung (middleware), không trả stack trace ra ngoài. Mã HTTP đúng ngữ nghĩa (400/401/403/404/409/422/500). |
 | NFR-06 | Bảo mật: mật khẩu BCrypt; xác thực JWT stateless có refresh token (BR-03), khóa ký lấy từ biến môi trường; CORS chỉ cho domain FE; không commit secret; chống XXE (BR-56). |
 | NFR-07 | Danh sách có phân trang mặc định 10, tối đa 100 bản ghi/trang. API danh sách trả trong < 1 giây với dữ liệu seed. |

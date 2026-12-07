@@ -39,7 +39,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Quy tắc **cứng** (CONTRIBUTING 0.1) không có ngoại lệ; còn lại là **mặc định**, được lệch nếu ghi lý do trong PR (`Lệch quy ước: ... vì ...`). Quyết định theo mức ảnh hưởng (CONTRIBUTING 0.2): trong module mình thì tự quyết; phần dùng chung (`Program.cs`, `Models/`, `Common/`, `Middleware/`, cấu trúc thư mục, package, mẫu kiến trúc, project mới, CI) cần 1 người bị ảnh hưởng approve, không cần cả nhóm.
 - 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). `Middleware/` chứa middleware dùng chung. Đổi mẫu cho cả project là thay đổi dùng chung, PR riêng.
 - `Entities/` ánh xạ bảng; `Dtos/` theo trường dữ liệu trong use case; không trả entity ra controller.
-- Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware trong `Middleware/` chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
+- Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware trong `Middleware/` chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format ở `api-contract.md` mục 1.4).
 - Phân trang/sắp xếp/tìm kiếm theo NFR-07 (`page`, `pageSize` ≤ 100, `sort=-field`, `q`).
 - Quyền 2 lớp (BR-04): `[Authorize(Roles=…)]` + kiểm tra sở hữu trong service. Sai sở hữu → `403`, không tồn tại → `404`.
 - Enum lưu dạng chuỗi; thời gian là UTC (`DateTimeOffset`) lấy qua `TimeProvider`, không dùng `DateTime.Now`.
