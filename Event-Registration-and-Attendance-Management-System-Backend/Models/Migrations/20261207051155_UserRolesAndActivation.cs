@@ -92,7 +92,9 @@ namespace SEvent.Models.Migrations
                 name: "activation_code_hash",
                 table: "users");
 
-            migrationBuilder.Sql("UPDATE users SET password_hash = '' WHERE password_hash IS NULL;");
+            // Tài khoản chưa kích hoạt: đặt hash BCrypt của một chuỗi ngẫu nhiên đã bỏ đi (không ai đăng nhập được),
+            // tránh chuỗi rỗng làm BCrypt.Verify ném lỗi khi đăng nhập
+            migrationBuilder.Sql("UPDATE users SET password_hash = '$2a$11$LQ2hWTxfNcl63H/lDgLCyemtLvKbL5Wa5iFW.DKuUZTJmeX3gdTgG' WHERE password_hash IS NULL;");
 
             migrationBuilder.AlterColumn<string>(
                 name: "password_hash",
