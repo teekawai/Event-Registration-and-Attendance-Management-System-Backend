@@ -269,6 +269,17 @@ public sealed class EventServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task UpdateAsync_DraftTimeLeavesSessionOutside_ThrowsInvalidState()
+    {
+        var draft = SeedEvent(EventStatus.Draft, sessions: 2);
+        var request = UpdateFrom(draft);
+        request.EndAt = Start.AddHours(3);
+
+        await AssertAppExceptionAsync(ErrorCodes.InvalidState,
+            () => Service(Organiser).UpdateAsync(draft.Id, request, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task UpdateAsync_OrganiserSendsOrganiserId_IgnoresIt()
     {
         var own = SeedEvent(EventStatus.Draft);

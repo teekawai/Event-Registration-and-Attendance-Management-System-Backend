@@ -124,9 +124,8 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
         var deadline = request.RegistrationDeadline.GetValueOrDefault();
         ValidateTimes(startAt, endAt, deadline);
 
-        // BR-11, BR-18: ở Published, không đổi thời gian làm phiên nằm ngoài khoảng sự kiện
-        if (entity.Status == EventStatus.Published
-            && (startAt != entity.StartAt || endAt != entity.EndAt)
+        // BR-11, BR-18: không đổi thời gian làm phiên nằm ngoài khoảng sự kiện (áp dụng cả Draft lẫn Published)
+        if ((startAt != entity.StartAt || endAt != entity.EndAt)
             && await events.HasSessionOutsideAsync(id, startAt, endAt, ct))
         {
             throw InvalidState("Thời gian mới làm có phiên nằm ngoài khoảng thời gian sự kiện.");
