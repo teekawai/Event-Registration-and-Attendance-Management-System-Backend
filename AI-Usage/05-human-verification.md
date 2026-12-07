@@ -22,3 +22,5 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-017 | — | Chưa | — | #125, CI xanh | Review |
 | AI-DAO-018 | Đạo | Yêu cầu phân tích lại, duyệt kế hoạch và nội dung trả lời trước khi push | Push | 4 reply trên #117, #118 | Tuấn review lại |
 | AI-DAO-019 | Đạo | Không đọc lại, yêu cầu đẩy luôn (P25) | Merge | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-020 | Tuấn; Đạo; bạn FE (`TooLeizy`) | Tuấn kiểm tra lại #122 sau khi sửa (BR-08, `pageSize`) và approve; Tuấn approve + merge #117. Đạo chọn phương án bảo mật. Bạn FE merge #122 (trên GitHub không có review chính thức của bạn FE, Đạo cho biết bạn ấy đã approve) | Approve / Merge | #117, #122 | Tuấn review lại #119, #120, #124; chạy migration + compose trên SQL Server |
+| AI-DAO-021 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
