@@ -421,4 +421,45 @@ public sealed class EventServiceTests : IDisposable
         EndAt = source.EndAt,
         RegistrationDeadline = source.RegistrationDeadline,
     };
+
+    [Fact]
+    public async Task GetStatusHistoryAsync_OtherOrganisersEvent_ThrowsForbidden()
+    {
+        var other = SeedEvent(EventStatus.Draft, OtherOrganiserId);
+
+        await AssertAppExceptionAsync(ErrorCodes.Forbidden,
+            () => Service(Organiser).GetStatusHistoryAsync(other.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ListAsync_AdminFiltersByOrganiser_ReturnsThatOrganisersEvents()
+    {
+        SeedEvent(EventStatus.Draft);
+        var other = SeedEvent(EventStatus.Draft, OtherOrganiserId);
+
+        var result = await Service(Admin).ListAsync(new EventQuery { OrganiserId = OtherOrganiserId }, CancellationToken.None);
+
+        Assert.Equal(other.Id, Assert.Single(result.Items).Id);
+    }
+
+    [Fact]
+    public async Task GetAsync_OwnDraft_ReturnsDetailWithSessions()
+    {
+        var draft = SeedEvent(EventStatus.Draft, sessions: 2);
+
+        var detail = await Service(Organiser).GetAsync(draft.Id, CancellationToken.None);
+
+        Assert.Equal(OrganiserId, detail.Organiser.Id);
+        Assert.Equal(["Phiên 1", "Phiên 2"], detail.Sessions.Select(s => s.Title));
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_DeadlinePassed_ThrowsInvalidState()
+    {
+        var draft = SeedEvent(EventStatus.Draft, sessions: 1);
+        _time.Now = draft.RegistrationDeadline;
+
+        await AssertAppExceptionAsync(ErrorCodes.InvalidState,
+            () => Service(Organiser).ChangeStatusAsync(draft.Id, To(EventStatus.Published), CancellationToken.None));
+    }
 }
