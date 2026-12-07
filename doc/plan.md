@@ -225,4 +225,6 @@ Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì s�
 
 Đã chốt ngày 06/12 (Tuấn): đăng nhập bằng JWT stateless có refresh token; email duy nhất toàn hệ thống, một email một vai trò; Organiser tạo tài khoản Staff/Speaker bằng email do Organiser tự nhập, dùng lại được cho nhiều sự kiện; liên hệ qua Organiser, không có thông tin liên hệ theo sự kiện; chứng nhận cấp cho người có tham gia sự kiện; chia việc theo tầng; bản phân công gốc nằm trong repo; FE dùng React TypeScript; không phân cặp review chéo. Tạm thời không chia lại tải.
 
+Thay đổi ngày 07/12 (Đạo, #121): phạm vi là nền tảng quản lý sự kiện thông thường; "một email một vai trò" và "Staff/Speaker thuộc Organiser đã tạo" được thay bằng tài khoản nhiều role, Organiser nào cũng gán được, tài khoản chưa kích hoạt tự kích hoạt bằng Đăng ký (`srs/00-overview.md` A1, A4; BR-07). Cần Tuấn và 1 bạn FE approve PR.
+
 Đã chốt ngày 07/12 (Đạo): không bật branch protection, mọi người tự tuân thủ quy trình PR (CONTRIBUTING mục 9); tự deploy khi merge `main` xong trước M2.

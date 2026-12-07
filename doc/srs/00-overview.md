@@ -1,7 +1,7 @@
 # SEvent – Tổng quan SRS
 
 > Hệ thống quản lý đăng ký và điểm danh sự kiện (đề SSI06), Nhóm 4.
-> Phiên bản 1.1, ngày 06/12/2026. Người soạn: Tuấn (leader). Mọi thay đổi đi qua Pull Request.
+> Phiên bản 1.2, ngày 07/12/2026. Người soạn: Tuấn (leader). Mọi thay đổi đi qua Pull Request.
 
 File này chứa **mọi phần chung** của SRS. Quy tắc nghiệp vụ ở [`01-business-rules.md`](01-business-rules.md); mỗi chức năng có 1 file riêng trong [`use-cases/`](use-cases/) (danh sách ở [mục 9](#9-danh-sách-use-case)).
 
@@ -12,7 +12,7 @@ Mục lục: [1. Mục đích](#1-mục-đích) · [2. Phạm vi](#2-phạm-vi) 
 ---
 
 ## 1. Mục đích
-SEvent giúp các đơn vị trong **một trường đại học** (câu lạc bộ, khoa, doanh nghiệp đối tác) tổ chức sự kiện gồm nhiều phiên: công bố sự kiện, nhận đăng ký theo từng phiên, quản lý danh sách chờ khi hết chỗ, điểm danh tại chỗ, thu đánh giá, xét điều kiện và cấp chứng nhận tham dự (ví dụ để cộng điểm rèn luyện).
+SEvent là **nền tảng quản lý sự kiện** cho các nhà tổ chức (công ty, cộng đồng, câu lạc bộ, cá nhân) tổ chức sự kiện gồm nhiều phiên: công bố sự kiện, nhận đăng ký theo từng phiên, quản lý danh sách chờ khi hết chỗ, điểm danh tại chỗ, thu đánh giá, xét điều kiện và cấp chứng nhận tham dự.
 
 ## 2. Phạm vi
 
@@ -32,12 +32,16 @@ SEvent giúp các đơn vị trong **một trường đại học** (câu lạc 
 
 | Role (mã trong code) | Ai | Cách có tài khoản | Phạm vi dữ liệu |
 |---|---|---|---|
-| `Admin` | Phòng công tác sinh viên | Seed sẵn | Toàn hệ thống |
-| `Organiser` | Đại diện CLB/khoa/công ty | Admin tạo (FR-AD-02) | Các sự kiện mình phụ trách (`events.organiser_id`) |
-| `Staff` | Người điểm danh | Organiser tạo hoặc gán tài khoản dùng lại được (FR-OR-04) | Các sự kiện mình được gán (`event_staff`) |
-| `Speaker` | Diễn giả | Organiser tạo hoặc gán tài khoản dùng lại được (FR-OR-05) | Các phiên mình được gán (`session_speakers`) |
-| `Participant` | Người tham gia | Tự đăng ký (FR-PA-01) | Lượt đăng ký, đánh giá, chứng nhận của chính mình |
+| `Admin` | Quản trị nền tảng | Seed sẵn | Toàn hệ thống |
+| `Organiser` | Nhà tổ chức (công ty, cộng đồng, CLB…) | Admin tạo (FR-AD-02) | Các sự kiện mình phụ trách (`events.organiser_id`) |
+| `Staff` | Người điểm danh tại sự kiện | Organiser gán theo email (FR-OR-04); thêm vào tài khoản cá nhân | Các sự kiện mình được gán (`event_staff`) |
+| `Speaker` | Diễn giả | Organiser gán theo email (FR-OR-05); thêm vào tài khoản cá nhân | Các phiên mình được gán (`session_speakers`) |
+| `Participant` | Người tham gia | Tự đăng ký (FR-PA-01); mọi tài khoản cá nhân đều có | Lượt đăng ký, đánh giá, chứng nhận của chính mình |
 | Khách | Bất kỳ ai, chưa đăng nhập | Không | Danh sách và chi tiết sự kiện công khai |
+
+Có 2 loại tài khoản (A1):
+- **Tài khoản hệ thống/nhà tổ chức:** chỉ 1 role `Admin` hoặc `Organiser`, không kèm role khác (không đăng ký phiên, không điểm danh).
+- **Tài khoản cá nhân:** luôn có `Participant`, có thể có thêm `Staff` và/hoặc `Speaker`. Một người vừa tham dự sự kiện này vừa làm Staff/Speaker ở sự kiện khác bằng **một** tài khoản. Role chỉ mở chức năng; dữ liệu được xem/làm vẫn giới hạn theo phân công (BR-04).
 
 ## 4. Thuật ngữ
 
@@ -45,7 +49,8 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 
 | Tiếng Việt | Code (class / enum) | Bảng DB | Nghĩa |
 |---|---|---|---|
-| Người dùng, tài khoản | `User`, enum `Role` | `users` | Mỗi tài khoản đúng 1 role (A1). |
+| Người dùng, tài khoản | `User` | `users` | Một người hoặc một nhà tổ chức. Có thể chưa kích hoạt (A4). |
+| Role của tài khoản | `UserRole`, enum `Role` | `user_roles` | Một tài khoản có 1 hoặc nhiều role (A1). |
 | Loại sự kiện | `Category` | `categories` | Hội thảo, workshop, ngày hội việc làm… |
 | Địa điểm | `Venue` | `venues` | Phòng/hội trường, có sức chứa. |
 | Sự kiện | `Event`, enum `EventStatus` | `events` | Chương trình có thời gian bắt đầu/kết thúc, gồm ≥ 1 phiên, do 1 Organiser phụ trách. |
@@ -60,14 +65,14 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 | Đánh giá | `Feedback` | `feedbacks` | 1–5 sao + nhận xét cho 1 lượt `Attended`. |
 | Chứng nhận | `Certificate` | `certificates` | Tối đa 1 / người / sự kiện. |
 | Tỷ lệ tham dự | (đã bỏ) | – | Không còn dùng để xét chứng nhận (BR-33, BR-34). |
-| Đơn vị tổ chức | `User.Organization` | `users.organization` | CLB, khoa hoặc công ty; mỗi đơn vị là 1 tài khoản Organiser. |
+| Nhà tổ chức / nơi công tác | `User.Organization` | `users.organization` | Với Organiser: tên nhà tổ chức (mỗi nhà tổ chức là 1 tài khoản Organiser). Với Speaker: nơi công tác, hiện ở trang công khai. |
 | Chốt điểm danh | `FinalizeAttendance` | – | Chuyển mọi lượt `Confirmed` còn lại của phiên sang `Absent` (BR-29). |
 
 ## 5. Giả định và ràng buộc
-- **A1.** Mỗi email (tài khoản) chỉ có **một role**, và email của các role không được trùng nhau. Participant không làm Staff/Speaker bằng cùng một tài khoản; muốn làm cả hai thì dùng email khác.
-- **A2.** Mỗi đơn vị tổ chức dùng **1 tài khoản Organiser**: `full_name` là người đại diện, `phone` là số liên hệ, `organization` là tên đơn vị. Một Organiser phụ trách **nhiều sự kiện**, kể cả các sự kiện trùng giờ.
-- **A3.** Ai cũng tự đăng ký được tài khoản Participant (sinh viên, giảng viên, khách ngoài trường). Không dùng mã sinh viên; email là tên đăng nhập duy nhất (BR-01).
-- **A4.** Không có chức năng đổi mật khẩu. Mật khẩu do người dùng tự đặt khi đăng ký, hoặc do Admin/Organiser đặt khi tạo tài khoản rồi báo cho người đó.
+- **A1.** Một email là một tài khoản, có thể có **nhiều role** (bảng `user_roles`). `Admin` và `Organiser` là tài khoản riêng, chỉ có đúng role đó. Tài khoản cá nhân luôn có `Participant`; `Staff`/`Speaker` được thêm khi Organiser/Admin gán lần đầu và giữ lại khi gỡ phân công.
+- **A2.** Mỗi nhà tổ chức dùng **1 tài khoản Organiser**: `full_name` là người đại diện, `phone` là số liên hệ, `organization` là tên nhà tổ chức. Một Organiser phụ trách **nhiều sự kiện**, kể cả các sự kiện trùng giờ.
+- **A3.** Ai cũng tự đăng ký được tài khoản cá nhân (Participant). Email là tên đăng nhập duy nhất (BR-01). Hệ thống **không xác minh email** (không gửi email).
+- **A4.** Không có chức năng đổi/quên mật khẩu. Không ai đặt mật khẩu hộ tài khoản cá nhân: tài khoản do Organiser gán (FR-OR-04/05) hoặc do nhập XML (FR-OR-14) được tạo ở trạng thái **chưa kích hoạt** (`password_hash = NULL`, không đăng nhập được); chủ email kích hoạt bằng cách **Đăng ký** (FR-PA-01) với đúng email đó, nhập **mã kích hoạt** và tự đặt mật khẩu. Mã kích hoạt (BR-08) do BE sinh, trả **một lần** cho Organiser để báo cho chủ email; vì hệ thống không xác minh email (A3), không có mã thì không ai chiếm được tài khoản chưa kích hoạt (và quyền Staff/Speaker, lượt đăng ký đã có của nó). Riêng tài khoản Organiser do Admin tạo kèm mật khẩu rồi báo cho nhà tổ chức (FR-AD-02).
 - **A5.** Thời gian lưu trong DB theo UTC (cột SQL Server kiểu `datetimeoffset`, ghi offset `+00:00`; chốt 07/12). Giao diện hiển thị và bộ lọc ngày tính theo giờ Việt Nam (UTC+7).
 - **A6.** Hệ thống không chạy job nền. Mọi thay đổi trạng thái xảy ra khi có người thao tác (ví dụ Staff bấm "Chốt điểm danh").
 
@@ -119,7 +124,7 @@ Ký hiệu: ✔ được; **own** chỉ với dữ liệu mình sở hữu/đư�
 | Nhập/xuất XML | | | | | own | ✔ |
 | Dashboard, xuất báo cáo | | | | | own | ✔ |
 
-Admin không check-in (đó là việc của Staff tại chỗ). Quyền của từng endpoint xem mục "Quyền" trong file use case tương ứng.
+Tài khoản cá nhân có nhiều role được hợp quyền của các cột tương ứng, vẫn giới hạn theo phân công (ví dụ Participant kiêm Staff của sự kiện X chỉ check-in được ở X). Admin không check-in (đó là việc của Staff tại chỗ). Quyền của từng endpoint xem mục "Quyền" trong file use case tương ứng.
 
 ## 8. Luồng nghiệp vụ chính (end-to-end)
 
@@ -205,15 +210,19 @@ Route, màn hình và chi tiết UI trong các use case là đề xuất; nhóm 
 | Ngày | Quyết định | Lý do |
 |---|---|---|
 | 03/12 | Bỏ 7 FR (mục 2) | Giảm khối lượng, không ảnh hưởng yêu cầu bắt buộc của thầy |
-| 05/12 | 1 Organiser nhiều sự kiện; 1 tài khoản / đơn vị | Phạm vi trong trường, đơn vị là CLB/công ty |
-| 05/12 | 1 bảng `users` + cột `role`, không tách bảng theo role (A1) | Các role gần như cùng thuộc tính; đăng nhập/phân quyền đơn giản |
-| 05/12 | Không dùng mã sinh viên; định danh bằng email | Người ngoài trường cũng được tham gia |
+| 05/12 | 1 Organiser nhiều sự kiện; 1 tài khoản / nhà tổ chức | Nhà tổ chức là đơn vị đứng tên sự kiện |
+| 05/12 | 1 bảng `users`, không tách bảng theo role | Các role gần như cùng thuộc tính; đăng nhập/phân quyền đơn giản. Cột `role` đơn thay bằng bảng `user_roles` ngày 07/12 |
+| 05/12 | Định danh bằng email | Ai cũng tham gia được, không phụ thuộc mã nội bộ của tổ chức nào |
 | 05/12 | Bỏ `sessions.code`, giữ `registrations.code` | XML dùng id; mã đăng ký cần khó đoán để check-in |
 | 05/12 | Tỷ lệ tham dự tính khi đọc, không lưu | Tránh dữ liệu lệch khi sửa điểm danh |
 | 05/12 | Waitlist và điểm danh nằm trong `registrations` | 1 người / 1 phiên chỉ có 1 vòng đời; API vẫn có route riêng `/waitlist`, `/attendance` |
 | 05/12 | Đánh dấu vắng bằng nút, không chạy job nền | Đơn giản, không cần hạ tầng chạy job nền |
 | 06/12 | Tách `srs.md` thành `srs/` (overview, business rules, 1 file / use case) | Dễ đọc, dễ chia việc, Claude đọc đúng phần cần |
-| 06/12 | Mỗi email/tài khoản một role; email các role không trùng nhau | Giảm phạm vi, giữ `users.role` đơn (A1) |
+| 06/12 | ~~Mỗi email/tài khoản một role~~ (thay ngày 07/12) | |
 | 06/12 | Xác thực: JWT stateless kèm refresh token (thống nhất với nhóm) | Không cần lưu phiên trên server. Hệ quả: refresh token không thu hồi trước khi hết hạn (BR-03) |
 | 06/12 | Staff/Speaker là tài khoản dùng lại được, định danh bằng email; liên hệ đi qua Organiser | Một người làm nhiều sự kiện, không phải tạo lại tài khoản mỗi lần (BR-07) |
-| 06/12 | Tài khoản Staff/Speaker do Organiser tạo ra quản lý; Organiser khác không gán được | Giữ phạm vi nhỏ, rõ ai chịu trách nhiệm tài khoản (BR-07) |
+| 06/12 | ~~Tài khoản Staff/Speaker thuộc Organiser đã tạo~~ (thay ngày 07/12) | |
+| 07/12 | Phạm vi là nền tảng quản lý sự kiện thông thường, không giới hạn trong một trường | Nhà tổ chức và người tham gia là bất kỳ ai |
+| 07/12 | Một tài khoản nhiều role (`user_roles`); Admin/Organiser là tài khoản riêng; Staff/Speaker thêm vào tài khoản cá nhân khi được gán (A1) | Một người vừa tham dự vừa làm Staff/Speaker mà chỉ cần 1 email; vẫn đủ 5 role theo đề |
+| 07/12 | Bỏ `users.managed_by_id`: Organiser nào cũng gán được Staff/Speaker theo email (BR-07) | Cùng một người làm cho nhiều nhà tổ chức là chuyện bình thường |
+| 07/12 | Tài khoản chưa kích hoạt, kích hoạt bằng Đăng ký + mã kích hoạt (A4, BR-08) | Organiser không phải đặt/biết mật khẩu người khác; tài khoản tạo khi nhập XML dùng được; mã chặn việc người khác biết email chiếm tài khoản (review #122) |

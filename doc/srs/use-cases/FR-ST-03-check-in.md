@@ -18,6 +18,7 @@
 - 3a. Ngoài cửa sổ check-in → `422 CHECKIN_NOT_ALLOWED`, `detail` nói rõ.
 - 3b. Lượt `Waitlisted`/`Cancelled` → `422 CHECKIN_NOT_ALLOWED` kèm lý do.
 - 3c. Lượt đã `Attended` → báo "đã check-in lúc …", không ghi lại.
+- 3e. Lượt đăng ký của chính Staff đang thao tác → `422 CHECKIN_NOT_ALLOWED` (BR-28).
 - 3d. Lượt `Absent` (sửa nhầm vắng) → bắt buộc nhập ghi chú, chuyển `Absent → Attended`; thiếu ghi chú → `400`. Sự kiện đã `Completed` → `422` (BR-30).
 
 ## Dữ liệu
@@ -37,3 +38,4 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - [ ] Given phiên bắt đầu 08:00, When check-in lúc 07:29, Then `422`; lúc 07:30, Then thành công
 - [ ] Given mã đúng nhưng thuộc phiên khác, When check-in, Then `404`
 - [ ] Given đã check-in, When check-in lại, Then báo thời điểm check-in cũ và không tạo dòng lịch sử mới
+- [ ] Given Staff cũng đăng ký phiên này bằng tài khoản của mình, When tự check-in mã của mình, Then `422`
