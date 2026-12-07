@@ -102,54 +102,72 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Verification:** prompt log đối chiếu với lịch sử phiên; không chứa email, mật khẩu, khóa.
 - **Reflection:** —
 
-## 07/12/2026 – Tuấn (Claude Code)
-
-### AI-TUAN-001 · Kế hoạch các issue của Tuấn
-- **Initial state:** Tuấn có 10 issue gán riêng (#82–#86, #100–#104), chưa có thứ tự làm.
-- **AI action:** Claude Code, prompt P01–P02.
-- **AI output:** kế hoạch theo mốc M1–M3, chia #82 thành nhiều PR nhỏ; chỉ ra #118 (Common) đang chặn #82.
-- **Human evaluation:** Tuấn hỏi lại vị trí plan (P02), sau đó làm theo bước 0 (review #118).
-- **Decision:** Accepted.
-- **Implementation:** file plan cục bộ, không commit.
-- **Verification:** danh sách issue lấy từ `gh issue list --assignee @me`.
+### AI-DAO-015 · Migration `user_roles`
+- **Initial state:** plan thiết kế tài khoản (#121) đã được Đạo duyệt; DB còn `users.role` đơn và `managed_by_id`.
+- **AI action:** Claude Code, P16b.
+- **AI output:** entity `UserRole`, migration `UserRolesAndActivation`, `sevent_schema.sql` sinh lại, ERD thêm bảng `user_roles`.
+- **Human evaluation:** Chưa – chờ Tuấn review #124.
+- **Decision:** Deferred – chờ review và chạy migration thật.
+- **Implementation:** PR #124.
+- **Verification:** build, 4 test, `has-pending-model-changes` sạch. Migration do EF sinh xóa cột `role` trước khi chép dữ liệu; AI tự phát hiện và sắp lại. **Chưa** chạy trên SQL Server.
 - **Reflection:** —
 
-### AI-TUAN-002 · Review PR #118
-- **Initial state:** #118 (Common: lỗi, phân trang, user hiện tại) chưa có review, đang chặn #82.
-- **AI action:** Claude Code, skill `/review-pr`, prompt P03.
-- **AI output:** 1 comment "nên sửa" (tràn số khi `page` lớn → 500 thay vì `[]`), 1 nit (lỗi SQL 547 gồm cả CHECK nhưng trả 409); đề xuất kết luận Comment.
-- **Human evaluation:** Tuấn chọn Approve (P04).
+### AI-DAO-016 · `ICurrentUser` nhiều role
+- **Initial state:** `ICurrentUser.Role` chỉ đọc 1 role, trái thiết kế nhiều role (#121).
+- **AI action:** Claude Code, P16b.
+- **AI output:** `Roles`, `IsInRole(Role)`; test tài khoản `Participant` + `Staff`.
+- **Human evaluation:** Chưa – Tuấn đã approve #118 trước commit này.
+- **Decision:** Deferred – chờ Tuấn xem lại.
+- **Implementation:** commit `ca13e13` trên PR #118.
+- **Verification:** 30/30 test.
+- **Reflection:** —
+
+### AI-DAO-017 · Swagger mọi môi trường
+- **Initial state:** chỉ có `/openapi/v1.json` khi Development, đề và NFR-03 yêu cầu Swagger trên bản deploy.
+- **AI action:** Claude Code, P16b.
+- **AI output:** `MapOpenApi()` ở mọi môi trường + Swagger UI tại `/swagger`; test Production.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred – chờ review.
+- **Implementation:** PR #125.
+- **Verification:** 6/6 test, CI xanh.
+- **Reflection:** —
+
+### AI-DAO-018 · Xử lý review #117, #118
+- **Initial state:** Tuấn review #117 (Comment: thời hạn token phải nằm ở BR-03, hỏi shape của refresh) và approve #118 (2 điểm: tràn số khi phân trang, lỗi SQL 547).
+- **AI action:** Claude Code, skill `fix-pr`, P20–P23.
+- **AI output:** bảng xử lý 4 thread; khi Đạo yêu cầu phân tích sâu hơn (P21), AI mở rộng mục 4 (tách 3 trường hợp của lỗi 547 thay vì chỉ CHECK, hàm thuần `DbConflictClassifier` để test được) và giải thích vì sao không dùng `[Range]` cho trang và không xoay vòng refresh token. 5 commit, trả lời 4 thread.
+- **Human evaluation:** Đạo yêu cầu phân tích sâu hơn trước khi đồng ý (P21), duyệt kế hoạch (P22), duyệt nội dung trả lời và cho push (P23).
+- **Decision:** Accepted.
+- **Implementation:** `cf0d669`, `a543c86` (#117); `7a6c94e`, `c25d1c5` (#118); `46f95c6` (#119).
+- **Verification:** format, build `-warnaserror`; 37 test (#118), 45 test (#119); CI xanh #117, #118. Chờ Tuấn review lại.
+- **Reflection:** —
+
+### AI-DAO-019 · Ghi AI-Usage bằng skill
+- **Initial state:** các việc AI-DAO-015…018 chưa được ghi.
+- **AI action:** Claude Code, skill `ai-usage`, P24–P25.
+- **AI output:** các dòng mới ở 7 file; cập nhật kiểm chứng của AI-DAO-008, 009, 013.
+- **Human evaluation:** Đạo không xác nhận từng dòng, yêu cầu đẩy luôn (P25). AI không push thẳng `main` vì là quy tắc cứng (CONTRIBUTING 0.1), thay bằng ngoại lệ merge ngay cho PR chỉ đổi `AI-Usage/`.
 - **Decision:** Modified.
-- **Implementation:** review trên #118.
-- **Verification:** AI đọc diff, đối chiếu mã lỗi/phân trang/ngày giờ với #117; **không** tự chạy build/test, dựa vào CI xanh.
+- **Implementation:** PR này.
+- **Verification:** `grep` không có dữ liệu nhạy cảm.
 - **Reflection:** —
 
-### AI-TUAN-003 · Bật plugin dotnet-agent-kit
-- **Initial state:** plugin đã cài (scope project) nhưng skill không hiện.
-- **AI action:** Claude Code, prompt P05.
-- **AI output:** tìm ra plugin chưa được bật; thêm `enabledPlugins` vào `.claude/settings.local.json` (gitignore).
-- **Human evaluation:** Tuấn chạy `/reload-plugins`, skill hiện ra.
+### AI-DAO-020 · Fix-pr vòng 2 và merge PR đã approve
+- **Initial state:** Tuấn review #119, #120, #122 (Request changes vì lỗ hổng chiếm tài khoản chưa kích hoạt), #124, #125 (approve), và đã approve #118.
+- **AI action:** Claude Code, skill `fix-pr`, P26–P29.
+- **AI output:** merge #118 và #125 (giải conflict `Program.cs`, sửa nit đường dẫn tương đối trước khi merge); đưa 2 phương án cho lỗ hổng #122; BR-08 mã kích hoạt + cột `activation_code_hash` (sinh lại migration của #124, giữ thứ tự chép dữ liệu); `Down` dùng hash BCrypt hợp lệ; `JwtOptions` một nguồn và kiểm tra hạn refresh bằng `TimeProvider` (#119); ghi chú `sa` (#120); trả lời 9 thread; PR #130 cho câu A4 bị sót.
+- **Human evaluation:** Đạo chọn "mã kích hoạt" và tự bật Docker (P28); trả lời bạn FE đã approve và merge #122 (P29). Tuấn kiểm tra lại #122 sau `95b707c`, `3efb7c7` và approve.
 - **Decision:** Accepted.
-- **Implementation:** cấu hình máy cá nhân, không commit.
-- **Verification:** `/reload-plugins` báo 81 skill.
+- **Implementation:** #118, #125 merged; commit trên #119, #120, #122, #124; PR #130.
+- **Verification:** 39 test (#124), 58 test (#119), CI xanh; `has-pending-model-changes` sạch. **Chưa** chạy migration Up/Down và `docker compose up` (Docker daemon tắt).
 - **Reflection:** —
 
-### AI-TUAN-004 · `/spec`
-- **Initial state:** Tuấn gọi `/dotnet-agent-kit:spec` không kèm nội dung.
-- **AI action:** Claude Code, prompt P06.
-- **AI output:** câu hỏi chọn việc cần spec và nơi lưu spec.
-- **Human evaluation:** Tuấn từ chối câu hỏi, chuyển sang `/contribute` làm thẳng #82.
-- **Decision:** Rejected.
-- **Implementation:** —
-- **Verification:** —
-- **Reflection:** —
-
-### AI-TUAN-005 · API sự kiện (#82, phần 1)
-- **Initial state:** chưa có controller/service nghiệp vụ; Common nằm ở #118 chưa merge.
-- **AI action:** Claude Code, skill `/contribute`, `/create-pr`, prompt P07–P10.
-- **AI output:** `EventsController` (#16–#22), `EventService`, `EventRepository`, DTO `Dtos/Events`; test `EventServiceTests` (theo tiêu chí chấp nhận) và `EventsAuthorizationTests`. Nhánh tách từ nhánh của #118.
-- **Human evaluation:** Tuấn hỏi AI đang sửa gì (P09), rồi cho làm tiếp (P10). Chưa đọc code.
-- **Decision:** Deferred (chờ review).
-- **Implementation:** nhánh `feat/82-events-api`, issue #82.
-- **Verification:** `dotnet build -c Release -warnaserror` sạch; `dotnet test` 58/58; coverage dòng 91.5% (EventService 96.7%, EventRepository 97.4%). Chưa chạy trên SQL Server thật, chưa thử trên Swagger.
+### AI-DAO-021 · Ghi AI-Usage
+- **Initial state:** AI-DAO-020 chưa được ghi.
+- **AI action:** Claude Code, skill `ai-usage`, P29.
+- **AI output:** dòng mới ở 01–05 và 08 không đổi (không có Modified/Rejected mới).
+- **Human evaluation:** Chưa – theo quy trình mới (#129) không chờ xác nhận.
+- **Decision:** Accepted.
+- **Implementation:** PR này.
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —

@@ -7,7 +7,7 @@
 
 ## Luồng chính
 1. Admin mở trang Người dùng.
-2. Hệ thống hiện bảng người dùng, mặc định mới tạo trước, 20 dòng/trang.
+2. Hệ thống hiện bảng người dùng, mặc định mới tạo trước, 10 dòng/trang (NFR-07).
 3. Admin tìm theo tên/email, lọc theo role, sắp xếp theo cột, chuyển trang.
 
 ## Luồng thay thế / lỗi
@@ -17,18 +17,18 @@
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `q` | string |  | Tìm trong họ tên, email |
-| `role` | Role |  | Lọc theo role |
+| `role` | Role |  | Lọc tài khoản **có** role này (tài khoản nhiều role xuất hiện ở mọi bộ lọc tương ứng) |
 | `sort` | string |  | `fullName`, `email`, `createdAt`, thêm `-` để giảm dần |
-| `page, pageSize` | int |  | Mặc định 1, 20; tối đa 100 |
+| `page, pageSize` | int |  | Mặc định 1, 10; tối đa 100 (NFR-07, `api-contract.md` mục 1.5) |
 
 ## Giao diện (web)
 - Trang: `/admin/users`
-- Bảng: họ tên, email, role, đơn vị, SĐT, ngày tạo. Nút "Tạo Organiser" (FR-AD-02).
+- Bảng: họ tên, email, các role, đơn vị, SĐT, đã kích hoạt hay chưa, ngày tạo. Nút "Tạo Organiser" (FR-AD-02).
 
 ## API
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #4 `GET /users`
 
 ## Tiêu chí chấp nhận
-- [ ] Given có 137 người dùng, When mở trang, Then thấy 20 dòng và 7 trang
+- [ ] Given có 137 người dùng, When mở trang, Then thấy 10 dòng và 14 trang
 - [ ] Given lọc role = Staff và q = "hung", Then chỉ thấy Staff có tên/email chứa "hung"

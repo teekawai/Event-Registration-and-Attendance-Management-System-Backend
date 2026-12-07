@@ -10,13 +10,17 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-004 | Đạo | Yêu cầu bỏ graphify, đồng ý merge | Merge | #112, `git grep -i graphify` rỗng | — |
 | AI-DAO-005 | Đạo | Đọc CONTRIBUTING v2.0, quyết định merge không chờ review | Merge | #114 | Nhóm đọc và góp ý |
 | AI-DAO-007 | Đạo | Quyết định đồng ý cấu trúc Repository/`Models/`; đọc bản nháp review mới; yêu cầu approve sau khi Tuấn sửa | Approve | Review trên #107 | — |
-| AI-DAO-008 | Đạo | Chưa | — | #117, CI xanh | 1 bạn FE approve |
-| AI-DAO-009 | Đạo | Chưa đọc code | — | #118, CI xanh, 29 test | Tuấn review; Đạo đọc hiểu code trước khi bảo vệ |
+| AI-DAO-008 | Tuấn | Review #117: đối chiếu mã lỗi + HTTP với mọi use case, giờ UTC với A5, luồng refresh với FR-CM-01/02; 2 góp ý (xử lý ở AI-DAO-018) | Comment | Review trên #117 | 1 bạn FE approve |
+| AI-DAO-009 | Tuấn | Review #118: đối chiếu `ErrorCodes`, phân trang, ngày giờ với contract mục 1.3–1.5; tìm ra lỗi tràn số và lỗi phân loại 547 | Approve | Review trên #118 | Đạo đọc hiểu code trước khi bảo vệ |
 | AI-DAO-010 | Đạo | Chưa đọc code | — | #119, 45 test local | Tuấn review; thử login trên Swagger/Postman |
 | AI-DAO-011 | Đạo | Chưa | — | #120 | Chạy `docker compose up` thật |
 | AI-DAO-012 | Đạo | Đọc phân tích; chỉ ra đề gốc; yêu cầu xem lại xử lý email chưa có tài khoản; đổi phạm vi; duyệt plan | Duyệt plan | Plan, #121, #122, #124 | Tuấn + 1 bạn FE approve #122; chạy migration trên SQL Server |
-| AI-DAO-013 | Đạo | Yêu cầu bám Project objective | Đang sửa | #123 | Đạo đối chiếu prompt log |
-| AI-TUAN-001 | Tuấn | Đọc kế hoạch | Làm theo bước 0 | Plan cục bộ | — |
-| AI-TUAN-002 | Tuấn | Đọc bản nháp review, chọn Approve | Approve | Review trên #118 | — |
-| AI-TUAN-003 | Tuấn | Chạy `/reload-plugins` | Skill hiện ra | 81 skill | — |
-| AI-TUAN-005 | Tuấn | Chưa đọc code | — | 58/58 test, coverage 91.5% | Tuấn đọc hiểu code; Đạo review; thử trên Swagger với SQL Server thật |
+| AI-DAO-013 | Đạo | Yêu cầu bám Project objective; merge #123 | Merge | #123 | Chưa ghi nhận Đạo đã đối chiếu prompt log |
+| AI-DAO-014 | Đạo | Merge #123 (có skill `ai-usage`) | Merge | #123 | — |
+| AI-DAO-015 | — | Chưa | — | #124, CI xanh | Tuấn review; chạy migration trên SQL Server |
+| AI-DAO-016 | — | Chưa | — | Commit `ca13e13`, CI xanh | Tuấn xem lại #118 |
+| AI-DAO-017 | — | Chưa | — | #125, CI xanh | Review |
+| AI-DAO-018 | Đạo | Yêu cầu phân tích lại, duyệt kế hoạch và nội dung trả lời trước khi push | Push | 4 reply trên #117, #118 | Tuấn review lại |
+| AI-DAO-019 | Đạo | Không đọc lại, yêu cầu đẩy luôn (P25) | Merge | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-020 | Tuấn; Đạo; bạn FE (`TooLeizy`) | Tuấn kiểm tra lại #122 sau khi sửa (BR-08, `pageSize`) và approve; Tuấn approve + merge #117. Đạo chọn phương án bảo mật. Bạn FE merge #122 (trên GitHub không có review chính thức của bạn FE, Đạo cho biết bạn ấy đã approve) | Approve / Merge | #117, #122 | Tuấn review lại #119, #120, #124; chạy migration + compose trên SQL Server |
+| AI-DAO-021 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |

@@ -6,7 +6,7 @@
 
 | Mục | Nhóm | Mã |
 |---|---|---|
-| 1 | [Tài khoản và phân quyền](#1-tài-khoản-và-phân-quyền) | BR-01…07 |
+| 1 | [Tài khoản và phân quyền](#1-tài-khoản-và-phân-quyền) | BR-01…08 |
 | 2 | [Sự kiện](#2-sự-kiện) | BR-10…16 |
 | 3 | [Phiên](#3-phiên) | BR-17…21 |
 | 4 | [Đăng ký và danh sách chờ](#4-đăng-ký-và-danh-sách-chờ) | BR-22…27 |
@@ -22,11 +22,12 @@
 ## 1. Tài khoản và phân quyền
 - **BR-01** Email là tên đăng nhập của mọi tài khoản (mọi role). Email không phân biệt hoa thường, được chuẩn hóa về chữ thường trước khi lưu và so sánh, và **duy nhất toàn hệ thống**. Với tài khoản Staff/Speaker, Organiser nhập email như các tài khoản khác (ví dụ `staff1@example.com`), không có mã riêng của Organiser.
 - **BR-02** Đăng nhập sai email hoặc mật khẩu đều trả cùng một thông báo "Email hoặc mật khẩu không đúng" (không tiết lộ email có tồn tại hay không).
-- **BR-03** Xác thực bằng **JWT stateless kèm refresh token**, server không lưu phiên. Access token chứa `sub` (user id), `email`, `name`, `role`. Khi access token hết hạn, FE dùng refresh token để xin access token mới (`POST /auth/refresh`, #3a). Khi refresh token hết hạn, người dùng đăng nhập lại. Hệ quả của thiết kế stateless: refresh token không thu hồi được trước khi hết hạn; đăng xuất chỉ xóa token phía FE. **Chưa chốt:** thời hạn access token và refresh token (bản trước ghi 8 giờ là mình đặt tạm, chưa được nhóm thống nhất).
+- **BR-03** Xác thực bằng **JWT stateless kèm refresh token**, server không lưu phiên. Access token chứa `sub` (user id), `email`, `name`, `role`. Khi access token hết hạn, FE dùng refresh token để xin access token mới (`POST /auth/refresh`, #3a). Thời hạn: access token **15 phút**, refresh token **7 ngày** (chốt 07/12). Refresh **chỉ cấp access token mới** (role đọc lại từ DB), không cấp refresh token mới (không xoay vòng: không lưu trạng thái thì xoay vòng chỉ kéo dài hạn vô thời hạn); refresh token hết hạn thì người dùng đăng nhập lại. Hệ quả của thiết kế stateless: token không thu hồi được trước khi hết hạn, nên access token để ngắn; đăng xuất chỉ xóa token phía FE.
 - **BR-04** Mọi quyền được kiểm tra ở BE theo 2 lớp: (1) role ([ma trận quyền](00-overview.md#7-ma-trận-phân-quyền)); (2) quyền sở hữu: Organiser chỉ thao tác sự kiện của mình, Staff chỉ sự kiện được gán, Speaker chỉ phiên được gán, Participant chỉ dữ liệu của mình. Không có quyền sở hữu thì trả `403`; tài nguyên không tồn tại thì `404`. Admin vượt qua kiểm tra sở hữu.
 - **BR-05** Mật khẩu 8–64 ký tự, có ít nhất 1 chữ cái và 1 chữ số; lưu bằng BCrypt. *(đề xuất)*
 - **BR-06** Họ tên 2–100 ký tự. SĐT (nếu có) 9–15 chữ số, được phép có dấu `+` ở đầu. Tên đơn vị tối đa 200 ký tự. *(đề xuất)*
-- **BR-07** Organiser tạo tài khoản Staff/Speaker bằng email, mật khẩu do Organiser đặt (A4), rồi gán vào sự kiện/phiên. Khi gán: nếu email đã là tài khoản đúng role thì gán luôn, không sửa hồ sơ; nếu email thuộc role khác thì báo `409`; nếu chưa có thì tạo mới (bắt buộc họ tên + mật khẩu). Gán trùng báo `409`. Gỡ không xóa tài khoản. Mỗi email chỉ có một role (A1). Tài khoản Staff/Speaker thuộc quyền quản lý của Organiser đã tạo ra nó: chỉ Organiser đó (và Admin) được gán tài khoản này; Organiser khác nhập email này thì báo `409` (chốt 06/12). Lưu ở cột `users.managed_by_id` (null với role khác Staff/Speaker).
+- **BR-07** Organiser (hoặc Admin) gán Staff vào sự kiện / Speaker vào phiên bằng email. Email đã là tài khoản cá nhân thì gán luôn, thêm role `Staff`/`Speaker` nếu chưa có, **không sửa hồ sơ**. Email chưa có tài khoản thì tạo tài khoản cá nhân **chưa kích hoạt** với họ tên (bắt buộc), SĐT, đơn vị do Organiser nhập, role `Participant` + `Staff`/`Speaker`; Organiser **không đặt mật khẩu** (A4) mà nhận **mã kích hoạt** (BR-08) để báo cho người đó. Tài khoản đã có nhưng chưa kích hoạt cũng được cấp mã mới khi gán. Email thuộc tài khoản `Admin`/`Organiser` → `409`. Gán trùng → `409`. Gỡ chỉ xóa phân công, không xóa tài khoản, không bỏ role. Organiser nào cũng gán được bất kỳ tài khoản cá nhân nào (chốt 07/12, thay quy tắc "thuộc Organiser đã tạo" ngày 06/12).
+- **BR-08** Mã kích hoạt (A4): 8 ký tự ngẫu nhiên từ bảng `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (như BR-26), chỉ lưu hash BCrypt (`users.activation_code_hash`), trả nguyên văn **một lần** trong response tạo/gán. Mỗi lần Organiser/Admin gán một tài khoản **chưa kích hoạt** (FR-OR-04/05) BE sinh mã mới thay mã cũ (dùng khi người đó làm mất mã); nhập XML trả mã cho các tài khoản vừa tạo (FR-OR-14). Kích hoạt (FR-PA-01) bắt buộc đúng mã; thiếu/sai → `400 VALIDATION_FAILED` ở trường `activationCode`. Kích hoạt xong thì xóa mã (dùng 1 lần).
 
 ## 2. Sự kiện
 
@@ -90,6 +91,7 @@ Sơ đồ trạng thái lượt đăng ký:
   - Chỉ check-in được lượt `Confirmed`. Lượt `Waitlisted` hoặc `Cancelled` báo lỗi rõ ràng; lượt `Attended` báo "đã check-in lúc …" (không ghi lại).
   - Cửa sổ check-in: từ 30 phút trước `start_at` đến `end_at` của phiên.
   - Kết quả: trạng thái `Attended`, `check_in_at` = thời điểm hiện tại, lịch sử ghi Staff thực hiện.
+  - Staff không check-in (kể cả sửa vắng → có mặt) lượt đăng ký của chính mình → `422 CHECKIN_NOT_ALLOWED`.
 - **BR-29** Chốt điểm danh (FR-ST-04): chỉ sau `end_at` của phiên. Mọi lượt `Confirmed` của phiên chuyển sang `Absent` (ghi lịch sử). Bấm lại nhiều lần không gây lỗi (lần sau không còn lượt `Confirmed` nào). *(đề xuất)*
 - **BR-30** Sửa nhầm vắng → có mặt: Staff check-in được lượt `Absent` (chuyển `Absent → Attended`) khi sự kiện chưa `Completed`, bắt buộc nhập ghi chú. Sau khi sự kiện `Completed`, dữ liệu điểm danh bị khóa. *(đề xuất)*
 
@@ -120,7 +122,7 @@ Sơ đồ trạng thái lượt đăng ký:
 
   Có bất kỳ lỗi nào thì trả `400` với danh sách lỗi và **không ghi gì vào DB**. Không lỗi thì ghi toàn bộ trong 1 transaction và trả số lượt đã tạo.
 - **BR-53** `eventId` của từng dòng và của gốc phải trùng với sự kiện đang nhập; `sessionId` phải thuộc sự kiện đó; `categoryName` và `sessionStartAt` phải khớp với dữ liệu trong DB (dùng để phát hiện file của sự kiện/phiên khác).
-- **BR-54** `status` khi nhập chỉ được là `Confirmed` hoặc `Waitlisted`. Email chưa có tài khoản thì tạo tài khoản Participant mới (mật khẩu ngẫu nhiên, người đó không đăng nhập được cho tới khi Admin hỗ trợ; ghi vào phần giả định của báo cáo). Email thuộc role khác Participant là lỗi (A1). *(đề xuất)*
+- **BR-54** `status` khi nhập chỉ được là `Confirmed` hoặc `Waitlisted`. Email chưa có tài khoản thì tạo tài khoản cá nhân **chưa kích hoạt** role `Participant` với họ tên, SĐT trong file; kết quả nhập trả mã kích hoạt (BR-08) của các tài khoản này để Organiser báo cho từng người; người đó kích hoạt bằng Đăng ký với đúng email + mã (A4). Email thuộc tài khoản `Admin`/`Organiser` là lỗi (A1). Email đã là tài khoản cá nhân thì dùng tài khoản đó, không sửa hồ sơ. *(đề xuất)*
 - **BR-55** Áp dụng BR-22 mục 3–5 cho từng dòng, tính cả các dòng phía trên trong cùng file (ví dụ 2 dòng trùng email + phiên là lỗi). Dòng `Confirmed` làm phiên vượt sức chứa là lỗi. Sự kiện phải ở `Published` hoặc `RegistrationClosed` và phiên chưa bắt đầu; **không** kiểm tra hạn đăng ký (Organiser được nhập bổ sung sau hạn). *(đề xuất)*
 - **BR-56** File tối đa 2 MB, tối đa 2000 dòng `<registration>`. Tắt DTD/external entity khi đọc XML (chống XXE).
 

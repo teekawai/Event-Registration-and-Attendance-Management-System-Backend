@@ -9,7 +9,7 @@
 1. Admin bấm "Tạo Organiser" trên trang Người dùng.
 2. Admin nhập email, mật khẩu, họ tên người đại diện, SĐT, tên đơn vị.
 3. FE validate, gọi API.
-4. BE tạo user role `Organiser`, trả `201`.
+4. BE tạo tài khoản chỉ có role `Organiser` (A1), đã kích hoạt, trả `201`.
 5. FE đóng form, làm mới danh sách, hiện toast thành công. Admin tự báo mật khẩu cho đơn vị (A4).
 
 ## Luồng thay thế / lỗi
@@ -33,6 +33,6 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #5 `POST /users/organisers`
 
 ## Tiêu chí chấp nhận
-- [ ] Given email `CLB@uni.edu.vn` đã có dạng `clb@uni.edu.vn`, When tạo, Then `409`
+- [ ] Given email `Events@Acme.vn` đã có dạng `events@acme.vn`, When tạo, Then `409`
 - [ ] Given mật khẩu `abcdefgh` (không có số), When tạo, Then `400` lỗi ở trường `password`
 - [ ] Given tạo thành công, When Organiser đó đăng nhập, Then vào được `/organiser/events`
