@@ -75,11 +75,23 @@ namespace SEvent.Models.Migrations
                 oldType: "varchar(255)",
                 oldUnicode: false,
                 oldMaxLength: 255);
+
+            migrationBuilder.AddColumn<string>(
+                name: "activation_code_hash",
+                table: "users",
+                type: "varchar(100)",
+                unicode: false,
+                maxLength: 100,
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "activation_code_hash",
+                table: "users");
+
             migrationBuilder.Sql("UPDATE users SET password_hash = '' WHERE password_hash IS NULL;");
 
             migrationBuilder.AlterColumn<string>(

@@ -18,6 +18,9 @@ public class User
     /// <summary>Organiser: tên nhà tổ chức; Speaker: nơi công tác.</summary>
     public string? Organization { get; set; }
 
+    /// <summary>BR-08: hash BCrypt của mã kích hoạt; chỉ có khi tài khoản chưa kích hoạt, xóa sau khi kích hoạt.</summary>
+    public string? ActivationCodeHash { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>A1: 1 hoặc nhiều role. Admin/Organiser chỉ có đúng role đó; tài khoản cá nhân luôn có Participant.</summary>

@@ -6,7 +6,7 @@
 -- Lịch sử thiết kế: 03/12 bản Postgres; 05/12 bỏ 16 cột, 1 Organiser nhiều sự kiện, thêm users.phone/organization;
 -- 07/12 chuyển sang SQL Server, thêm users.managed_by_id (BR-07), bỏ events.min_attendance_rate (BR-12 đã bỏ);
 -- 07/12 (2, migration UserRolesAndActivation): users.role -> bảng user_roles (A1, nhiều role), bỏ users.managed_by_id
--- (BR-07), users.password_hash cho phép NULL = tài khoản chưa kích hoạt (A4).
+-- (BR-07), users.password_hash cho phép NULL = tài khoản chưa kích hoạt (A4), thêm users.activation_code_hash (BR-08).
 --
 -- Đã chốt 07/12: cột thời gian là datetimeoffset, luôn ghi giờ UTC (+00:00) (A5).
 -- Chưa chốt (đề xuất, chờ nhóm xác nhận):
@@ -34,6 +34,7 @@ CREATE TABLE [users] (
     [full_name] nvarchar(100) NOT NULL,
     [phone] varchar(20) NULL,
     [organization] nvarchar(200) NULL,
+    [activation_code_hash] varchar(100) NULL,
     [created_at] datetimeoffset NOT NULL DEFAULT (SYSUTCDATETIME()),
     CONSTRAINT [pk_users] PRIMARY KEY ([id])
 );

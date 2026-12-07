@@ -14,6 +14,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.Email).IsUnique(); // BR-01: email duy nhất toàn hệ thống
         // A4: NULL = chưa kích hoạt
         builder.Property(u => u.PasswordHash).HasMaxLength(255).IsUnicode(false);
+        builder.Property(u => u.ActivationCodeHash).HasMaxLength(100).IsUnicode(false);
         builder.Property(u => u.FullName).HasMaxLength(100);
         builder.Property(u => u.Phone).HasMaxLength(20).IsUnicode(false);
         builder.Property(u => u.Organization).HasMaxLength(200);

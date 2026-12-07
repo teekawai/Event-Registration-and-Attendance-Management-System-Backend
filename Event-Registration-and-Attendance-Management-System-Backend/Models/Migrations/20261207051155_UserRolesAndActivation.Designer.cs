@@ -12,7 +12,7 @@ using SEvent.Models;
 namespace SEvent.Models.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261207043314_UserRolesAndActivation")]
+    [Migration("20261207051155_UserRolesAndActivation")]
     partial class UserRolesAndActivation
     {
         /// <inheritdoc />
@@ -531,6 +531,12 @@ namespace SEvent.Models.Migrations
                         .HasColumnName("id");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActivationCodeHash")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("activation_code_hash");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
