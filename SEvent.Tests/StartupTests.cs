@@ -21,6 +21,21 @@ public class StartupTests(SEventApiFactory factory) : IClassFixture<SEventApiFac
         Assert.Equal("bearer", bearer.GetProperty("scheme").GetString());
     }
 
+    [Theory]
+    [InlineData("/openapi/v1.json")]
+    [InlineData("/swagger/index.html")]
+    public async Task OpenApi_Production_IsServed(string path)
+    {
+        // NFR-03: Swagger phải có trên bản deploy (môi trường Production)
+        using var production = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+            .UseEnvironment("Production")
+            .UseSetting("Jwt:Key", SEventApiFactory.TestJwtKey));
+
+        var response = await production.CreateClient().GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     [Fact]
     public void Startup_MissingJwtKey_Throws()
     {
