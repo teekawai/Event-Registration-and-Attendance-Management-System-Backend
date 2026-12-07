@@ -7,7 +7,7 @@
 
 ## Luồng chính
 1. Organiser mở 1 phiên trong tab Phiên, xem danh sách Speaker của phiên.
-2. Thêm Speaker theo email, giống FR-OR-04 (tài khoản đã có thì gán + thêm role `Speaker`; chưa có thì tạo tài khoản chưa kích hoạt `Participant` + `Speaker`), gán vào **phiên**.
+2. Thêm Speaker theo email, giống FR-OR-04 (tài khoản đã có thì gán + thêm role `Speaker`; chưa có thì tạo tài khoản chưa kích hoạt `Participant` + `Speaker`; tài khoản chưa kích hoạt thì response trả mã kích hoạt BR-08), gán vào **phiên**.
 3. Gỡ Speaker khỏi phiên (không xóa tài khoản).
 
 ## Luồng thay thế / lỗi
