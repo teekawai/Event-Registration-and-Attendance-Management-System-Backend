@@ -36,7 +36,8 @@ dotnet ef database update --project Event-Registration-and-Attendance-Management
 Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`), xem CONTRIBUTING mục 2.
 
 ## Kiến trúc (tóm tắt CONTRIBUTING mục 3–7)
-- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Data/AppDbContext` (EF Core). **Không** thêm lớp Repository, **không** tạo project mới khi nhóm chưa thống nhất.
+- Quy tắc **cứng** (CONTRIBUTING 0.1) không có ngoại lệ; còn lại là **mặc định**, được lệch nếu ghi lý do trong PR (`Lệch quy ước: ... vì ...`). Quyết định theo mức ảnh hưởng (CONTRIBUTING 0.2): trong module mình thì tự quyết; phần dùng chung (`Program.cs`, `Data/`, `Common/`, cấu trúc thư mục, package, mẫu kiến trúc, project mới, CI) cần 1 người bị ảnh hưởng approve, không cần cả nhóm.
+- 1 project Web API, chia lớp mặc định: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Data/AppDbContext` (EF Core). Service dùng `AppDbContext` trực tiếp; truy vấn dài/dùng lại được tách class riêng trong module. Đổi mẫu cho cả project (ví dụ lớp Repository) là thay đổi dùng chung, PR riêng.
 - `Entities/` ánh xạ bảng; `Dtos/` theo trường dữ liệu trong use case; không trả entity ra controller.
 - Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
 - Phân trang/sắp xếp/tìm kiếm theo NFR-07 (`page`, `pageSize` ≤ 100, `sort=-field`, `q`).
@@ -49,7 +50,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Ghi mã BR ở chỗ cài đặt (`// BR-23: ...`) và trong commit (`feat(registration): ... (BR-23)`).
 - Viết test cho BR phức tạp (danh sách ở CONTRIBUTING mục 8), tên `Method_Condition_ExpectedResult`. Dùng tiêu chí chấp nhận trong file use case làm test case.
 - Đổi API → sửa `doc/api-contract.md` **trong cùng PR**. Đổi DB → sửa `doc/database/sevent_schema.sql` + thêm migration mới.
-- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng). Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
+- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng, lớn hơn thì ghi lý do), điều kiện merge theo CONTRIBUTING 9.3. Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
 
 **Không làm:**
 - Không thêm chức năng nằm trong mục "KHÔNG làm" của `00-overview.md` (ví dụ đổi mật khẩu, khóa tài khoản, check-out, thu hồi chứng nhận, gửi email, job nền).
