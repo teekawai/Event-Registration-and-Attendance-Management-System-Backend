@@ -128,7 +128,7 @@ There is **no branch protection**: GitHub will not stop a push to `main` or a me
 
 - Every piece of work done with Claude is recorded in `AI-Usage/` with `/ai-usage`: register, timeline, verbatim prompt log, output evaluation, human verification, and the modified/rejected cases. Same ID across files (`AI-<MEMBER>-NNN`).
 - Record only what the human actually checked or decided; unverified items stay "Chưa". Never write a member's reflection.
-- Commit as `docs(ai): log AI usage for <topic>` in the PR of the work, separate from code commits.
+- Commit as `docs(ai): log AI usage for <topic>` in the PR of the work, separate from code commits. A PR that touches only `AI-Usage/` is merged by its author as soon as CI is green (CONTRIBUTING 9.3).
 
 ## 7. Never (hard rules)
 

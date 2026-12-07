@@ -1,6 +1,6 @@
 ---
 name: ai-usage
-description: Record AI usage in the AI-Usage/ folder exactly as the project objective (section III) requires - AI tool register (template VII), chronological progress timeline (template VIII), complete prompt log, output evaluation, human verification record, contribution map, and the modified/rejected cases for the final report. Use after finishing a piece of work with Claude in this repo, when preparing a PR (/create-pr calls it), or when the user says "ghi ai usage", "log AI", "cập nhật AI-Usage", "AI evidence", or types /ai-usage.
+description: Record AI usage in the AI-Usage/ folder exactly as the project objective (section III) requires, then commit and push it without asking (AI-Usage-only PRs are merged as soon as CI is green) - AI tool register (template VII), chronological progress timeline (template VIII), complete prompt log, output evaluation, human verification record, contribution map, and the modified/rejected cases for the final report. Use after finishing a piece of work with Claude in this repo, when preparing a PR (/create-pr calls it), or when the user says "ghi ai usage", "log AI", "cập nhật AI-Usage", "AI evidence", or types /ai-usage.
 ---
 
 # Record AI usage – SEvent
@@ -42,8 +42,12 @@ For each piece of work: the prompts (verbatim), what Claude produced (files, PRs
 
 Phase names: Analysis, Design, Database, Backend, Frontend, XML/XSD, Reports, Testing, Deployment, Review, Process, Documentation, Learning.
 
-## 4. Confirm and commit
+## 4. Commit and push without waiting
 
-1. Show the user the new rows (register + timeline + any 08 case) and ask them to confirm the human parts are accurate. Fix what they correct.
-2. `grep -n -i -E 'password|jwt|secret|@gmail|@[a-z0-9-]+\.(com|vn)' AI-Usage` – nothing sensitive may remain (example domains like `example.com` are fine).
-3. Commit separately from the code: `docs(ai): log AI usage for <topic>` with `Refs #<issue>`; put it in the PR of the work it describes, or in its own PR if the work is already merged.
+The team chose speed for AI-Usage (07/12): **do not stop to ask for confirmation.** The golden rules above still apply – when unsure whether the human checked something, write `Chưa`, never guess upward.
+
+1. `grep -n -i -E 'password|jwt|secret|@gmail|@[a-z0-9-]+\.(com|vn)' AI-Usage` – nothing sensitive may remain (example domains like `example.com` are fine).
+2. Commit separately from the code: `docs(ai): log AI usage for <topic>` with `Refs #<issue>`.
+   - Work still in an open PR → add the commit to that PR's branch and push.
+   - Work already merged, or entries span several PRs → own branch `docs/<issue>-ai-usage-<topic>` from latest `main`, PR whose diff touches **only** `AI-Usage/`; once `build` + `pr-lint` are green, **Squash and merge** it and delete the branch (CONTRIBUTING 9.3). Never push to `main` directly.
+3. Finish by listing the new rows (ID, decision, what is still `Chưa`) so the user can correct them later; corrections go in the next `/ai-usage` run.
