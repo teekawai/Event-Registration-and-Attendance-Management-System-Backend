@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SEvent.Models;
 
-namespace SEvent.Tests.Data;
+namespace SEvent.Tests.Models;
 
 public class AppDbContextTests
 {

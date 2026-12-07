@@ -1,7 +1,7 @@
 -- SEvent – Event Registration & Attendance Management System
 -- SQL Server schema. File này SINH TỪ EF Core migration (Models/Migrations/*_InitialSchema) bằng
 --   dotnet ef migrations script --project Event-Registration-and-Attendance-Management-System-Backend
--- Nguồn sự thật là entity + Data/Configurations; đổi schema thì thêm migration mới rồi sinh lại file này.
+-- Nguồn sự thật là entity + Models/Configurations; đổi schema thì thêm migration mới rồi sinh lại file này.
 -- Lịch sử thiết kế: 03/12 bản Postgres; 05/12 bỏ 16 cột, 1 Organiser nhiều sự kiện, thêm users.phone/organization;
 -- 07/12 chuyển sang SQL Server, thêm users.managed_by_id (BR-07), bỏ events.min_attendance_rate (BR-12 đã bỏ).
 --
