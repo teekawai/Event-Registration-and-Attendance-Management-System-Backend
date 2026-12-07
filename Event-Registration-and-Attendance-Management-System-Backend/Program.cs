@@ -1,9 +1,11 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SEvent.Common.Auth;
+using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
 
@@ -14,7 +16,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddControllers(options =>
         // DTO tự khai báo [Required] kèm thông báo tiếng Việt, không dùng [Required] ngầm tiếng Anh
-        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    .AddJsonOptions(options =>
+    {
+        // api-contract.md mục 1.3: enum dạng chuỗi, thời gian ISO 8601 có offset, trả UTC
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter());
+    });
 
 // api-contract.md mục 1.4: mọi lỗi trả ProblemDetails có code/errors/traceId
 builder.Services.AddAppProblemDetails();
