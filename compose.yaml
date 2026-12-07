@@ -27,6 +27,8 @@ services:
       context: .
       target: migrator
     environment:
+      # Chỉ dùng cho local: cả migrate và api đều dùng login sa. Khi deploy (CD, #96): api dùng login riêng
+      # chỉ có quyền đọc/ghi DB sevent (db_datareader + db_datawriter), sa/owner chỉ dùng cho service migrate.
       ConnectionStrings__Default: &conn "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
       Jwt__Key: ${JWT_KEY:?Đặt JWT_KEY trong .env}
     depends_on:
