@@ -93,10 +93,15 @@ app.UseExceptionHandler();
 // 401/403/404... không có body thì cũng trả ProblemDetails
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+// NFR-03: OpenAPI + Swagger UI bật ở mọi môi trường, kể cả bản deploy
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
 {
-    app.MapOpenApi();
-}
+    // Đường dẫn tương đối để vẫn đúng khi API nằm sau reverse proxy có path base
+    options.SwaggerEndpoint("../openapi/v1.json", "SEvent API v1");
+    options.RoutePrefix = "swagger";
+    options.DocumentTitle = "SEvent API";
+});
 
 app.UseHttpsRedirection();
 
