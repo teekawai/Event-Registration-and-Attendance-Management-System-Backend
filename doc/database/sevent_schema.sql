@@ -1,9 +1,12 @@
 -- SEvent – Event Registration & Attendance Management System
--- SQL Server schema. File này SINH TỪ EF Core migration (Models/Migrations/*_InitialSchema) bằng
---   dotnet ef migrations script --project Event-Registration-and-Attendance-Management-System-Backend
+-- SQL Server schema. File này SINH TỪ model EF Core (sau mọi migration trong Models/Migrations) bằng
+--   dotnet ef dbcontext script --project Event-Registration-and-Attendance-Management-System-Backend
+-- rồi bỏ các dòng GO.
 -- Nguồn sự thật là entity + Models/Configurations; đổi schema thì thêm migration mới rồi sinh lại file này.
 -- Lịch sử thiết kế: 03/12 bản Postgres; 05/12 bỏ 16 cột, 1 Organiser nhiều sự kiện, thêm users.phone/organization;
--- 07/12 chuyển sang SQL Server, thêm users.managed_by_id (BR-07), bỏ events.min_attendance_rate (BR-12 đã bỏ).
+-- 07/12 chuyển sang SQL Server, thêm users.managed_by_id (BR-07), bỏ events.min_attendance_rate (BR-12 đã bỏ);
+-- 07/12 (2, migration UserRolesAndActivation): users.role -> bảng user_roles (A1, nhiều role), bỏ users.managed_by_id
+-- (BR-07), users.password_hash cho phép NULL = tài khoản chưa kích hoạt (A4), thêm users.activation_code_hash (BR-08).
 --
 -- Đã chốt 07/12: cột thời gian là datetimeoffset, luôn ghi giờ UTC (+00:00) (A5).
 -- Chưa chốt (đề xuất, chờ nhóm xác nhận):
@@ -11,7 +14,7 @@
 -- Ghi chú SQL Server:
 --   * Unique không phân biệt hoa thường nhờ collation mặc định *_CI_AS (BR-40, email).
 --   * Index lọc (WHERE ...) cần SET QUOTED_IDENTIFIER ON khi ghi dữ liệu bằng sqlcmd (thêm cờ -I); EF Core đã bật sẵn.
---   * Không cascade từ users: FK tới users đều NO ACTION. Cascade chỉ có events -> sessions/event_staff/
+--   * FK tới users đều NO ACTION, trừ users -> user_roles (CASCADE). Cascade còn có events -> sessions/event_staff/
 --     event_status_history, sessions -> session_speakers, registrations -> registration_status_history.
 
 CREATE TABLE [categories] (
@@ -27,16 +30,13 @@ CREATE TABLE [categories] (
 CREATE TABLE [users] (
     [id] int NOT NULL IDENTITY,
     [email] nvarchar(255) NOT NULL,
-    [password_hash] varchar(255) NOT NULL,
+    [password_hash] varchar(255) NULL,
     [full_name] nvarchar(100) NOT NULL,
     [phone] varchar(20) NULL,
     [organization] nvarchar(200) NULL,
-    [role] varchar(20) NOT NULL,
-    [managed_by_id] int NULL,
+    [activation_code_hash] varchar(100) NULL,
     [created_at] datetimeoffset NOT NULL DEFAULT (SYSUTCDATETIME()),
-    CONSTRAINT [pk_users] PRIMARY KEY ([id]),
-    CONSTRAINT [ck_users_role] CHECK (role IN ('Admin','Organiser','Staff','Speaker','Participant')),
-    CONSTRAINT [fk_users_users_managed_by_id] FOREIGN KEY ([managed_by_id]) REFERENCES [users] ([id]) ON DELETE NO ACTION
+    CONSTRAINT [pk_users] PRIMARY KEY ([id])
 );
 
 CREATE TABLE [venues] (
@@ -69,6 +69,14 @@ CREATE TABLE [events] (
     CONSTRAINT [ck_events_status] CHECK (status IN ('Draft','Published','RegistrationClosed','Completed','Cancelled')),
     CONSTRAINT [fk_events_categories_category_id] FOREIGN KEY ([category_id]) REFERENCES [categories] ([id]) ON DELETE NO ACTION,
     CONSTRAINT [fk_events_users_organiser_id] FOREIGN KEY ([organiser_id]) REFERENCES [users] ([id]) ON DELETE NO ACTION
+);
+
+CREATE TABLE [user_roles] (
+    [user_id] int NOT NULL,
+    [role] varchar(20) NOT NULL,
+    CONSTRAINT [pk_user_roles] PRIMARY KEY ([user_id], [role]),
+    CONSTRAINT [ck_user_roles_role] CHECK (role IN ('Admin','Organiser','Staff','Speaker','Participant')),
+    CONSTRAINT [fk_user_roles_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
 );
 
 CREATE TABLE [certificates] (
@@ -207,10 +215,8 @@ CREATE INDEX [ix_sessions_event_id_start_at] ON [sessions] ([event_id], [start_a
 
 CREATE INDEX [ix_sessions_venue_id_start_at] ON [sessions] ([venue_id], [start_at]);
 
+CREATE INDEX [ix_user_roles_role] ON [user_roles] ([role]);
+
 CREATE UNIQUE INDEX [ix_users_email] ON [users] ([email]);
-
-CREATE INDEX [ix_users_managed_by_id] ON [users] ([managed_by_id]);
-
-CREATE INDEX [ix_users_role] ON [users] ([role]);
 
 CREATE UNIQUE INDEX [ix_venues_name] ON [venues] ([name]) WHERE is_deleted = 0;

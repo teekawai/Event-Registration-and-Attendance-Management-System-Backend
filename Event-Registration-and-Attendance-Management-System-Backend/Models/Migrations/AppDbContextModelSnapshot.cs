@@ -529,6 +529,12 @@ namespace SEvent.Models.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ActivationCodeHash")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("activation_code_hash");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetimeoffset")
@@ -547,17 +553,12 @@ namespace SEvent.Models.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("full_name");
 
-                    b.Property<int?>("ManagedById")
-                        .HasColumnType("int")
-                        .HasColumnName("managed_by_id");
-
                     b.Property<string>("Organization")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("organization");
 
                     b.Property<string>("PasswordHash")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .IsUnicode(false)
                         .HasColumnType("varchar(255)")
@@ -569,13 +570,6 @@ namespace SEvent.Models.Migrations
                         .HasColumnType("varchar(20)")
                         .HasColumnName("phone");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(20)")
-                        .HasColumnName("role");
-
                     b.HasKey("Id")
                         .HasName("pk_users");
 
@@ -583,15 +577,30 @@ namespace SEvent.Models.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_users_email");
 
-                    b.HasIndex("ManagedById")
-                        .HasDatabaseName("ix_users_managed_by_id");
+                    b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("SEvent.Entities.UserRole", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("role");
+
+                    b.HasKey("UserId", "Role")
+                        .HasName("pk_user_roles");
 
                     b.HasIndex("Role")
-                        .HasDatabaseName("ix_users_role");
+                        .HasDatabaseName("ix_user_roles_role");
 
-                    b.ToTable("users", null, t =>
+                    b.ToTable("user_roles", null, t =>
                         {
-                            t.HasCheckConstraint("ck_users_role", "role IN ('Admin','Organiser','Staff','Speaker','Participant')");
+                            t.HasCheckConstraint("ck_user_roles_role", "role IN ('Admin','Organiser','Staff','Speaker','Participant')");
                         });
                 });
 
@@ -829,15 +838,16 @@ namespace SEvent.Models.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SEvent.Entities.User", b =>
+            modelBuilder.Entity("SEvent.Entities.UserRole", b =>
                 {
-                    b.HasOne("SEvent.Entities.User", "ManagedBy")
-                        .WithMany()
-                        .HasForeignKey("ManagedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_users_users_managed_by_id");
+                    b.HasOne("SEvent.Entities.User", "User")
+                        .WithMany("Roles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_roles_users_user_id");
 
-                    b.Navigation("ManagedBy");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SEvent.Entities.Event", b =>
@@ -861,6 +871,11 @@ namespace SEvent.Models.Migrations
                     b.Navigation("Registrations");
 
                     b.Navigation("Speakers");
+                });
+
+            modelBuilder.Entity("SEvent.Entities.User", b =>
+                {
+                    b.Navigation("Roles");
                 });
 #pragma warning restore 612, 618
         }

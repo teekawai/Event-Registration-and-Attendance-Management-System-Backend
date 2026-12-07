@@ -29,7 +29,7 @@ public class AppDbContextTests
 
         Assert.Equal(
             ["categories", "certificates", "event_staff", "event_status_history", "events", "feedbacks",
-             "registration_status_history", "registrations", "session_speakers", "sessions", "users", "venues"],
+             "registration_status_history", "registrations", "session_speakers", "sessions", "user_roles", "users", "venues"],
             tables);
     }
 }
