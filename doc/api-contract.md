@@ -15,7 +15,7 @@
 ### 1.2 Xác thực
 - Gửi access token ở header `Authorization: Bearer <accessToken>`. Endpoint ghi "Public" không cần token.
 - Access token là JWT chứa `sub` (user id), `email`, `name` và `role` (BR-03); tài khoản nhiều role có `role` là mảng (`srs/00-overview.md` A1). Refresh token chỉ dùng cho `POST /auth/refresh` (#3a); gửi refresh token ở header `Authorization` sẽ bị `401`.
-- Thời hạn *(đề xuất, cấu hình được qua `Jwt:AccessTokenMinutes`, `Jwt:RefreshTokenDays`)*: access token 60 phút, refresh token 7 ngày. Refresh không cấp refresh token mới: hết hạn refresh token thì đăng nhập lại (BR-03).
+- Thời hạn token và quy tắc refresh: theo **BR-03** (`srs/01-business-rules.md`). Cấu hình bằng `Jwt:AccessTokenMinutes`, `Jwt:RefreshTokenDays`.
 - Response của đăng nhập/đăng ký:
   ```json
   {
