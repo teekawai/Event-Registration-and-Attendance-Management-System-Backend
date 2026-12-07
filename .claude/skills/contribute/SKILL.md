@@ -24,7 +24,7 @@ Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (rev
 - **Everything else is a default.** Deviating is fine when it fits better: add `Lệch quy ước: <rule> vì <reason>` to the PR description. Reviewers block only on real harm, not on "different from the convention".
 - **Who decides** – by impact, never "the whole team":
   - Inside your own module (per `doc/plan.md`): you decide.
-  - Shared parts (`Program.cs`, `Data/`, `Common/`, folder layout, packages, architecture pattern, new project, CI): proposer + 1 approval from an affected member (the other BE member; Đạo for CI/deploy; Tuấn for `Data/`/schema). Tell the team after merging.
+  - Shared parts (`Program.cs`, `Models/`, `Common/`, `Middleware/`, folder layout, packages, architecture pattern, new project, CI): proposer + 1 approval from an affected member (the other BE member; Đạo for CI/deploy; Tuấn for `Models/`/schema). Tell the team after merging.
   - Contract / BR interpretation: the BE and FE owners of that use case.
 - **Disagreement:** discuss in the PR with doc references; after 24 h the owner of the affected part decides; if both own it, pick the simpler option that works now. Within 2 days of a milestone, prefer the smallest change.
 
@@ -65,7 +65,7 @@ Refs #12
 
 ## 3. Code conventions (summary of CONTRIBUTING 3–7)
 
-- One Web API project, namespace root `SEvent`, file-scoped namespaces. Default layers: `Controllers/` (thin) → `Services/` (BR logic) → `Data/AppDbContext`; services use `AppDbContext` directly, long/reused queries may move to a query class inside the module. Changing the pattern for the whole project (Repository layer, renaming `Data/`, new project) is a shared change (section 0).
+- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Repositories/` (DB queries) → `Models/AppDbContext`. Shared middleware in `Middleware/`. Changing the pattern for the whole project (dropping the Repository layer, renaming `Models/`, new project) is a shared change (section 0).
 - Never return entities from controllers; reads use `AsNoTracking()` + `Select` into DTOs.
 - DB methods are `async`, take `CancellationToken ct`, and end in `Async`.
 - Business errors: `throw new AppException(ErrorCodes.X, "<Vietnamese message>")`; no `try/catch` to build error responses in controllers.

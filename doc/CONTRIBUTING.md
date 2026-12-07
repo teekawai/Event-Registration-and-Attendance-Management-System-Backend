@@ -33,7 +33,7 @@ Quyết định theo **mức ảnh hưởng**, không cần cả nhóm đồng �
 | Mức | Ví dụ | Ai quyết | Cách làm |
 |---|---|---|---|
 | **Trong vùng của mình** | Cách tổ chức code trong module mình phụ trách (theo `plan.md`), tên biến, tách hàm/class, thêm helper riêng của module | Người làm | Làm luôn. Lệch quy ước mặc định thì ghi 1 dòng trong PR. |
-| **Dùng chung** | `Program.cs`, `AppDbContext`/`Data/`, `Common/`, cấu trúc thư mục, thêm package, đổi mẫu kiến trúc (ví dụ thêm lớp Repository), thêm project mới, CI | Người đề xuất + **1 người bị ảnh hưởng** đồng ý | Mở PR (hoặc issue nếu cần bàn trước), ghi lý do. 1 approve của người bị ảnh hưởng là đủ: với BE là người còn lại của cặp BE; với CI/deploy là Đạo; với `Data/` và schema là Tuấn. Báo nhóm 1 câu sau khi merge. |
+| **Dùng chung** | `Program.cs`, `AppDbContext`/`Models/`, `Common/`, `Middleware/`, cấu trúc thư mục, thêm package, đổi mẫu kiến trúc (ví dụ bỏ lớp Repository), thêm project mới, CI | Người đề xuất + **1 người bị ảnh hưởng** đồng ý | Mở PR (hoặc issue nếu cần bàn trước), ghi lý do. 1 approve của người bị ảnh hưởng là đủ: với BE là người còn lại của cặp BE; với CI/deploy là Đạo; với `Models/` và schema là Tuấn. Báo nhóm 1 câu sau khi merge. |
 | **Liên quan FE hoặc nghiệp vụ** | Đổi contract API, đổi format lỗi/phân trang, hiểu lại một BR | Người làm BE + người làm FE của use case đó | Sửa `api-contract.md`/use case trong cùng PR, người FE tương ứng approve (hoặc đồng ý trong PR). |
 
 Ghi quyết định dùng chung vào tài liệu liên quan (file này, `api-contract.md`, `srs/`), không chỉ để trong chat.
@@ -69,7 +69,8 @@ Một project Web API, chia theo lớp. Thêm project mới (class library) là 
 Event-Registration-and-Attendance-Management-System-Backend/
 ├── Controllers/        # Nhận request, gọi service, trả response. Không chứa logic nghiệp vụ.
 ├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 cặp IXxxService + XxxService.
-├── Data/
+├── Repositories/      # Truy vấn DB qua AppDbContext. Mỗi nhóm chức năng 1 cặp IXxxRepository + XxxRepository.
+├── Models/
 │   ├── AppDbContext.cs
 │   ├── Configurations/ # IEntityTypeConfiguration<T> cho từng entity (khóa, index, check).
 │   ├── Migrations/     # Do dotnet-ef sinh ra, không sửa tay trừ khi thật cần.
@@ -77,19 +78,19 @@ Event-Registration-and-Attendance-Management-System-Backend/
 ├── Entities/           # Lớp ánh xạ bảng: User, Event, Session, Registration, ...
 ├── Dtos/               # Request/Response theo use case và api-contract.md, chia thư mục con theo nhóm (Events/, Registrations/...).
 ├── Common/
-│   ├── Errors/         # AppException, ErrorCodes, middleware xử lý lỗi.
+│   ├── Errors/         # AppException, ErrorCodes.
 │   ├── Paging/         # PagedRequest, PagedResult<T>.
 │   └── Auth/           # Hằng số role, helper lấy user hiện tại, kiểm tra sở hữu.
+├── Middleware/        # Middleware dùng chung, ví dụ xử lý lỗi thành ProblemDetails.
 ├── Xml/                # Xsd, import/export XML.
 ├── Reports/            # Truy vấn tổng hợp.
 └── Program.cs
 doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, database/, xml/ ...
 ```
 
-- Controller không dùng `AppDbContext` trực tiếp.
-- Mặc định service dùng `AppDbContext` trực tiếp (EF Core đã là repository + unit of work), ít file và ít code lặp nhất cho dự án 3 tuần.
-- Truy vấn dài hoặc dùng lại ở nhiều service thì được tách ra class riêng trong module (ví dụ `Services/Registrations/RegistrationQueries.cs`): đây là quyết định **trong vùng của mình**.
-- Đổi mẫu cho **cả project** (ví dụ mọi module dùng lớp Repository, đổi tên `Data/`) là quyết định **dùng chung**: PR riêng, có lý do, 1 approve của người BE còn lại, sửa mục này trong cùng PR.
+- Luồng gọi: controller → service → repository → `AppDbContext`.
+- Truy vấn DB nằm trong `Repositories/` (mỗi nhóm chức năng 1 cặp `IXxxRepository` + `XxxRepository`); controller và service không dùng `AppDbContext` trực tiếp.
+- Đổi mẫu cho **cả project** (ví dụ bỏ lớp Repository, đổi tên `Models/`) là quyết định **dùng chung**: PR riêng, có lý do, 1 approve của người BE còn lại, sửa mục này trong cùng PR.
 
 ## 4. Quy ước code C# (mặc định)
 - Theo quy ước chuẩn của .NET: `PascalCase` cho class, method, property; `camelCase` cho biến cục bộ, tham số; `_camelCase` cho field private; interface bắt đầu bằng `I`.
@@ -106,7 +107,7 @@ doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, dat
 
 ## 5. Database và EF Core
 - Tên bảng, cột trong DB là `snake_case` (`EFCore.NamingConventions`, `UseSnakeCaseNamingConvention()`); trong C# là PascalCase.
-- Thiết kế gốc: `doc/database/sevent_schema.sql`. Entity và migration phải khớp file này. Đổi thiết kế thì sửa file SQL + ERD trong **cùng PR** với migration. Ai cần đổi schema thì tự thêm migration và báo Tuấn (người phụ trách `Data/`) trong PR.
+- Thiết kế gốc: `doc/database/sevent_schema.sql`. Entity và migration phải khớp file này. Đổi thiết kế thì sửa file SQL + ERD trong **cùng PR** với migration. Ai cần đổi schema thì tự thêm migration và báo Tuấn (người phụ trách `Models/`) trong PR.
 - Mỗi PR tối đa 1 migration, tên rõ nghĩa: `dotnet ef migrations add AddFeedbacksTable`.
 - Trước khi tạo migration: pull `main` mới nhất. Trùng migration thì người merge sau xóa migration của mình và tạo lại.
 - Thao tác ghi nhiều bảng (đổi trạng thái + lịch sử, đăng ký + đẩy waitlist, nhập XML) nằm trong 1 transaction (`BeginTransactionAsync`).

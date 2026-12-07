@@ -62,6 +62,8 @@ dotnet_naming_symbols.constants.required_modifiers = const
 dotnet_diagnostic.CA2016.severity = warning
 # Thông báo lỗi tiếng Việt viết thẳng trong code, không dùng resource
 dotnet_diagnostic.CA1303.severity = none
+# Tên entity theo bảng thuật ngữ (Event, Session...) trùng từ khóa VB; API không được dùng từ VB
+dotnet_diagnostic.CA1716.severity = none
 
 # Migration do dotnet-ef sinh ra: không lint
 [**/Migrations/*.cs]

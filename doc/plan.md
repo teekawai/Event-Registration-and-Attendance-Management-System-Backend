@@ -178,7 +178,7 @@ Quy tắc sau hàng rào:
 3. **Đổi contract sau H6** thì sửa use case/`api-contract.md` và mock trong cùng PR, báo người cùng cặp. Không đổi lặng lẽ.
 4. **Mỗi người một vùng thư mục:** BE theo module (`Controllers/`, `Services/`, `Dtos/<Module>`), FE theo `src/pages/<module>`. File dùng chung (`Program.cs`, `AppDbContext`, router, menu) chỉ sửa nhỏ và merge sớm trong ngày.
 5. **Đổi schema sau H3:** ai cần thì tự thêm migration theo CONTRIBUTING mục 5 và báo cả nhóm, không phải nhờ Tuấn.
-6. **Gọi chéo module trong BE** (hủy sự kiện thì hủy lượt đăng ký, check-in đọc `registrations`): truy vấn thẳng bảng qua `AppDbContext`, không chờ service của người kia.
+6. **Gọi chéo module trong BE** (hủy sự kiện thì hủy lượt đăng ký, check-in đọc `registrations`): truy vấn thẳng bảng trong repository của mình, không chờ service của người kia.
 7. **Kẹt quá nửa ngày** vì việc của người khác thì báo nhóm ngay và chuyển sang việc khác trong danh sách của mình.
 
 Phụ thuộc còn lại là không tránh được nhưng không chặn code: tự deploy cần CI/CD của Đạo, và demo end-to-end tuần 3 cần mọi phần đã merge.

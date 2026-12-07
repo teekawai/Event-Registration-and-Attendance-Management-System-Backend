@@ -68,7 +68,7 @@ Cột "Code" là tên dùng thống nhất trong code BE/FE và DB. Không đặ
 - **A2.** Mỗi đơn vị tổ chức dùng **1 tài khoản Organiser**: `full_name` là người đại diện, `phone` là số liên hệ, `organization` là tên đơn vị. Một Organiser phụ trách **nhiều sự kiện**, kể cả các sự kiện trùng giờ.
 - **A3.** Ai cũng tự đăng ký được tài khoản Participant (sinh viên, giảng viên, khách ngoài trường). Không dùng mã sinh viên; email là tên đăng nhập duy nhất (BR-01).
 - **A4.** Không có chức năng đổi mật khẩu. Mật khẩu do người dùng tự đặt khi đăng ký, hoặc do Admin/Organiser đặt khi tạo tài khoản rồi báo cho người đó.
-- **A5.** Thời gian lưu trong DB theo UTC (kiểu cột SQL Server: chưa chốt, xem schema). Giao diện hiển thị và bộ lọc ngày tính theo giờ Việt Nam (UTC+7).
+- **A5.** Thời gian lưu trong DB theo UTC (cột SQL Server kiểu `datetimeoffset`, ghi offset `+00:00`; chốt 07/12). Giao diện hiển thị và bộ lọc ngày tính theo giờ Việt Nam (UTC+7).
 - **A6.** Hệ thống không chạy job nền. Mọi thay đổi trạng thái xảy ra khi có người thao tác (ví dụ Staff bấm "Chốt điểm danh").
 
 ## 6. Yêu cầu phi chức năng và tech stack

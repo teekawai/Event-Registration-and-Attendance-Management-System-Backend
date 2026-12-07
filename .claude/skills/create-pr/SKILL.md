@@ -55,7 +55,7 @@ git diff --shortstat origin/main...HEAD -- . ':!**/Migrations/**'
 | Diff contains | PR must also contain |
 |---|---|
 | Controller / route / DTO change | `doc/api-contract.md` updated; Frontend team notified (link in description) |
-| Entity or `Data/Configurations` change | exactly one new migration + `doc/database/sevent_schema.sql` (+ ERD) |
+| Entity or `Models/Configurations` change | exactly one new migration + `doc/database/sevent_schema.sql` (+ ERD) |
 | Edit to a migration already on `main` | **not allowed** – revert, create a new migration |
 | Logic for BR-22, 23, 24, 28, 29, 33, 34, 52…55 | tests named `Method_Condition_ExpectedResult` |
 | New endpoint | `[ProducesResponseType]` for main codes + Postman request in `doc/postman/` |

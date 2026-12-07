@@ -59,10 +59,10 @@ gh pr checks <n>
 ### Contract and DB
 - [ ] Routes, fields, error codes match `api-contract.md`; contract changes are in the same PR. After M1: additions only.
 - [ ] Entity change → exactly one new migration + `sevent_schema.sql` updated; no edits to merged migrations.
-- [ ] Constraints (unique, FK, check) in `Data/Configurations` match the SQL schema.
+- [ ] Constraints (unique, FK, check) in `Models/Configurations` match the SQL schema.
 
 ### .NET conventions
-- [ ] Thin controllers, logic in services; no `AppDbContext` in controllers. Default: services use `AppDbContext` directly; a project-wide pattern change (e.g. Repository layer) needs its own PR and an affected member's approval.
+- [ ] Thin controllers, logic in services; DB queries in `Repositories/`; no `AppDbContext` in controllers or services. A project-wide pattern change needs its own PR and an affected member's approval.
 - [ ] Deviations from a default convention are stated in the description (`Lệch quy ước: ... vì ...`); judge them on real harm, not on difference.
 - [ ] No entities returned; reads use `AsNoTracking()` + `Select` to DTOs.
 - [ ] `async` + `CancellationToken ct` passed through, `...Async` names; no `.Result` / `.Wait()`.
