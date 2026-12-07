@@ -89,7 +89,8 @@ doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, dat
 ```
 
 - Luồng gọi: controller → service → repository → `AppDbContext`.
-- Truy vấn DB nằm trong `Repositories/` (mỗi nhóm chức năng 1 cặp `IXxxRepository` + `XxxRepository`); controller và service không dùng `AppDbContext` trực tiếp.
+- Truy vấn DB nằm trong `Repositories/` (mỗi nhóm chức năng 1 cặp `IXxxRepository` + `XxxRepository`); controller và service không dùng `AppDbContext` để truy vấn.
+- Ngoại lệ duy nhất: service ghi nhiều bảng (BR-14, BR-22, BR-23, BR-27, BR-52) được inject `AppDbContext` **chỉ để** mở transaction bằng `Database.BeginTransactionAsync(ct)`, rồi gọi các repository bên trong. Repository và service dùng chung một `AppDbContext` scoped nên cùng transaction.
 - Đổi mẫu cho **cả project** (ví dụ bỏ lớp Repository, đổi tên `Models/`) là quyết định **dùng chung**: PR riêng, có lý do, 1 approve của người BE còn lại, sửa mục này trong cùng PR.
 
 ## 4. Quy ước code C# (mặc định)

@@ -65,7 +65,7 @@ Refs #12
 
 ## 3. Code conventions (summary of CONTRIBUTING 3–7)
 
-- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Repositories/` (DB queries) → `Models/AppDbContext`. Shared middleware in `Middleware/`. Changing the pattern for the whole project (dropping the Repository layer, renaming `Models/`, new project) is a shared change (section 0).
+- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Repositories/` (DB queries) → `Models/AppDbContext`. A service may inject `AppDbContext` only to open a transaction (`Database.BeginTransactionAsync(ct)`) for multi-table writes, never to query. Shared middleware in `Middleware/`. Changing the pattern for the whole project (dropping the Repository layer, renaming `Models/`, new project) is a shared change (section 0).
 - Never return entities from controllers; reads use `AsNoTracking()` + `Select` into DTOs.
 - DB methods are `async`, take `CancellationToken ct`, and end in `Async`.
 - Business errors: `throw new AppException(ErrorCodes.X, "<Vietnamese message>")`; no `try/catch` to build error responses in controllers.

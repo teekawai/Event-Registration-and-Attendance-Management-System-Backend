@@ -62,7 +62,7 @@ gh pr checks <n>
 - [ ] Constraints (unique, FK, check) in `Models/Configurations` match the SQL schema.
 
 ### .NET conventions
-- [ ] Thin controllers, logic in services; DB queries in `Repositories/`; no `AppDbContext` in controllers or services. A project-wide pattern change needs its own PR and an affected member's approval.
+- [ ] Thin controllers, logic in services; DB queries in `Repositories/`; no `AppDbContext` in controllers; services use it only for `Database.BeginTransactionAsync`, never to query. A project-wide pattern change needs its own PR and an affected member's approval.
 - [ ] Deviations from a default convention are stated in the description (`Lệch quy ước: ... vì ...`); judge them on real harm, not on difference.
 - [ ] No entities returned; reads use `AsNoTracking()` + `Select` to DTOs.
 - [ ] `async` + `CancellationToken ct` passed through, `...Async` names; no `.Result` / `.Wait()`.

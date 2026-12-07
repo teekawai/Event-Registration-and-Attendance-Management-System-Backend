@@ -37,7 +37,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 
 ## Kiến trúc (tóm tắt CONTRIBUTING mục 3–7)
 - Quy tắc **cứng** (CONTRIBUTING 0.1) không có ngoại lệ; còn lại là **mặc định**, được lệch nếu ghi lý do trong PR (`Lệch quy ước: ... vì ...`). Quyết định theo mức ảnh hưởng (CONTRIBUTING 0.2): trong module mình thì tự quyết; phần dùng chung (`Program.cs`, `Models/`, `Common/`, `Middleware/`, cấu trúc thư mục, package, mẫu kiến trúc, project mới, CI) cần 1 người bị ảnh hưởng approve, không cần cả nhóm.
-- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). `Middleware/` chứa middleware dùng chung. Đổi mẫu cho cả project là thay đổi dùng chung, PR riêng.
+- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). Service chỉ dùng `AppDbContext` để mở transaction (`Database.BeginTransactionAsync`), không truy vấn. `Middleware/` chứa middleware dùng chung. Đổi mẫu cho cả project là thay đổi dùng chung, PR riêng.
 - `Entities/` ánh xạ bảng; `Dtos/` theo trường dữ liệu trong use case; không trả entity ra controller.
 - Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware trong `Middleware/` chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
 - Phân trang/sắp xếp/tìm kiếm theo NFR-07 (`page`, `pageSize` ≤ 100, `sort=-field`, `q`).
