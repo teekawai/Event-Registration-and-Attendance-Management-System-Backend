@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SEvent.Entities;
 
-namespace SEvent.Data.Configurations;
+namespace SEvent.Models.Configurations;
 
 public class SessionSpeakerConfiguration : IEntityTypeConfiguration<SessionSpeaker>
 {

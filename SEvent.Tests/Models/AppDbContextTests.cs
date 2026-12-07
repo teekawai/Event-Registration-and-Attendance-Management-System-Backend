@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SEvent.Data;
+using SEvent.Models;
 
 namespace SEvent.Tests.Data;
 

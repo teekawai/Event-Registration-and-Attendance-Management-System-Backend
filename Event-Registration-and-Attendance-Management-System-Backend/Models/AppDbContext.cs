@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SEvent.Entities;
 
-namespace SEvent.Data;
+namespace SEvent.Models;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

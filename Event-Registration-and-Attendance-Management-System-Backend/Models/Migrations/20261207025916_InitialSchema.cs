@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace SEvent.Data.Migrations
+namespace SEvent.Models.Migrations
 {
     /// <inheritdoc />
     public partial class InitialSchema : Migration

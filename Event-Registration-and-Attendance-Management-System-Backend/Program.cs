@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using SEvent.Data;
+using SEvent.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
