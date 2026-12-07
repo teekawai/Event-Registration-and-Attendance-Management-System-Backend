@@ -9,7 +9,7 @@ The team is split into Backend and Frontend; this repo is the Backend (API). The
 
 Source of truth: `doc/CONTRIBUTING.md` and `CLAUDE.md`. If they disagree with this skill, the repo docs win – tell the user so the skill gets fixed.
 
-Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (review a PR).
+Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (review a PR), `/fix-pr <number>` (author addresses review feedback).
 
 ## Language
 
