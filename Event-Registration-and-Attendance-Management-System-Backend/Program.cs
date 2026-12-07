@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SEvent.Common.Auth;
 using SEvent.Middleware;
 using SEvent.Models;
 
@@ -18,6 +19,9 @@ builder.Services
 // api-contract.md mục 1.4: mọi lỗi trả ProblemDetails có code/errors/traceId
 builder.Services.AddAppProblemDetails();
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 // Chuỗi kết nối lấy từ user-secrets (local) hoặc biến môi trường ConnectionStrings__Default (deploy)
 builder.Services.AddDbContext<AppDbContext>(options => options
@@ -48,6 +52,8 @@ var jwtKey = jwt["Key"] ?? throw new InvalidOperationException("Missing config: 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Giữ tên claim JWT gốc (sub, role...) thay vì map sang ClaimTypes dài của .NET
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -57,7 +63,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtClaimNames.Name,
+            RoleClaimType = JwtClaimNames.Role,
         };
     });
 builder.Services.AddAuthorization();
