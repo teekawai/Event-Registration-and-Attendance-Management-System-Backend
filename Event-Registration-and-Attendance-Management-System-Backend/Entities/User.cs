@@ -4,25 +4,24 @@ public class User
 {
     public int Id { get; set; }
 
-    /// <summary>Duy nhất toàn hệ thống (A1).</summary>
+    /// <summary>Duy nhất toàn hệ thống, chữ thường (BR-01).</summary>
     public string Email { get; set; } = string.Empty;
 
-    public string PasswordHash { get; set; } = string.Empty;
+    /// <summary>BCrypt (BR-05). <c>null</c> = tài khoản chưa kích hoạt, kích hoạt bằng Đăng ký (A4).</summary>
+    public string? PasswordHash { get; set; }
 
-    /// <summary>Organiser: người đại diện đơn vị.</summary>
+    /// <summary>Organiser: người đại diện nhà tổ chức.</summary>
     public string FullName { get; set; } = string.Empty;
 
     public string? Phone { get; set; }
 
-    /// <summary>Organiser: CLB/khoa/công ty; Speaker: nơi công tác.</summary>
+    /// <summary>Organiser: tên nhà tổ chức; Speaker: nơi công tác.</summary>
     public string? Organization { get; set; }
-
-    public Role Role { get; set; }
-
-    /// <summary>BR-07: Organiser đã tạo và quản lý tài khoản Staff/Speaker này; null với role khác.</summary>
-    public int? ManagedById { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    public User? ManagedBy { get; set; }
+    /// <summary>A1: 1 hoặc nhiều role. Admin/Organiser chỉ có đúng role đó; tài khoản cá nhân luôn có Participant.</summary>
+    public ICollection<UserRole> Roles { get; } = [];
+
+    public bool IsActivated => PasswordHash is not null;
 }
