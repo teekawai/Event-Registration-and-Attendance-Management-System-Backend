@@ -1,6 +1,6 @@
 # Reflection
 
-Mỗi thành viên **tự viết** phần của mình (AI không viết thay). Gợi ý: AI giúp được gì, sai ở đâu, mình phát hiện bằng cách nào, lần sau làm khác gì. Dẫn ID trong `tool-register.md`.
+Mỗi thành viên **tự viết** phần của mình (AI không viết thay). Gợi ý: AI giúp được gì, sai ở đâu, mình phát hiện bằng cách nào, lần sau làm khác gì. Dẫn ID trong `01-ai-tool-register.md`.
 
 ## Tuấn
 

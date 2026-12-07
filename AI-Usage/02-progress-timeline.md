@@ -1,6 +1,6 @@
 # AI progress timeline
 
-Theo mẫu mục VIII của Project objective. Mỗi mục ứng với 1 ID trong [`tool-register.md`](tool-register.md). Mục **Human evaluation** là *output evaluation*, mục **Verification** là *human verification record*.
+Theo mẫu mục VIII của Project objective (Initial state, AI action, AI output, Human evaluation, Decision, Implementation, Verification, Reflection). Mỗi mục ứng với 1 ID trong [`01-ai-tool-register.md`](01-ai-tool-register.md); đánh giá chi tiết ở [`04-output-evaluation.md`](04-output-evaluation.md), kiểm chứng ở [`05-human-verification.md`](05-human-verification.md).
 
 ## 07/12/2026 – Đạo (Claude Code)
 
@@ -58,7 +58,7 @@ Theo mẫu mục VIII của Project objective. Mỗi mục ứng với 1 ID tron
 - **Initial state:** chưa rõ Squash and merge khác merge thường thế nào.
 - **AI action:** prompt P13.
 - **AI output:** giải thích bằng ví dụ PR #107 (8 commit → 1), so sánh 3 cách merge, lưu ý xóa branch sau khi squash.
-- **Decision:** Learning only.
+- **Decision:** Accepted (learning only, không đổi code).
 - **Verification:** —
 - **Reflection:** —
 
@@ -77,7 +77,7 @@ Theo mẫu mục VIII của Project objective. Mỗi mục ứng với 1 ID tron
 - **AI action:** prompt P14–P15.
 - **AI output:** 4 PR: #117 quy ước API; #118 Common (ProblemDetails, phân trang, `ICurrentUser`); #119 Auth (JWT access + refresh audience riêng, BCrypt, chống dò email bằng hash giả); #120 Docker (multi-stage, migration bundle).
 - **Human evaluation:** AI hỏi trước có merge #107 không và phạm vi làm; Đạo cho biết Tuấn đã merge. Các PR để người khác review, chưa merge.
-- **Decision:** Accepted (chờ review).
+- **Decision:** Deferred – chờ reviewer (Tuấn, FE) trước khi coi là Accepted.
 - **Implementation:** #117, #118, #119, #120.
 - **Verification:** format + build `-warnaserror` + 45 test pass (coverage 90.5%); CI xanh ở #117, #118, #120. AI tự phát hiện và sửa tiêu đề #117 dài hơn 72 ký tự. **Chưa kiểm chứng:** `docker compose up` thật (daemon tắt) – ghi rõ trong PR #120.
 - **Reflection:** PR #118, #119 vượt 400 dòng (gần nửa là test), đã ghi lý do theo CONTRIBUTING 9.3.
@@ -97,7 +97,7 @@ Theo mẫu mục VIII của Project objective. Mỗi mục ứng với 1 ID tron
 - **AI action:** prompt P17.
 - **AI output:** khung 5 file + prompt log theo người, ghi phần của Đạo ngày 07/12.
 - **Human evaluation:** Đạo cần đọc lại, đặc biệt prompt log và phần reflection (AI không viết reflection thay người).
-- **Decision:** Accepted (chờ Đạo đọc lại).
+- **Decision:** Deferred – chờ Đạo đọc lại.
 - **Implementation:** PR `docs(ai)` này.
 - **Verification:** prompt log đối chiếu với lịch sử phiên; không chứa email, mật khẩu, khóa.
 - **Reflection:** —

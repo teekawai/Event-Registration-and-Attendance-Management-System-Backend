@@ -1,6 +1,6 @@
 # Prompt log – Đạo – 07/12/2026 – Claude Code (Claude Opus 5.5)
 
-Nguyên văn prompt của người dùng trong phiên, theo thứ tự. Câu trả lời cho câu hỏi của AI (chọn phương án) cũng là prompt. Cột "AI làm" tóm tắt; chi tiết ở [`../../timeline.md`](../../timeline.md).
+Nguyên văn prompt của người dùng trong phiên, theo thứ tự. Câu trả lời cho câu hỏi của AI (chọn phương án) cũng là prompt. Cột "AI làm" tóm tắt; chi tiết ở [`../../02-progress-timeline.md`](../../02-progress-timeline.md).
 
 | # | Prompt (nguyên văn) | AI làm | ID |
 |---|---|---|---|
@@ -21,3 +21,5 @@ Nguyên văn prompt của người dùng trong phiên, theo thứ tự. Câu tr�
 | <a id="p15"></a>P15 | `tuấn merge rồi` | Làm #117, #118, #119, #120 | AI-DAO-008…011 |
 | <a id="p16"></a>P16 | `/plan xem lại từ db, logic, với nghiệp vụ, tham khảo của các chỗ khác, liệu organizer, staff, speaker, user có đang hoạt động tốt hay đang bị cấn, phải thiết kế thế nào thì mới ổn và thực tiễn` → trả lời câu hỏi: `mình có để project objective ở ~/code/event base theo phần đấy, chỉnh lại cái gì còn thiếu luôn` và `xem lại đi` → từ chối plan: `để scope về 1 event management bình thường đi, bỏ scope trong trường` | Rà tài liệu + đề; plan; issue #121, PR #122, sửa #117 | AI-DAO-012 |
 | <a id="p17"></a>P17 | `còn có phần ai usage nữa` | Dựng `AI-Usage/`, ghi phần của Đạo | AI-DAO-013 |
+| <a id="p18"></a>P18 | `ai usage base theo project objective ấy` | Sắp lại thư mục theo 7 mục của đề, tách output evaluation, human verification, thêm danh sách trường hợp sửa/từ chối | AI-DAO-013 |
+| <a id="p19"></a>P19 | `nhét ai usage vào skill luôn đi` | Thêm skill `ai-usage`, nhắc ghi trong `contribute`, `create-pr` | AI-DAO-014 |
