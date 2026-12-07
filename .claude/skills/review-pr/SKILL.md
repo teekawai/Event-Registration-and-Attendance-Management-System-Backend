@@ -78,6 +78,9 @@ gh pr checks <n>
 - [ ] Tests assert behaviour (status, data, DB state), not just "no exception".
 - [ ] Time-dependent tests use a fake `TimeProvider`.
 
+### AI usage
+- [ ] If the PR was made with AI help, `AI-Usage/` has entries for it (register + timeline + prompt log, same ID); human verification does not claim checks that were not done.
+
 ### Security
 - [ ] No secrets, connection strings, `.env`, real `appsettings.*.json` values in the diff.
 - [ ] No raw SQL string concatenation; no data of other users exposed (ownership).

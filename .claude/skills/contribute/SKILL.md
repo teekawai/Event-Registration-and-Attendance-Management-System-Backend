@@ -9,7 +9,7 @@ The team is split into Backend and Frontend; this repo is the Backend (API). The
 
 Source of truth: `doc/CONTRIBUTING.md` and `CLAUDE.md`. If they disagree with this skill, the repo docs win – tell the user so the skill gets fixed.
 
-Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (review a PR), `/fix-pr <number>` (author addresses review feedback).
+Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (review a PR), `/fix-pr <number>` (author addresses review feedback), `/ai-usage` (record AI use in `AI-Usage/`).
 
 ## Language
 
@@ -123,6 +123,12 @@ There is **no branch protection**: GitHub will not stop a push to `main` or a me
   - Docs/skills/tooling only (no runtime code, contract or schema): CI green; ask for review, and after 24 h without one the author may self-merge, noting "tự merge sau 24h" in the PR.
   - Hotfix for broken `main`/deploy: merge once CI is green, tell the team, someone reviews the merged PR within 24 h.
 - Review within 24 h with at least one specific comment at `file:line` – never just "LGTM", no praise-only comments (peer review evidence is graded). Only "bắt buộc sửa" items block (Request changes); "nên sửa" and nits do not.
+
+## 6a. AI usage (graded, project objective section III)
+
+- Every piece of work done with Claude is recorded in `AI-Usage/` with `/ai-usage`: register, timeline, verbatim prompt log, output evaluation, human verification, and the modified/rejected cases. Same ID across files (`AI-<MEMBER>-NNN`).
+- Record only what the human actually checked or decided; unverified items stay "Chưa". Never write a member's reflection.
+- Commit as `docs(ai): log AI usage for <topic>` in the PR of the work, separate from code commits. A PR that touches only `AI-Usage/` is merged by its author as soon as CI is green (CONTRIBUTING 9.3).
 
 ## 7. Never (hard rules)
 
