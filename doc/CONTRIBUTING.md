@@ -197,6 +197,7 @@ Refs #12
 ## 10. Dùng AI
 - Code từ AI phải được đọc hiểu, chạy thử, có test trước khi commit; người commit chịu trách nhiệm giải thích được khi bảo vệ.
 - Không đưa mật khẩu, khóa API, chuỗi kết nối, dữ liệu cá nhân thật cho AI.
+- Mọi lần dùng AI ghi vào `AI-Usage/` theo mục III của Project objective (cấu trúc ở `AI-Usage/README.md`); Claude Code ghi bằng skill `/ai-usage`. Ghi trong cùng PR với phần việc, commit riêng `docs(ai): ...`.
 
 ## 11. Definition of Done
 Một issue chỉ được đóng khi:
