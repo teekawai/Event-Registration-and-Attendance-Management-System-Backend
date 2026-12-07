@@ -105,6 +105,6 @@ gh pr checks <n> --watch --interval 10
 ```
 
 - Red → `gh run view <run-id> --log-failed`, fix, commit, push, repeat.
-- Green → give the user the PR link, CI result with coverage, and remind them: one other member must review and approve, merge with **Squash and merge**, delete the branch afterwards.
+- Green → give the user the PR link, CI result with coverage, and remind them of the merge conditions in CONTRIBUTING 9.3 (normal PR: 1 approval from another member, an affected one for shared/contract changes; docs/tooling-only: may self-merge after 24 h without review; hotfix: merge, review afterwards), merge with **Squash and merge**, delete the branch afterwards. If the PR deviates from a default convention, make sure the description has a `Lệch quy ước: ... vì ...` line.
 - Suggest a self-review before asking a teammate: open a **new** Claude Code session (not this one, it wrote the code) and run `/review-pr <n>` there.
 - **Never merge the PR yourself.**

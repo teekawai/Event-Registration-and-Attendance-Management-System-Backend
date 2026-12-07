@@ -18,6 +18,16 @@ Related skills: `/create-pr` (prepare and open a PR), `/review-pr <number>` (rev
 - PR descriptions, review comments, user-facing error messages (`title`, `detail`): Vietnamese.
 - Code identifiers (classes, variables, routes): English, following the "Code" column of the glossary in `doc/srs/00-overview.md` section 4.
 
+## 0. Hard rules, defaults, and who decides (CONTRIBUTING 0)
+
+- **Hard rules** (no exceptions): no secrets; no push to `main` / no force push on a shared or PR branch; never edit a merged migration; after M1 the contract is additions-only; CI green before merge; commit with your own account; tests for mandatory BRs; nothing from "KHÔNG làm"; no guessed business rules; XML without DTD (BR-56).
+- **Everything else is a default.** Deviating is fine when it fits better: add `Lệch quy ước: <rule> vì <reason>` to the PR description. Reviewers block only on real harm, not on "different from the convention".
+- **Who decides** – by impact, never "the whole team":
+  - Inside your own module (per `doc/plan.md`): you decide.
+  - Shared parts (`Program.cs`, `Data/`, `Common/`, folder layout, packages, architecture pattern, new project, CI): proposer + 1 approval from an affected member (the other BE member; Đạo for CI/deploy; Tuấn for `Data/`/schema). Tell the team after merging.
+  - Contract / BR interpretation: the BE and FE owners of that use case.
+- **Disagreement:** discuss in the PR with doc references; after 24 h the owner of the affected part decides; if both own it, pick the simpler option that works now. Within 2 days of a milestone, prefer the smallest change.
+
 ## 1. Workflow for one task
 
 ```
@@ -55,7 +65,7 @@ Refs #12
 
 ## 3. Code conventions (summary of CONTRIBUTING 3–7)
 
-- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Data/AppDbContext`. No Repository layer, no new projects without team agreement.
+- One Web API project, namespace root `SEvent`, file-scoped namespaces. Default layers: `Controllers/` (thin) → `Services/` (BR logic) → `Data/AppDbContext`; services use `AppDbContext` directly, long/reused queries may move to a query class inside the module. Changing the pattern for the whole project (Repository layer, renaming `Data/`, new project) is a shared change (section 0).
 - Never return entities from controllers; reads use `AsNoTracking()` + `Select` into DTOs.
 - DB methods are `async`, take `CancellationToken ct`, and end in `Async`.
 - Business errors: `throw new AppException(ErrorCodes.X, "<Vietnamese message>")`; no `try/catch` to build error responses in controllers.
@@ -107,11 +117,14 @@ There is **no branch protection**: GitHub will not stop a push to `main` or a me
 ## 6. Pull requests
 
 - Title in commit format (Squash and merge turns it into the commit on `main`). Description follows `.github/pull_request_template.md`.
-- Small: < ~400 changed lines excluding migrations. Bigger → split.
-- **Merge only when:** `build` + `pr-lint` are green, ≥ 1 approval from another member (GitHub does not let authors approve their own PR), docs updated. **Squash and merge**, then delete the branch.
-- Review within 24 h with at least one specific comment – never just "LGTM" (peer review evidence is graded).
+- Small: < ~400 changed lines excluding migrations. Bigger → split if possible, otherwise state why in the description. One purpose per PR; shared changes go in their own PR.
+- **Merge conditions** (CONTRIBUTING 9.3), author merges with **Squash and merge**, then deletes the branch:
+  - Normal PR (code, schema, contract): CI green + 1 approval from another member (for shared/contract changes: an affected member, section 0) + docs updated.
+  - Docs/skills/tooling only (no runtime code, contract or schema): CI green; ask for review, and after 24 h without one the author may self-merge, noting "tự merge sau 24h" in the PR.
+  - Hotfix for broken `main`/deploy: merge once CI is green, tell the team, someone reviews the merged PR within 24 h.
+- Review within 24 h with at least one specific comment at `file:line` – never just "LGTM", no praise-only comments (peer review evidence is graded). Only "bắt buộc sửa" items block (Request changes); "nên sửa" and nits do not.
 
-## 7. Never
+## 7. Never (hard rules)
 
 - Push directly to `main`, `git push --force`, edit a merged migration.
 - Commit secrets. If it happens: tell the team, rotate the secret, then remove it from the code.
