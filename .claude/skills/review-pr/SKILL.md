@@ -47,7 +47,7 @@ gh pr checks <n>
 ### Process
 - [ ] Title Conventional Commits ≤ 72 chars; branch `<type>/<issue>-<desc>`; `Closes #<issue>` present.
 - [ ] Template fully filled (FR/BR, how tested with Swagger/Postman evidence, related FE PR).
-- [ ] < ~400 lines excluding migrations; one purpose per commit.
+- [ ] < ~400 lines excluding migrations (or a stated reason); one purpose per commit; shared changes (CONTRIBUTING 0.2) not mixed into a feature PR.
 - [ ] `build` and `pr-lint` green. Check the coverage table in the run's job summary: new logic with flat/lower coverage → ask where the tests are.
 
 ### Business correctness
@@ -62,7 +62,8 @@ gh pr checks <n>
 - [ ] Constraints (unique, FK, check) in `Models/Configurations` match the SQL schema.
 
 ### .NET conventions
-- [ ] Thin controllers, logic in services; DB queries only in `Repositories/`; no `AppDbContext` in controllers or services.
+- [ ] Thin controllers, logic in services; DB queries in `Repositories/`; no `AppDbContext` in controllers or services. A project-wide pattern change needs its own PR and an affected member's approval.
+- [ ] Deviations from a default convention are stated in the description (`Lệch quy ước: ... vì ...`); judge them on real harm, not on difference.
 - [ ] No entities returned; reads use `AsNoTracking()` + `Select` to DTOs.
 - [ ] `async` + `CancellationToken ct` passed through, `...Async` names; no `.Result` / `.Wait()`.
 - [ ] Authorization: `[Authorize(Roles=…)]` / `[AllowAnonymous]` per contract **and** ownership check in the service (403 wrong owner, 404 missing).
@@ -85,11 +86,13 @@ gh pr checks <n>
 
 Each finding: `file:line`, what is wrong, **why** (cite BR/FR/CONTRIBUTING section), and a suggested fix (short code if helpful). Classify:
 
-- **Bắt buộc sửa** – wrong business logic or contract, security issue, missing mandatory BR test, red CI.
-- **Nên sửa** – convention deviation, maintainability.
+- **Bắt buộc sửa** – wrong business logic or contract, security issue, missing mandatory BR test, red CI, a hard rule broken (CONTRIBUTING 0.1), or a shared change without an affected member's agreement. Only these justify Request changes.
+- **Nên sửa** – unexplained deviation from a default convention, maintainability. Does not block merge; the author fixes or explains.
 - **Gợi ý (nit)** – minor, author's choice.
 
-Always include at least one specific comment, even for a good PR (e.g. point to a well-done part at `file:line` and why it is right). Verdict: **Approve** / **Request changes** (any "bắt buộc sửa") / **Comment**.
+Only comment on things to change or clarify. **No praise comments** ("làm tốt", "👍", "đáng giữ") – neither as line comments nor in the body. The body summarises the checks run and the verdict, not what is good.
+
+Still post at least one specific comment (peer review evidence). If nothing needs fixing, use a nit or a concrete question at `file:line` (e.g. an untested boundary case, a BR whose handling is unclear) – never a compliment. Verdict: **Approve** / **Request changes** (any "bắt buộc sửa") / **Comment**.
 
 Show the draft to the user in Vietnamese and **wait for their OK** before posting.
 

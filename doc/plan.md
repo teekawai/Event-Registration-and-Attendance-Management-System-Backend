@@ -1,6 +1,6 @@
 # SEvent – Kế hoạch và phân công 3 tuần
 
-Cập nhật: 06/12/2026
+Cập nhật: 07/12/2026
 
 Đây là bản phân công duy nhất của Nhóm 4 cho đồ án SSI06, từ 03/12 đến 23/12/2026, gồm code, CI/CD và deploy. Bản gốc là file `doc/plan.md` trong repo Backend; repo Frontend giữ một bản sao ở `docs/plan.md`. Muốn đổi phân công thì sửa bản gốc qua PR, rồi chép sang bản sao trong cùng ngày.
 
@@ -190,7 +190,7 @@ Tuần 1 xong hàng rào và đăng nhập được trên bản deploy, tuần 2
 | Người | Tuần 1 (03–09/12) → M1 | Tuần 2 (10–16/12) → M2 | Tuần 3 (17–23/12) → M3 |
 | --- | --- | --- | --- |
 | Tuấn (cặp BE) | H2, H3, H6; API: FR-AD-06 Tạo sự kiện, gán Organiser; FR-AD-07 Quản lý tất cả sự kiện; FR-OR-01 Xem và sửa sự kiện; FR-OR-02 Đổi trạng thái sự kiện; FR-OR-03 Quản lý phiên; FR-PA-02 Danh sách sự kiện; FR-PA-03 Chi tiết sự kiện | API: FR-PA-04 Đăng ký phiên; FR-PA-05 Hủy đăng ký; FR-PA-06 Đăng ký của tôi; FR-OR-06 Danh sách đăng ký; FR-OR-07 Chi tiết đăng ký; FR-OR-08 Danh sách chờ; FR-PA-07 Gửi đánh giá; FR-PA-08 Chứng nhận của tôi; FR-OR-10 Xét điều kiện chứng nhận; FR-OR-11 Cấp chứng nhận; FR-OR-15 Xem đánh giá; FR-SP-03 Xem đánh giá; FR-AD-08 Thống kê toàn hệ thống; FR-AD-09 Xuất báo cáo; FR-OR-16 Thống kê sự kiện; FR-OR-17 Xuất báo cáo. Seed đủ NFR-08; report-spec.md | Test luật nghiệp vụ và quy tắc biên; sửa lỗi; gom AI-Usage; demo end-to-end |
-| Đạo (cặp BE + CI/CD) | H2, H4, H6; Docker, CI trên PR, branch protection, deploy bản đầu; API: FR-CM-01 Đăng nhập (trong H4); FR-PA-01 Đăng ký tài khoản; FR-CM-05 Giao diện theo role (`/auth/me`) | API: FR-AD-01 Danh sách người dùng; FR-AD-02 Tạo tài khoản Organiser; FR-AD-04 Quản lý loại sự kiện; FR-AD-05 Quản lý địa điểm; FR-OR-04 Quản lý Staff; FR-OR-05 Quản lý Speaker; FR-SP-01 Phiên của tôi; FR-SP-02 Người tham dự; FR-ST-01 Xem phiên; FR-ST-02 Người đăng ký của phiên; FR-ST-03 Check-in; FR-ST-04 Đánh dấu vắng; FR-ST-05 Kết quả điểm danh; FR-OR-13 Xuất XML; FR-OR-14 Nhập XML. Tự deploy khi merge `main` | Ổn định deploy, backup DB, kiểm tra trên URL thật; README chạy và deploy; gom Postman |
+| Đạo (cặp BE + CI/CD) | H2, H4, H6; Docker, CI trên PR, deploy bản đầu; API: FR-CM-01 Đăng nhập (trong H4); FR-PA-01 Đăng ký tài khoản; FR-CM-05 Giao diện theo role (`/auth/me`) | API: FR-AD-01 Danh sách người dùng; FR-AD-02 Tạo tài khoản Organiser; FR-AD-04 Quản lý loại sự kiện; FR-AD-05 Quản lý địa điểm; FR-OR-04 Quản lý Staff; FR-OR-05 Quản lý Speaker; FR-SP-01 Phiên của tôi; FR-SP-02 Người tham dự; FR-ST-01 Xem phiên; FR-ST-02 Người đăng ký của phiên; FR-ST-03 Check-in; FR-ST-04 Đánh dấu vắng; FR-ST-05 Kết quả điểm danh; FR-OR-13 Xuất XML; FR-OR-14 Nhập XML. Tự deploy khi merge `main` | Ổn định deploy, backup DB, kiểm tra trên URL thật; README chạy và deploy; gom Postman |
 | Hiển (cặp FE) | H8; màn hình: FR-CM-01 Đăng nhập; FR-CM-02 Đăng xuất; FR-CM-05 Giao diện theo role; FR-PA-01 Đăng ký tài khoản | Màn hình: FR-AD-01 Danh sách người dùng; FR-AD-02 Tạo tài khoản Organiser; FR-AD-04 Quản lý loại sự kiện; FR-AD-05 Quản lý địa điểm; FR-OR-04 Quản lý Staff; FR-OR-05 Quản lý Speaker; FR-SP-01 Phiên của tôi; FR-SP-02 Người tham dự; FR-ST-01 Xem phiên; FR-ST-02 Người đăng ký của phiên; FR-ST-03 Check-in (dùng được trên điện thoại); FR-ST-04 Đánh dấu vắng; FR-ST-05 Kết quả điểm danh; FR-OR-13 Xuất XML; FR-OR-14 Nhập XML | Checklist OWASP, test bảo mật (XSS, IDOR, XXE, token); sửa lỗi |
 | Khải (cặp FE) | H7; màn hình trên mock: FR-PA-02 Danh sách sự kiện; FR-PA-03 Chi tiết sự kiện | Màn hình: FR-AD-06 Tạo sự kiện, gán Organiser; FR-AD-07 Quản lý tất cả sự kiện; FR-OR-01 Xem và sửa sự kiện; FR-OR-02 Đổi trạng thái sự kiện; FR-OR-03 Quản lý phiên; FR-OR-06 Danh sách đăng ký; FR-OR-07 Chi tiết đăng ký; FR-OR-08 Danh sách chờ; FR-OR-10 Xét điều kiện chứng nhận; FR-OR-11 Cấp chứng nhận; FR-OR-15 Xem đánh giá; FR-SP-03 Xem đánh giá; FR-PA-04 Đăng ký phiên; FR-PA-05 Hủy đăng ký; FR-PA-06 Đăng ký của tôi; FR-PA-07 Gửi đánh giá; FR-PA-08 Chứng nhận của tôi; FR-AD-08 Thống kê toàn hệ thống; FR-AD-09 Xuất báo cáo; FR-OR-16 Thống kê sự kiện; FR-OR-17 Xuất báo cáo | Đối chiếu số liệu dashboard với API; hoàn thiện giao diện; sửa lỗi |
 
@@ -202,8 +202,7 @@ Tuần 1 xong hàng rào và đăng nhập được trên bản deploy, tuần 2
 | --- | --- | --- | --- | --- |
 | Chạy local | Khi code | `docker compose` dựng API + SQL Server + FE giống môi trường thật | Đạo | M1 |
 | CI trên PR | Mọi PR vào `main` | BE: build + test; FE: lint + build; PR đỏ thì không merge | Đạo | M1 |
-| Branch protection | Luôn bật | Bắt buộc PR + 1 approve + CI xanh, cả hai repo | Đạo | M1 |
-| CD khi merge `main` | Sau mỗi merge | Build image, chạy migration, deploy API và FE | Đạo | M1 |
+| CD khi merge `main` | Sau mỗi merge | Build image, chạy migration, deploy API và FE | Đạo | M2 |
 | Secret và cấu hình | Khi dựng môi trường | Chuỗi kết nối DB, khóa ký token, CORS để trong secret, không commit | Đạo | M1 |
 | Kiểm tra sau deploy | Sau mỗi deploy | Gọi `/health` và Swagger trên URL thật; seed dữ liệu demo | Đạo | M2 |
 | Ổn định khi nộp | Tuần 3 | Backup DB, kiểm tra demo end-to-end trên URL thật, README cách chạy và deploy | Đạo + cả nhóm | M3 |
@@ -225,3 +224,5 @@ Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì s�
 - [ ] Seed dữ liệu: để sau, chưa chốt thời điểm
 
 Đã chốt ngày 06/12 (Tuấn): đăng nhập bằng JWT stateless có refresh token; email duy nhất toàn hệ thống, một email một vai trò; Organiser tạo tài khoản Staff/Speaker bằng email do Organiser tự nhập, dùng lại được cho nhiều sự kiện; liên hệ qua Organiser, không có thông tin liên hệ theo sự kiện; chứng nhận cấp cho người có tham gia sự kiện; chia việc theo tầng; bản phân công gốc nằm trong repo; FE dùng React TypeScript; không phân cặp review chéo. Tạm thời không chia lại tải.
+
+Đã chốt ngày 07/12 (Đạo): không bật branch protection, mọi người tự tuân thủ quy trình PR (CONTRIBUTING mục 9); tự deploy khi merge `main` xong trước M2.

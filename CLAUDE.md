@@ -36,7 +36,8 @@ dotnet ef database update --project Event-Registration-and-Attendance-Management
 Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`), xem CONTRIBUTING mục 2.
 
 ## Kiến trúc (tóm tắt CONTRIBUTING mục 3–7)
-- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). `Middleware/` chứa middleware dùng chung. **Không** tạo project mới khi nhóm chưa thống nhất.
+- Quy tắc **cứng** (CONTRIBUTING 0.1) không có ngoại lệ; còn lại là **mặc định**, được lệch nếu ghi lý do trong PR (`Lệch quy ước: ... vì ...`). Quyết định theo mức ảnh hưởng (CONTRIBUTING 0.2): trong module mình thì tự quyết; phần dùng chung (`Program.cs`, `Models/`, `Common/`, `Middleware/`, cấu trúc thư mục, package, mẫu kiến trúc, project mới, CI) cần 1 người bị ảnh hưởng approve, không cần cả nhóm.
+- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). `Middleware/` chứa middleware dùng chung. Đổi mẫu cho cả project là thay đổi dùng chung, PR riêng.
 - `Entities/` ánh xạ bảng; `Dtos/` theo trường dữ liệu trong use case; không trả entity ra controller.
 - Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware trong `Middleware/` chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
 - Phân trang/sắp xếp/tìm kiếm theo NFR-07 (`page`, `pageSize` ≤ 100, `sort=-field`, `q`).
@@ -49,7 +50,7 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 - Ghi mã BR ở chỗ cài đặt (`// BR-23: ...`) và trong commit (`feat(registration): ... (BR-23)`).
 - Viết test cho BR phức tạp (danh sách ở CONTRIBUTING mục 8), tên `Method_Condition_ExpectedResult`. Dùng tiêu chí chấp nhận trong file use case làm test case.
 - Đổi API → sửa `doc/api-contract.md` **trong cùng PR**. Đổi DB → sửa `doc/database/sevent_schema.sql` + thêm migration mới.
-- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng). Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
+- Commit theo Conventional Commits, branch `<loại>/<số-issue>-<mô-tả>`, PR nhỏ (< ~400 dòng, lớn hơn thì ghi lý do), điều kiện merge theo CONTRIBUTING 9.3. Quy trình branch/commit/PR/CI: CONTRIBUTING mục 9 và skill `contribute`; chạy lệnh của CI ở local trước khi push.
 
 **Không làm:**
 - Không thêm chức năng nằm trong mục "KHÔNG làm" của `00-overview.md` (ví dụ đổi mật khẩu, khóa tài khoản, check-out, thu hồi chứng nhận, gửi email, job nền).
@@ -62,14 +63,3 @@ Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`
 
 ## Ngôn ngữ
 Người dùng viết tiếng Việt; trả lời bằng tiếng Việt. Tên code (class, biến, endpoint) bằng tiếng Anh theo cột "Code" trong bảng thuật ngữ (`00-overview.md` mục 4). Thông báo lỗi trả cho người dùng (`title`, `detail`) bằng tiếng Việt.
-
-## graphify
-
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-Rules:
-- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
