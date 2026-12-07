@@ -26,6 +26,13 @@
     "user": { "id": 12, "email": "an.nguyen@example.com", "fullName": "Nguyễn Văn An", "roles": ["Participant", "Staff"] }
   }
   ```
+- `POST /auth/refresh` (#3a), Public:
+  - Request: `{ "refreshToken": "eyJ..." }`.
+  - Response `200`: chỉ access token mới, refresh token giữ nguyên hạn cũ (BR-03):
+    ```json
+    { "accessToken": "eyJ...", "accessTokenExpiresAt": "2026-12-09T03:15:00+00:00" }
+    ```
+  - Lỗi: thiếu `refreshToken` → `400 VALIDATION_FAILED`; refresh token sai, hết hạn, là access token, hoặc tài khoản không còn → `401 UNAUTHORIZED`, FE xóa token và về `/login` (FR-CM-02).
 
 ### 1.3 Ngày giờ và enum
 - Thời gian là chuỗi ISO 8601 **có offset**, BE luôn trả giờ UTC: `"2026-12-20T01:30:00+00:00"` (A5). FE gửi lên chuỗi có offset (`Z`, `+00:00` hoặc `+07:00` đều được), BE đổi về UTC. Chuỗi không có offset bị `400`.
