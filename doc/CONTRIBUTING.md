@@ -135,7 +135,7 @@ Refs #12
 | `.github/workflows/pr-checks.yml` | `pr-lint` | Tiêu đề PR theo Conventional Commits; tên branch `<loại>/<số-issue>-<mô-tả>` |
 
 - Chạy đúng các lệnh trên ở local trước khi push. CI đỏ thì không xin review.
-- Claude Code: `/create-pr` để chuẩn bị và mở PR, `/review-pr <số>` để review PR.
+- Claude Code: `/create-pr` để chuẩn bị và mở PR, `/review-pr <số>` để review PR, `/fix-pr <số>` để tác giả xử lý góp ý review.
 - Không tắt/bỏ qua bước CI để PR xanh. Sửa workflow bằng PR loại `ci`. `pr-checks.yml` dùng chung với repo Frontend: sửa thì sửa cả 2 bản cho giống nhau.
 - Repo không bật branch protection: GitHub không tự chặn merge khi CI đỏ, nên người merge phải tự kiểm tra `build` + `pr-lint` xanh và đã có approve.
 
