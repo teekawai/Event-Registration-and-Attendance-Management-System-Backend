@@ -5,8 +5,8 @@
 -- Lịch sử thiết kế: 03/12 bản Postgres; 05/12 bỏ 16 cột, 1 Organiser nhiều sự kiện, thêm users.phone/organization;
 -- 07/12 chuyển sang SQL Server, thêm users.managed_by_id (BR-07), bỏ events.min_attendance_rate (BR-12 đã bỏ).
 --
+-- Đã chốt 07/12: cột thời gian là datetimeoffset, luôn ghi giờ UTC (+00:00) (A5).
 -- Chưa chốt (đề xuất, chờ nhóm xác nhận):
---   * Cột thời gian: datetimeoffset, luôn ghi giờ UTC (+00:00) (A5). Phương án khác: datetime2 + quy ước UTC.
 --   * Cột chữ người dùng nhập: nvarchar (tiếng Việt có dấu); mã, enum, hash, SĐT: varchar.
 -- Ghi chú SQL Server:
 --   * Unique không phân biệt hoa thường nhờ collation mặc định *_CI_AS (BR-40, email).
