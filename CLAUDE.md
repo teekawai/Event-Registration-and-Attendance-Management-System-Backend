@@ -36,9 +36,9 @@ dotnet ef database update --project Event-Registration-and-Attendance-Management
 Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`), xem CONTRIBUTING mục 2.
 
 ## Kiến trúc (tóm tắt CONTRIBUTING mục 3–7)
-- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Data/AppDbContext` (EF Core). **Không** thêm lớp Repository, **không** tạo project mới khi nhóm chưa thống nhất.
+- 1 project Web API, chia lớp: `Controllers/` (mỏng, không có logic) → `Services/` (logic BR) → `Repositories/` (truy vấn DB) → `Models/AppDbContext` (EF Core). `Middleware/` chứa middleware dùng chung. **Không** tạo project mới khi nhóm chưa thống nhất.
 - `Entities/` ánh xạ bảng; `Dtos/` theo trường dữ liệu trong use case; không trả entity ra controller.
-- Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
+- Lỗi: ném `AppException` với mã trong `Common/Errors/ErrorCodes`; middleware trong `Middleware/` chuyển thành ProblemDetails (`code`, `errors`, `traceId`) (format chi tiết nhóm sẽ chốt sau).
 - Phân trang/sắp xếp/tìm kiếm theo NFR-07 (`page`, `pageSize` ≤ 100, `sort=-field`, `q`).
 - Quyền 2 lớp (BR-04): `[Authorize(Roles=…)]` + kiểm tra sở hữu trong service. Sai sở hữu → `403`, không tồn tại → `404`.
 - Enum lưu dạng chuỗi; thời gian là UTC (`DateTimeOffset`) lấy qua `TimeProvider`, không dùng `DateTime.Now`.

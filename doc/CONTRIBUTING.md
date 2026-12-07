@@ -30,7 +30,8 @@ Một project Web API, chia theo lớp. Không tạo thêm project (class librar
 Event-Registration-and-Attendance-Management-System-Backend/
 ├── Controllers/        # Chỉ nhận request, gọi service, trả response. Không chứa logic nghiệp vụ.
 ├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 cặp IXxxService + XxxService.
-├── Data/
+├── Repositories/     # Truy vấn DB qua AppDbContext. Mỗi nhóm chức năng 1 cặp IXxxRepository + XxxRepository.
+├── Models/
 │   ├── AppDbContext.cs
 │   ├── Configurations/ # IEntityTypeConfiguration<T> cho từng entity (khóa, index, check).
 │   ├── Migrations/     # Do dotnet-ef sinh ra, không sửa tay trừ khi thật cần.
@@ -38,15 +39,16 @@ Event-Registration-and-Attendance-Management-System-Backend/
 ├── Entities/           # Lớp ánh xạ bảng: User, Event, Session, Registration, ...
 ├── Dtos/               # Request/Response theo use case và api-contract.md, chia thư mục con theo nhóm (Events/, Registrations/...).
 ├── Common/
-│   ├── Errors/         # AppException, ErrorCodes, middleware xử lý lỗi.
+│   ├── Errors/         # AppException, ErrorCodes.
 │   ├── Paging/         # PagedRequest, PagedResult<T>.
 │   └── Auth/           # Hằng số role, helper lấy user hiện tại, kiểm tra sở hữu.
+├── Middleware/        # Middleware dùng chung, ví dụ xử lý lỗi thành ProblemDetails.
 ├── Xml/                # Xsd, import/export XML.
 ├── Reports/            # Truy vấn tổng hợp.
 └── Program.cs
 doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, database/, xml/ ...
 ```
-Không truy cập `AppDbContext` trực tiếp từ controller. Không dùng thêm lớp Repository: service dùng `AppDbContext` trực tiếp (EF Core đã là repository + unit of work).
+Luồng gọi: controller → service → repository → `AppDbContext`. Truy vấn DB chỉ nằm trong `Repositories/`; controller và service không dùng `AppDbContext` trực tiếp.
 
 ## 4. Quy ước code C#
 - Theo quy ước chuẩn của .NET: `PascalCase` cho class, method, property; `camelCase` cho biến cục bộ, tham số; `_camelCase` cho field private; interface bắt đầu bằng `I`.

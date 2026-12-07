@@ -55,7 +55,7 @@ Refs #12
 
 ## 3. Code conventions (summary of CONTRIBUTING 3–7)
 
-- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Data/AppDbContext`. No Repository layer, no new projects without team agreement.
+- One Web API project, namespace root `SEvent`, file-scoped namespaces. Layers: `Controllers/` (thin) → `Services/` (BR logic) → `Repositories/` (DB queries) → `Models/AppDbContext`. Shared middleware in `Middleware/`. No new projects without team agreement.
 - Never return entities from controllers; reads use `AsNoTracking()` + `Select` into DTOs.
 - DB methods are `async`, take `CancellationToken ct`, and end in `Async`.
 - Business errors: `throw new AppException(ErrorCodes.X, "<Vietnamese message>")`; no `try/catch` to build error responses in controllers.

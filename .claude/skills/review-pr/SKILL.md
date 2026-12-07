@@ -59,10 +59,10 @@ gh pr checks <n>
 ### Contract and DB
 - [ ] Routes, fields, error codes match `api-contract.md`; contract changes are in the same PR. After M1: additions only.
 - [ ] Entity change → exactly one new migration + `sevent_schema.sql` updated; no edits to merged migrations.
-- [ ] Constraints (unique, FK, check) in `Data/Configurations` match the SQL schema.
+- [ ] Constraints (unique, FK, check) in `Models/Configurations` match the SQL schema.
 
 ### .NET conventions
-- [ ] Thin controllers, logic in services; no `AppDbContext` in controllers; no Repository layer.
+- [ ] Thin controllers, logic in services; DB queries only in `Repositories/`; no `AppDbContext` in controllers or services.
 - [ ] No entities returned; reads use `AsNoTracking()` + `Select` to DTOs.
 - [ ] `async` + `CancellationToken ct` passed through, `...Async` names; no `.Result` / `.Wait()`.
 - [ ] Authorization: `[Authorize(Roles=…)]` / `[AllowAnonymous]` per contract **and** ownership check in the service (403 wrong owner, 404 missing).
