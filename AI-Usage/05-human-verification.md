@@ -16,3 +16,7 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-011 | Đạo | Chưa | — | #120 | Chạy `docker compose up` thật |
 | AI-DAO-012 | Đạo | Đọc phân tích; chỉ ra đề gốc; yêu cầu xem lại xử lý email chưa có tài khoản; đổi phạm vi; duyệt plan | Duyệt plan | Plan, #121, #122, #124 | Tuấn + 1 bạn FE approve #122; chạy migration trên SQL Server |
 | AI-DAO-013 | Đạo | Yêu cầu bám Project objective | Đang sửa | #123 | Đạo đối chiếu prompt log |
+| AI-TUAN-001 | Tuấn | Đọc kế hoạch | Làm theo bước 0 | Plan cục bộ | — |
+| AI-TUAN-002 | Tuấn | Đọc bản nháp review, chọn Approve | Approve | Review trên #118 | — |
+| AI-TUAN-003 | Tuấn | Chạy `/reload-plugins` | Skill hiện ra | 81 skill | — |
+| AI-TUAN-005 | Tuấn | Chưa đọc code | — | 58/58 test, coverage 91.5% | Tuấn đọc hiểu code; Đạo review; thử trên Swagger với SQL Server thật |

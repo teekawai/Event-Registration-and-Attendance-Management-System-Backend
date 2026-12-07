@@ -11,3 +11,5 @@
 | 5 | AI-DAO-012 | Organiser tạo hộ tài khoản Staff/Speaker kèm mật khẩu (như FR-OR-04/05 cũ) | **Modified**: Đạo yêu cầu xem lại → tài khoản chưa kích hoạt, chủ email tự kích hoạt bằng Đăng ký | Không có đổi/quên mật khẩu nên Organiser sẽ biết mật khẩu người khác mãi mãi | A4, BR-07, BR-54 mới (#122) |
 | 6 | AI-DAO-012 | Plan giữ phạm vi "đơn vị trong một trường đại học" | **Rejected**: Đạo từ chối plan, đổi sang nền tảng sự kiện thông thường | Phạm vi trong trường không cần thiết với đề | `00-overview` mục 1, 3, A2, A3 sửa (#122) |
 | 7 | AI-DAO-013 | AI-Usage gộp output evaluation và human verification vào timeline | **Modified**: Đạo yêu cầu bám Project objective | Đề liệt kê 7 mục riêng | Thư mục đánh số 01–07 theo đề |
+| 8 | AI-TUAN-002 | Kết luận review #118 là Comment (có 1 điểm nên sửa) | **Modified**: Tuấn chọn Approve | Điểm nên sửa không chặn merge; #82 cần Common trước M1 | Approve kèm 2 comment trên #118 |
+| 9 | AI-TUAN-004 | Chạy `/spec`: hỏi từng vòng rồi viết file spec trước khi code | **Rejected**: Tuấn bỏ qua, làm thẳng #82 | Use case trong `doc/srs` đã là spec của nhóm | Code theo FR/BR có sẵn |
