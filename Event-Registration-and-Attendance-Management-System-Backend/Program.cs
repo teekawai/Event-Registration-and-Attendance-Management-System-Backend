@@ -3,13 +3,21 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SEvent.Middleware;
 using SEvent.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options =>
+        // DTO tự khai báo [Required] kèm thông báo tiếng Việt, không dùng [Required] ngầm tiếng Anh
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+
+// api-contract.md mục 1.4: mọi lỗi trả ProblemDetails có code/errors/traceId
+builder.Services.AddAppProblemDetails();
+
 
 // Chuỗi kết nối lấy từ user-secrets (local) hoặc biến môi trường ConnectionStrings__Default (deploy)
 builder.Services.AddDbContext<AppDbContext>(options => options
@@ -65,6 +73,10 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+// 401/403/404... không có body thì cũng trả ProblemDetails
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
