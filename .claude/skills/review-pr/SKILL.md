@@ -89,7 +89,9 @@ Each finding: `file:line`, what is wrong, **why** (cite BR/FR/CONTRIBUTING secti
 - **Nên sửa** – convention deviation, maintainability.
 - **Gợi ý (nit)** – minor, author's choice.
 
-Always include at least one specific comment, even for a good PR (e.g. point to a well-done part at `file:line` and why it is right). Verdict: **Approve** / **Request changes** (any "bắt buộc sửa") / **Comment**.
+Only comment on things to change or clarify. **No praise comments** ("làm tốt", "👍", "đáng giữ") – neither as line comments nor in the body. The body summarises the checks run and the verdict, not what is good.
+
+Still post at least one specific comment (peer review evidence). If nothing needs fixing, use a nit or a concrete question at `file:line` (e.g. an untested boundary case, a BR whose handling is unclear) – never a compliment. Verdict: **Approve** / **Request changes** (any "bắt buộc sửa") / **Comment**.
 
 Show the draft to the user in Vietnamese and **wait for their OK** before posting.
 
