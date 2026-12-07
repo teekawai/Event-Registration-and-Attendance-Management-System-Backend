@@ -167,6 +167,7 @@ Refs #12
 | Loại PR | Điều kiện |
 |---|---|
 | Thông thường (code, schema, contract) | CI xanh + **1 approve** của thành viên khác (với thay đổi dùng chung/contract: người bị ảnh hưởng theo mục 0.2) + tài liệu đã cập nhật. |
+| Chỉ đổi `AI-Usage/` (ghi nhận dùng AI, mục 10) | CI xanh rồi tác giả tự merge ngay, không cần review (chốt 07/12). |
 | Chỉ đổi tài liệu, skill, cấu hình công cụ (không đổi code chạy, contract, schema) | CI xanh. Vẫn mời review; quá **24 giờ** không ai review thì tác giả tự merge được, ghi "tự merge sau 24h" trong PR. |
 | Hotfix khi `main` hoặc bản deploy đang hỏng | CI xanh rồi merge ngay; báo nhóm, và một người review sau trong 24 giờ (comment trên PR đã merge). Cần sửa thêm thì mở PR mới. |
 
@@ -197,6 +198,7 @@ Refs #12
 ## 10. Dùng AI
 - Code từ AI phải được đọc hiểu, chạy thử, có test trước khi commit; người commit chịu trách nhiệm giải thích được khi bảo vệ.
 - Không đưa mật khẩu, khóa API, chuỗi kết nối, dữ liệu cá nhân thật cho AI.
+- Mọi lần dùng AI ghi vào `AI-Usage/` theo mục III của Project objective (cấu trúc ở `AI-Usage/README.md`); Claude Code ghi bằng skill `/ai-usage`. Ghi trong cùng PR với phần việc, commit riêng `docs(ai): ...`.
 
 ## 11. Definition of Done
 Một issue chỉ được đóng khi:

@@ -31,3 +31,4 @@ Closes #
 - [ ] Đổi DB → có đúng 1 migration mới + cập nhật `doc/database/sevent_schema.sql`
 - [ ] Endpoint mới có request mẫu trong `doc/postman/`
 - [ ] PR < ~400 dòng (không tính migration), mỗi commit 1 mục đích
+- [ ] Có dùng AI → đã ghi `AI-Usage/` (register, timeline, prompt log) cho phần việc này
