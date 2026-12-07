@@ -97,7 +97,8 @@ app.UseStatusCodePages();
 app.MapOpenApi();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/openapi/v1.json", "SEvent API v1");
+    // Đường dẫn tương đối để vẫn đúng khi API nằm sau reverse proxy có path base
+    options.SwaggerEndpoint("../openapi/v1.json", "SEvent API v1");
     options.RoutePrefix = "swagger";
     options.DocumentTitle = "SEvent API";
 });
