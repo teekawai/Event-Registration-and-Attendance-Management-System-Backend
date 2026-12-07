@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.github/
+.claude/
+.vs/
+.vscode/
+.idea/
+doc/
+SEvent.Tests/
+.env
+**/*.user
+**/appsettings.*.local.json
