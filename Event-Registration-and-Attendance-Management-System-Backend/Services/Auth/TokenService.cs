@@ -47,7 +47,12 @@ public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider time
             ValidAudience = _options.RefreshAudience,
             IssuerSigningKey = SigningKey,
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero,
+            // Kiểm tra hạn bằng cùng đồng hồ đã dùng để tạo token (TimeProvider), không dùng đồng hồ hệ thống
+            LifetimeValidator = (notBefore, expires, _, _) =>
+            {
+                var now = time.GetUtcNow().UtcDateTime;
+                return (notBefore is null || notBefore <= now) && expires is not null && now < expires;
+            },
         });
 
         return result.IsValid
