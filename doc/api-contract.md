@@ -1,8 +1,99 @@
 # SEvent – API Contract
 
-> Phiên bản 1.1, ngày 06/12/2026. Danh sách endpoint mà FE và BE thống nhất. Base URL: `{API_URL}/api`, Swagger: `{API_URL}/swagger`.
-> Thêm/bớt/đổi endpoint phải sửa file này **trong cùng PR** với code và báo cho bên FE.
+> Phiên bản 1.2, ngày 07/12/2026. Quy ước chung (mục 1) và danh sách endpoint (mục 2) mà FE và BE thống nhất. Base URL: `{API_URL}/api`, Swagger: `{API_URL}/swagger`.
+> Thêm/bớt/đổi endpoint hoặc quy ước phải sửa file này **trong cùng PR** với code và báo cho bên FE. Sau M1 (09/12) chỉ được **thêm**, không đổi tên/bỏ trường hay mã lỗi.
 > Cột `#` là số cố định, use case trong `srs/use-cases/` dùng số này để tham chiếu; không đánh lại số.
+
+## 1. Quy ước chung
+
+### 1.1 JSON và đặt tên
+- Request và response là JSON UTF-8 (`Content-Type: application/json`), trừ file XML/CSV và XSD (#50–52, #56).
+- Tên trường `camelCase` theo cột "Code" trong bảng thuật ngữ (`srs/00-overview.md` mục 4): `fullName`, `registrationDeadline`, `sessionId`.
+- Id là số nguyên (`int`). Trường không có giá trị trả `null`, không bỏ trường.
+- Thành công: `200 OK` (đọc, sửa, hành động), `201 Created` (tạo mới, kèm header `Location`), `204 No Content` (xóa, không có body).
+
+### 1.2 Xác thực
+- Gửi access token ở header `Authorization: Bearer <accessToken>`. Endpoint ghi "Public" không cần token.
+- Access token là JWT chứa `sub` (user id), `email`, `name`, `role` (BR-03). Refresh token chỉ dùng cho `POST /auth/refresh` (#3a); gửi refresh token ở header `Authorization` sẽ bị `401`.
+- Thời hạn *(đề xuất, cấu hình được qua `Jwt:AccessTokenMinutes`, `Jwt:RefreshTokenDays`)*: access token 60 phút, refresh token 7 ngày. Refresh không cấp refresh token mới: hết hạn refresh token thì đăng nhập lại (BR-03).
+- Response của đăng nhập/đăng ký:
+  ```json
+  {
+    "accessToken": "eyJ...",
+    "accessTokenExpiresAt": "2026-12-09T03:00:00+00:00",
+    "refreshToken": "eyJ...",
+    "refreshTokenExpiresAt": "2026-12-16T02:00:00+00:00",
+    "user": { "id": 12, "email": "an.nguyen@example.com", "fullName": "Nguyễn Văn An", "role": "Participant" }
+  }
+  ```
+
+### 1.3 Ngày giờ và enum
+- Thời gian là chuỗi ISO 8601 **có offset**, BE luôn trả giờ UTC: `"2026-12-20T01:30:00+00:00"` (A5). FE gửi lên chuỗi có offset (`Z`, `+00:00` hoặc `+07:00` đều được), BE đổi về UTC. Chuỗi không có offset bị `400`.
+- FE hiển thị và lọc theo ngày theo giờ Việt Nam (UTC+7). Tham số lọc theo ngày (`from`, `to`) là ngày `yyyy-MM-dd` theo giờ Việt Nam, bao gồm cả 2 đầu.
+- Enum là chuỗi đúng tên trong code, phân biệt hoa thường: `role` (`Admin`, `Organiser`, `Staff`, `Speaker`, `Participant`), trạng thái sự kiện (`Draft`, `Published`, `RegistrationClosed`, `Completed`, `Cancelled`), trạng thái lượt đăng ký (`Confirmed`, `Waitlisted`, `Cancelled`, `Attended`, `Absent`), nguồn đăng ký (`Web`, `XmlImport`).
+
+### 1.4 Lỗi (ProblemDetails)
+Mọi lỗi trả `Content-Type: application/problem+json` theo [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), thêm 3 trường `code`, `errors`, `traceId`:
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "Dữ liệu không hợp lệ.",
+  "status": 400,
+  "detail": "Một hoặc nhiều trường không hợp lệ.",
+  "instance": "/api/auth/register",
+  "code": "VALIDATION_FAILED",
+  "errors": { "password": ["Mật khẩu 8–64 ký tự, có ít nhất 1 chữ cái và 1 chữ số."] },
+  "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+}
+```
+- `code`: mã lỗi ổn định, FE dựa vào đây để xử lý (không dựa vào `title`/`detail`).
+- `title`, `detail`: tiếng Việt, hiển thị được cho người dùng; không chứa chi tiết kỹ thuật (NFR-05).
+- `errors`: chỉ có khi lỗi gắn với trường (thường là `400 VALIDATION_FAILED`, có thể có ở `409`); key là tên trường `camelCase`, dòng XML dùng dạng `rows[3]`. Không có thì là `null`.
+- `traceId`: mã để tra log khi báo lỗi.
+
+| HTTP | `code` | Khi nào |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | Sai định dạng/ràng buộc của dữ liệu gửi lên, tham số phân trang/sắp xếp sai |
+| 400 | `XML_INVALID` | File XML sai XSD, quá kích thước hoặc có dòng lỗi (BR-50…56) |
+| 401 | `UNAUTHORIZED` | Thiếu token, token sai hoặc hết hạn (kể cả refresh token ở #3a) |
+| 401 | `INVALID_CREDENTIALS` | Sai email hoặc mật khẩu (BR-02) |
+| 403 | `FORBIDDEN` | Sai role hoặc không có quyền sở hữu (BR-04) |
+| 404 | `NOT_FOUND` | Tài nguyên không tồn tại, endpoint không tồn tại |
+| 409 | `CONFLICT` | Trùng dữ liệu duy nhất (email, tên loại/địa điểm), đang được dùng nên không xóa được, gán trùng |
+| 409 | `ALREADY_REGISTERED` | Đã có lượt đăng ký còn hiệu lực ở phiên (BR-22 mục 3) |
+| 409 | `SCHEDULE_CONFLICT` | Trùng giờ: phiên cùng địa điểm (BR-19) hoặc lượt đăng ký phiên khác (BR-22 mục 4) |
+| 422 | `INVALID_STATE` | Thao tác không hợp lệ với trạng thái hiện tại (chuyển trạng thái sai, sửa khi đã khóa…) |
+| 422 | `REGISTRATION_CLOSED` | Sự kiện không mở đăng ký hoặc đã quá hạn (BR-22 mục 1–2) |
+| 422 | `CHECKIN_NOT_ALLOWED` | Không check-in được lượt này (BR-28…30) |
+| 500 | `INTERNAL_ERROR` | Lỗi không lường trước; không trả stack trace (NFR-05) |
+
+Thêm mã mới: thêm dòng vào bảng này trong cùng PR với code, báo FE.
+
+### 1.5 Phân trang, sắp xếp, tìm kiếm (NFR-07)
+Áp dụng cho endpoint danh sách có ghi "phân trang" hoặc "tìm/lọc".
+
+| Tham số | Mặc định | Ràng buộc |
+|---|---|---|
+| `page` | `1` | ≥ 1 |
+| `pageSize` | `10` | 1–100; ngoài khoảng → `400 VALIDATION_FAILED` |
+| `sort` | tùy endpoint | Tên trường `camelCase`, thêm `-` phía trước để giảm dần, nhiều trường cách nhau dấu phẩy: `sort=-startAt,name`. Mỗi endpoint ghi rõ các trường được sắp xếp; trường khác → `400` |
+| `q` | — | Tìm gần đúng, không phân biệt hoa thường; endpoint ghi rõ tìm trên trường nào |
+
+Bộ lọc riêng (ví dụ `role`, `status`, `from`, `to`) là tham số query cùng tên trường.
+
+Response:
+```json
+{
+  "items": [ { "id": 1, "name": "Workshop AI" } ],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 23,
+  "totalPages": 3
+}
+```
+`page` vượt quá `totalPages` trả `items: []`, không lỗi.
+
+## 2. Danh sách endpoint
 
 | # | Method | Endpoint | Mô tả |
 |---|---|---|---|
