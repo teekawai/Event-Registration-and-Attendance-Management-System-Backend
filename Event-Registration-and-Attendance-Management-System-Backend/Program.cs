@@ -8,6 +8,8 @@ using SEvent.Common.Auth;
 using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
+using SEvent.Repositories;
+using SEvent.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,6 +79,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+
+// Đánh giá (#44, #45)
+builder.Services.AddScoped<IFeedbackRepository, FeedbackRepository>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 
 builder.Services.AddCors(options =>
 {
