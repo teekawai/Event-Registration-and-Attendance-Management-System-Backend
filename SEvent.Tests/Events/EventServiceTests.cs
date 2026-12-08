@@ -41,8 +41,12 @@ public sealed class EventServiceTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private static User NewUser(int id, Role role) =>
-        new() { Id = id, Email = $"u{id}@example.com", FullName = $"User {id}", PasswordHash = "x", Role = role };
+    private static User NewUser(int id, Role role)
+    {
+        var user = new User { Id = id, Email = $"u{id}@example.com", FullName = $"User {id}", PasswordHash = "x" };
+        user.Roles.Add(new UserRole { UserId = id, Role = role });
+        return user;
+    }
 
     private EventService Service(FakeCurrentUser user) => new(new EventRepository(_db), user, _time);
 

@@ -162,7 +162,7 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
         db.Categories.AnyAsync(c => c.Id == categoryId && !c.IsDeleted, ct);
 
     public Task<bool> IsOrganiserAsync(int userId, CancellationToken ct) =>
-        db.Users.AnyAsync(u => u.Id == userId && u.Role == Role.Organiser, ct);
+        db.Users.AnyAsync(u => u.Id == userId && u.Roles.Any(r => r.Role == Role.Organiser), ct);
 
     public Task<bool> HasSessionsAsync(int eventId, CancellationToken ct) =>
         db.Sessions.AnyAsync(s => s.EventId == eventId, ct);
