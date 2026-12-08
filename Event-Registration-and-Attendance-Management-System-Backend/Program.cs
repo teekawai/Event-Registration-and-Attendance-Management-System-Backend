@@ -8,6 +8,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
+using SEvent.Models.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,6 +79,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+// NFR-08: dữ liệu demo, chạy bằng `dotnet run -- --seed`
+builder.Services.AddScoped<DemoSeeder>();
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy
@@ -87,6 +91,14 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// NFR-08: `--seed` nạp dữ liệu demo vào DB trống rồi thoát, không mở cổng HTTP
+if (args.Contains("--seed"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync(CancellationToken.None);
+    return;
+}
 
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
