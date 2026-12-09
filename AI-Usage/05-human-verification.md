@@ -24,3 +24,6 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-019 | Đạo | Không đọc lại, yêu cầu đẩy luôn (P25) | Merge | PR này | Đạo đọc lại khi viết reflection |
 | AI-DAO-020 | Tuấn; Đạo; bạn FE (`TooLeizy`) | Tuấn kiểm tra lại #122 sau khi sửa (BR-08, `pageSize`) và approve; Tuấn approve + merge #117. Đạo chọn phương án bảo mật. Bạn FE merge #122 (trên GitHub không có review chính thức của bạn FE, Đạo cho biết bạn ấy đã approve) | Approve / Merge | #117, #122 | Tuấn review lại #119, #120, #124; chạy migration + compose trên SQL Server |
 | AI-DAO-021 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-TUAN-007 | — | Chưa | — | P01–P02 | Tuấn gửi nơi footer xuất hiện để xác định nguyên nhân |
+| AI-TUAN-008 | Tuấn | Đọc hết code thay đổi của 5 PR; chọn cách xử lý từng mục (P04, P06); yêu cầu chạy test và compose trước khi push | Đồng ý push | P04–P10; #127, #132, #135, #136, #137 | Đạo review lại 7 PR và resolve thread |
+| AI-TUAN-009 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
