@@ -244,6 +244,19 @@ public sealed class EventServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ListAsync_OneSessionOverCapacity_DoesNotSubtractFromOtherSessions()
+    {
+        var published = SeedEvent(EventStatus.Published, sessions: 2);
+        var full = published.Sessions.First();
+        full.Capacity = 10;
+        SeedRegistrations(full, RegistrationStatus.Confirmed, 12);
+
+        var result = await Service(FakeCurrentUser.Guest).ListAsync(new EventQuery(), CancellationToken.None);
+
+        Assert.Equal(50, Assert.Single(result.Items).AvailableSeats);
+    }
+
+    [Fact]
     public async Task UpdateAsync_RegistrationClosed_ThrowsInvalidState()
     {
         var closed = SeedEvent(EventStatus.RegistrationClosed);

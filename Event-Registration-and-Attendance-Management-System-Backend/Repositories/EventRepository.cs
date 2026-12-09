@@ -80,8 +80,11 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
                 e.EndAt,
                 e.RegistrationDeadline,
                 e.Sessions.Count,
-                e.Sessions.Sum(s => s.Capacity - s.Registrations.Count(r =>
-                    r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Attended)),
+                // Chặn 0 từng phiên như chi tiết: phiên vượt chỗ không trừ vào chỗ trống phiên khác
+                e.Sessions
+                    .Select(s => s.Capacity - s.Registrations.Count(r =>
+                        r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Attended))
+                    .Sum(free => free > 0 ? free : 0),
                 e.CreatedAt))
             .ToPagedResultAsync(query, ct);
     }
