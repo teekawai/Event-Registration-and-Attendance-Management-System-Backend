@@ -3,13 +3,12 @@ using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
-using SEvent.Models;
 using SEvent.Repositories;
 
 namespace SEvent.Services;
 
 public sealed class CertificateService(
-    ICertificateRepository certificates, AppDbContext db, ICurrentUser currentUser, TimeProvider time) : ICertificateService
+    ICertificateRepository certificates, ICurrentUser currentUser, TimeProvider time) : ICertificateService
 {
     // Năm trong số chứng nhận theo giờ Việt Nam (api-contract.md mục 1.3)
     private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
@@ -35,7 +34,7 @@ public sealed class CertificateService(
 
     public async Task<IssueCertificatesResult> IssueAsync(int eventId, CancellationToken ct)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await certificates.BeginTransactionAsync(ct);
 
         // Khóa hàng sự kiện: 2 request cấp cùng lúc chạy lần lượt, request sau thấy người đã có chứng nhận
         var ev = await certificates.LockEventAsync(eventId, ct) ?? throw EventNotFound();

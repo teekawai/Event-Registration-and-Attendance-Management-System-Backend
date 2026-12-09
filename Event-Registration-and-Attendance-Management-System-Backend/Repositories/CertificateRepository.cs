@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
@@ -121,6 +122,9 @@ public sealed class CertificateRepository(AppDbContext db) : ICertificateReposit
         db.Certificates.AddRange(certificates);
         await db.SaveChangesAsync(ct);
     }
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct) =>
+        db.Database.BeginTransactionAsync(ct);
 
     private IQueryable<int> AttendeeIds(int eventId) =>
         db.Registrations

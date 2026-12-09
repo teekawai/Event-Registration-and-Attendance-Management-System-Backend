@@ -63,7 +63,7 @@ public sealed class CertificateServiceTests : IDisposable
         return user;
     }
 
-    private CertificateService Service(FakeCurrentUser user) => new(new CertificateRepository(_db), _db, user, _time);
+    private CertificateService Service(FakeCurrentUser user) => new(new CertificateRepository(_db), user, _time);
 
     /// <summary>Tạo 1 người với các lượt đăng ký theo thứ tự phiên 1, phiên 2.</summary>
     private int SeedParticipant(params RegistrationStatus[] statuses)

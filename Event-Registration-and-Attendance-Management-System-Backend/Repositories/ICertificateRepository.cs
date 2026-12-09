@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
@@ -44,4 +45,6 @@ public interface ICertificateRepository
     Task<CertificateRow?> FindAsync(int id, CancellationToken ct);
 
     Task AddRangeAsync(IEnumerable<Certificate> certificates, CancellationToken ct);
+
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct);
 }
