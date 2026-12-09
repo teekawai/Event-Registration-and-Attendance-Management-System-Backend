@@ -71,6 +71,19 @@ public class AuthApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryAp
         Assert.Equal("Trần Thị Staff", body.GetProperty("fullName").GetString());
     }
 
+    [Theory]
+    [InlineData(Password)]
+    [InlineData("dummy-password-0")]
+    public async Task Login_InactiveAccount_Returns401InvalidCredentials(string password)
+    {
+        await factory.AddUserAsync("chua.kich.hoat@example.com", null, "Chưa Kích Hoạt", Role.Staff);
+
+        var response = await _client.PostAsJsonAsync("/api/auth/login", new { email = "chua.kich.hoat@example.com", password });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("INVALID_CREDENTIALS", (await ReadJsonAsync(response)).GetProperty("code").GetString());
+    }
+
     [Fact]
     public async Task Login_ParticipantAlsoStaff_ReturnsBothRoles()
     {

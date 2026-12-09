@@ -54,8 +54,8 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         var user = await users.FindByEmailAsync(NormalizeEmail(request.Email!), ct);
         var passwordOk = BCrypt.Net.BCrypt.Verify(request.Password, user?.PasswordHash ?? DummyPasswordHash);
 
-        // BR-02: sai email hay sai mật khẩu đều cùng một lỗi
-        if (user is null || !passwordOk)
+        // BR-02, FR-CM-01 3a: sai email, sai mật khẩu hay tài khoản chưa kích hoạt (A4) đều cùng một lỗi
+        if (user is null || !user.IsActivated || !passwordOk)
         {
             throw new AppException(ErrorCodes.InvalidCredentials, AuthMessages.InvalidCredentials);
         }
@@ -69,7 +69,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
 
         var userId = await tokens.ValidateRefreshTokenAsync(request.RefreshToken!);
         var user = userId is null ? null : await users.FindByIdAsync(userId.Value, ct);
-        if (user is null)
+        if (user is null || !user.IsActivated)
         {
             throw new AppException(ErrorCodes.Unauthorized, AuthMessages.SessionExpired);
         }
