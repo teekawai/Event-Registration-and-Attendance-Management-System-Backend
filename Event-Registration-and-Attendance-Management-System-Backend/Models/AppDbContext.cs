@@ -10,6 +10,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Venue> Venues => Set<Venue>();

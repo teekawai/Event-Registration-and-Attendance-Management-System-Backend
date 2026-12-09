@@ -151,3 +151,23 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR này.
 - **Verification:** `grep` không có dữ liệu nhạy cảm.
 - **Reflection:** —
+
+### AI-DAO-020 · Fix-pr vòng 2 và merge PR đã approve
+- **Initial state:** Tuấn review #119, #120, #122 (Request changes vì lỗ hổng chiếm tài khoản chưa kích hoạt), #124, #125 (approve), và đã approve #118.
+- **AI action:** Claude Code, skill `fix-pr`, P26–P29.
+- **AI output:** merge #118 và #125 (giải conflict `Program.cs`, sửa nit đường dẫn tương đối trước khi merge); đưa 2 phương án cho lỗ hổng #122; BR-08 mã kích hoạt + cột `activation_code_hash` (sinh lại migration của #124, giữ thứ tự chép dữ liệu); `Down` dùng hash BCrypt hợp lệ; `JwtOptions` một nguồn và kiểm tra hạn refresh bằng `TimeProvider` (#119); ghi chú `sa` (#120); trả lời 9 thread; PR #130 cho câu A4 bị sót.
+- **Human evaluation:** Đạo chọn "mã kích hoạt" và tự bật Docker (P28); trả lời bạn FE đã approve và merge #122 (P29). Tuấn kiểm tra lại #122 sau `95b707c`, `3efb7c7` và approve.
+- **Decision:** Accepted.
+- **Implementation:** #118, #125 merged; commit trên #119, #120, #122, #124; PR #130.
+- **Verification:** 39 test (#124), 58 test (#119), CI xanh; `has-pending-model-changes` sạch. **Chưa** chạy migration Up/Down và `docker compose up` (Docker daemon tắt).
+- **Reflection:** —
+
+### AI-DAO-021 · Ghi AI-Usage
+- **Initial state:** AI-DAO-020 chưa được ghi.
+- **AI action:** Claude Code, skill `ai-usage`, P29.
+- **AI output:** dòng mới ở 01–05 và 08 không đổi (không có Modified/Rejected mới).
+- **Human evaluation:** Chưa – theo quy trình mới (#129) không chờ xác nhận.
+- **Decision:** Accepted.
+- **Implementation:** PR này.
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
