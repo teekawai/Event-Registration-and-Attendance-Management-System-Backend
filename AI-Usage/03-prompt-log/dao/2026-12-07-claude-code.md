@@ -30,3 +30,7 @@ Nguyên văn prompt của người dùng trong phiên, theo thứ tự. Câu tr�
 | <a id="p23"></a>P23 | `push đi` | Push, trả lời 4 thread, nhờ Tuấn review lại, sửa mô tả PR | AI-DAO-018 |
 | <a id="p24"></a>P24 | `load skill ai-usage đi` | Ghi AI-Usage cho AI-DAO-015…019 | AI-DAO-019 |
 | <a id="p25"></a>P25 | `ai-usage thì đẩy thẳng đi` | Không push thẳng `main` (quy tắc cứng); thay bằng: PR chỉ đổi `AI-Usage/` tự merge khi CI xanh, skill không hỏi xác nhận nữa | AI-DAO-019 |
+| <a id="p26"></a>P26 | `ok fix-pr các pr tuấn review đi` | Gom review của Tuấn trên 6 PR, phân loại 10 góp ý | AI-DAO-020 |
+| <a id="p27"></a>P27 | `cái nào approve rồi thì merge` | Merge #118, #125 (giải conflict + nit trước); xử lý sự cố #119 bị đóng | AI-DAO-020 |
+| <a id="p28"></a>P28 | Trả lời câu hỏi: `Mã kích hoạt (Recommended)`; `Mình sẽ bật Docker` | BR-08 mã kích hoạt (#122), cột `activation_code_hash` (#124); chờ Docker | AI-DAO-020 |
+| <a id="p29"></a>P29 | `bạn fe đó approve và merge luôn rồi` (trả lời câu hỏi merge #122) | Kiểm tra trạng thái; đưa commit A4 bị sót sang #130; ghi AI-Usage | AI-DAO-020, 021 |
