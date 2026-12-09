@@ -96,6 +96,16 @@ public sealed class DemoSeederTests : IDisposable
         Assert.Equal(count, await _db.Registrations.CountAsync());
     }
 
+    [Theory]
+    [InlineData("12345678")]
+    [InlineData("abcdefgh")]
+    [InlineData("Abc1234")]
+    public async Task SeedAsync_PasswordViolatesBr05_Throws(string password)
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Seeder(password).SeedAsync(CancellationToken.None));
+        Assert.False(await _db.Users.AnyAsync());
+    }
+
     [Fact]
     public async Task SeedAsync_MissingPassword_Throws()
     {

@@ -46,9 +46,10 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
         }
 
         var password = configuration[PasswordKey];
-        if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
+        // BR-05: 8–64 ký tự, có ít nhất 1 chữ cái và 1 chữ số
+        if (password is not { Length: >= 8 and <= 64 } || !password.Any(char.IsLetter) || !password.Any(char.IsDigit))
         {
-            throw new InvalidOperationException($"Thiếu cấu hình {PasswordKey} (tối thiểu 8 ký tự, BR-05).");
+            throw new InvalidOperationException($"Thiếu hoặc sai cấu hình {PasswordKey} (8–64 ký tự, có chữ cái và chữ số, BR-05).");
         }
 
         var now = time.GetUtcNow();
