@@ -9,7 +9,7 @@ cp .env.example .env      # đổi MSSQL_SA_PASSWORD và JWT_KEY; .env không đ
 docker compose up --build
 ```
 
-- API: http://localhost:8080, OpenAPI: http://localhost:8080/openapi/v1.json (môi trường Development).
+- API: http://localhost:8080, Swagger UI: http://localhost:8080/swagger, OpenAPI: http://localhost:8080/openapi/v1.json.
 - Service `migrate` chạy EF Core migration bundle rồi thoát; `api` chỉ khởi động sau khi migration xong.
 - Dữ liệu DB nằm trong volume `sevent-db`; xóa sạch: `docker compose down -v`.
 

@@ -1,7 +1,7 @@
 # Chạy local giống môi trường thật: SQL Server + migration + API.
 #   cp .env.example .env   # rồi đặt mật khẩu/khóa của riêng bạn, KHÔNG commit .env
 #   docker compose up --build
-# API: http://localhost:8080 (OpenAPI: /openapi/v1.json khi ASPNETCORE_ENVIRONMENT=Development)
+# API: http://localhost:8080 (Swagger UI: /swagger, OpenAPI: /openapi/v1.json)
 
 name: sevent
 
