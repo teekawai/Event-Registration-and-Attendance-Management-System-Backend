@@ -27,7 +27,7 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #23 `GET /events/{eventId}/sessions`
 
 ### Mẫu JSON
-#17 `GET /events/5` (Public với sự kiện công khai). Cũng là response của #18, #19, #21. `confirmedCount` = `Confirmed` + `Attended` (chỗ đã chiếm), `availableSeats` = `capacity − confirmedCount`.
+#17 `GET /events/5` (Public với sự kiện công khai). Cũng là response của #18, #19, #21. `confirmedCount` = `Confirmed` + `Attended` (chỗ đã chiếm), `availableSeats` = `max(0, capacity − confirmedCount)`.
 
 Response `200`:
 ```json
