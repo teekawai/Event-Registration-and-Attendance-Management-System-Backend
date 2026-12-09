@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
@@ -235,4 +236,7 @@ public sealed class RegistrationRepository(AppDbContext db) : IRegistrationRepos
 
     public Task<bool> IsSpeakerOfSessionAsync(int sessionId, int userId, CancellationToken ct) =>
         db.SessionSpeakers.AnyAsync(s => s.SessionId == sessionId && s.UserId == userId, ct);
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct) =>
+        db.Database.BeginTransactionAsync(ct);
 }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
@@ -53,6 +54,8 @@ public interface IRegistrationRepository
     Task<bool> IsStaffOfEventAsync(int eventId, int userId, CancellationToken ct);
 
     Task<bool> IsSpeakerOfSessionAsync(int sessionId, int userId, CancellationToken ct);
+
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct);
 }
 
 /// <summary>Phiên kèm thông tin sự kiện cần cho BR-22, BR-23, BR-04.</summary>

@@ -92,7 +92,7 @@ public sealed class RegistrationServiceTests : IDisposable
         return id;
     }
 
-    private RegistrationService Service(FakeCurrentUser user) => new(new RegistrationRepository(_db), _db, user, _time);
+    private RegistrationService Service(FakeCurrentUser user) => new(new RegistrationRepository(_db), user, _time);
 
     /// <summary>Đăng ký bằng service, đồng hồ tiến 1 phút để thứ tự <c>registered_at</c> rõ ràng.</summary>
     private async Task<RegistrationResultDto> RegisterAsync(int participantId, Session? session = null)

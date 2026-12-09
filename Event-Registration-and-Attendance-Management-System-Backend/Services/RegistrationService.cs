@@ -4,13 +4,12 @@ using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
-using SEvent.Models;
 using SEvent.Repositories;
 
 namespace SEvent.Services;
 
 public sealed class RegistrationService(
-    IRegistrationRepository registrations, AppDbContext db, ICurrentUser currentUser, TimeProvider time) : IRegistrationService
+    IRegistrationRepository registrations, ICurrentUser currentUser, TimeProvider time) : IRegistrationService
 {
     /// <summary>BR-26: bỏ 0 O 1 I cho dễ đọc.</summary>
     public const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -29,7 +28,7 @@ public sealed class RegistrationService(
     public async Task<RegistrationResultDto> RegisterAsync(int sessionId, CancellationToken ct)
     {
         var participantId = currentUser.Id;
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await registrations.BeginTransactionAsync(ct);
 
         // BR-22: khóa hàng phiên để 2 người không cùng lấy chỗ cuối
         var session = await registrations.LockSessionAsync(sessionId, ct) ?? throw SessionNotFound();
@@ -92,7 +91,7 @@ public sealed class RegistrationService(
 
     public async Task<RegistrationResultDto> CancelAsync(int id, CancellationToken ct)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await registrations.BeginTransactionAsync(ct);
 
         var sessionId = await registrations.FindSessionIdAsync(id, ct) ?? throw RegistrationNotFound();
 
