@@ -24,8 +24,10 @@ public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider time
             [JwtClaimNames.Subject] = user.Id.ToString(CultureInfo.InvariantCulture),
             [JwtClaimNames.Email] = user.Email,
             [JwtClaimNames.Name] = user.FullName,
-            [JwtClaimNames.Role] = user.Role.ToString(),
         };
+        // api-contract.md 1.2: claim role là chuỗi khi có 1 role, là mảng khi có nhiều role (A1)
+        var roles = user.SortedRoles().Select(r => r.ToString()).ToArray();
+        claims[JwtClaimNames.Role] = roles.Length == 1 ? roles[0] : roles;
         return Create(claims, _options.Audience, TimeSpan.FromMinutes(_options.AccessTokenMinutes));
     }
 

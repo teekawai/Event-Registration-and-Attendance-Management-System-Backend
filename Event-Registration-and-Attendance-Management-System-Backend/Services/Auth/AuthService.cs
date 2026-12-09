@@ -38,10 +38,10 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             FullName = fullName,
             Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
-            // FR-PA-01: tự đăng ký luôn là Participant
-            Role = Role.Participant,
             CreatedAt = time.GetUtcNow(),
         };
+        // FR-PA-01: tự đăng ký luôn là Participant
+        user.Roles.Add(new UserRole { Role = Role.Participant });
         await users.AddAsync(user, ct);
 
         return Issue(user);
@@ -84,7 +84,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         var user = await users.FindByIdAsync(currentUser.Id, ct)
             ?? throw new AppException(ErrorCodes.Unauthorized, AuthMessages.SessionExpired);
 
-        return new MeResponse(user.Id, user.Email, user.FullName, user.Phone, user.Organization, user.Role);
+        return new MeResponse(user.Id, user.Email, user.FullName, user.Phone, user.Organization, user.SortedRoles());
     }
 
     // BR-01: email không phân biệt hoa thường, lưu và so sánh dạng chữ thường
@@ -95,6 +95,6 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         var access = tokens.CreateAccessToken(user);
         var refresh = tokens.CreateRefreshToken(user);
         return new AuthResponse(access.Token, access.ExpiresAt, refresh.Token, refresh.ExpiresAt,
-            new AuthUserDto(user.Id, user.Email, user.FullName, user.Role));
+            new AuthUserDto(user.Id, user.Email, user.FullName, user.SortedRoles()));
     }
 }

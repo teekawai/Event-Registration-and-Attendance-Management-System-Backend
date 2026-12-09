@@ -1,5 +1,8 @@
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using SEvent.Entities;
 using SEvent.Services.Auth;
 using SEvent.Tests.Infrastructure;
@@ -14,7 +17,16 @@ public class TokenServiceTests
     private TokenService CreateService() => new(
         Options.Create(new JwtOptions { Key = SEventApiFactory.TestJwtKey, RefreshTokenDays = 7 }), _time);
 
-    private static User UserWithId(int id) => new() { Id = id, Email = "an@example.com", FullName = "An", Role = Role.Participant };
+    private static User UserWithId(int id, params Role[] roles)
+    {
+        var user = new User { Id = id, Email = "an@example.com", FullName = "An" };
+        foreach (var role in roles.Length == 0 ? [Role.Participant] : roles)
+        {
+            user.Roles.Add(new UserRole { Role = role });
+        }
+
+        return user;
+    }
 
     [Fact]
     public async Task ValidateRefreshTokenAsync_BeforeExpiry_ReturnsUserId()
@@ -46,5 +58,29 @@ public class TokenServiceTests
         var access = service.CreateAccessToken(UserWithId(1));
 
         Assert.Equal(_time.GetUtcNow().AddMinutes(15), access.ExpiresAt);
+    }
+
+    [Fact]
+    public void CreateAccessToken_OneRole_RoleClaimIsString()
+    {
+        var token = new JsonWebToken(CreateService().CreateAccessToken(UserWithId(1, Role.Organiser)).Token);
+
+        Assert.Equal(["Organiser"], token.Claims.Where(c => c.Type == "role").Select(c => c.Value));
+        Assert.Equal(JsonValueKind.String, RoleClaimKind(token));
+    }
+
+    [Fact]
+    public void CreateAccessToken_ManyRoles_RoleClaimIsArray()
+    {
+        var token = new JsonWebToken(CreateService().CreateAccessToken(UserWithId(1, Role.Participant, Role.Speaker)).Token);
+
+        Assert.Equal(["Speaker", "Participant"], token.Claims.Where(c => c.Type == "role").Select(c => c.Value));
+        Assert.Equal(JsonValueKind.Array, RoleClaimKind(token));
+    }
+
+    private static JsonValueKind RoleClaimKind(JsonWebToken token)
+    {
+        using var payload = JsonDocument.Parse(Base64UrlEncoder.Decode(token.EncodedPayload));
+        return payload.RootElement.GetProperty("role").ValueKind;
     }
 }

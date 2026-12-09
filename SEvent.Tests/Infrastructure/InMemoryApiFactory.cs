@@ -25,18 +25,26 @@ public class InMemoryApiFactory : SEventApiFactory
     }
 
     /// <summary>Thêm user trực tiếp vào DB, mật khẩu hash bằng BCrypt như thật.</summary>
-    public async Task<User> AddUserAsync(string email, string password, Role role = Role.Participant, string fullName = "Người Dùng")
+    public Task<User> AddUserAsync(string email, string password, Role role = Role.Participant, string fullName = "Người Dùng") =>
+        AddUserAsync(email, password, fullName, role);
+
+    /// <summary>Thêm user có 1 hoặc nhiều role (A1); <paramref name="password"/> <c>null</c> = chưa kích hoạt (A4).</summary>
+    public async Task<User> AddUserAsync(string email, string? password, string fullName, params Role[] roles)
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var user = new User
         {
             Email = email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, workFactor: 4),
+            PasswordHash = password is null ? null : BCrypt.Net.BCrypt.HashPassword(password, workFactor: 4),
             FullName = fullName,
-            Role = role,
             CreatedAt = DateTimeOffset.UtcNow,
         };
+        foreach (var role in roles)
+        {
+            user.Roles.Add(new UserRole { Role = role });
+        }
+
         db.Users.Add(user);
         await db.SaveChangesAsync();
         return user;
@@ -46,6 +54,6 @@ public class InMemoryApiFactory : SEventApiFactory
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        return await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email);
+        return await db.Users.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == email);
     }
 }

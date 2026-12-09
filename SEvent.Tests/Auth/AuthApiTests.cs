@@ -23,7 +23,7 @@ public class AuthApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryAp
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await ReadJsonAsync(response);
         Assert.Equal("an.nguyen@example.com", body.GetProperty("user").GetProperty("email").GetString());
-        Assert.Equal("Organiser", body.GetProperty("user").GetProperty("role").GetString());
+        Assert.Equal(["Organiser"], Roles(body.GetProperty("user")));
         Assert.False(string.IsNullOrEmpty(body.GetProperty("refreshToken").GetString()));
     }
 
@@ -67,8 +67,21 @@ public class AuthApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryAp
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         var body = await ReadJsonAsync(me);
         Assert.Equal(user.Id, body.GetProperty("id").GetInt32());
-        Assert.Equal("Staff", body.GetProperty("role").GetString());
+        Assert.Equal(["Staff"], Roles(body));
         Assert.Equal("Trần Thị Staff", body.GetProperty("fullName").GetString());
+    }
+
+    [Fact]
+    public async Task Login_ParticipantAlsoStaff_ReturnsBothRoles()
+    {
+        await factory.AddUserAsync("binh@example.com", Password, "Lê Bình", Role.Staff, Role.Participant);
+        var login = await ReadJsonAsync(await _client.PostAsJsonAsync("/api/auth/login", new { email = "binh@example.com", password = Password }));
+
+        Assert.Equal(["Staff", "Participant"], Roles(login.GetProperty("user")));
+
+        var me = await GetMeAsync(login.GetProperty("accessToken").GetString()!);
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+        Assert.Equal(["Staff", "Participant"], Roles(await ReadJsonAsync(me)));
     }
 
     [Fact]
@@ -142,11 +155,11 @@ public class AuthApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryAp
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await ReadJsonAsync(response);
-        Assert.Equal("Participant", body.GetProperty("user").GetProperty("role").GetString());
+        Assert.Equal(["Participant"], Roles(body.GetProperty("user")));
 
         var saved = await factory.FindUserAsync("gia.pham@example.com");
         Assert.NotNull(saved);
-        Assert.Equal(Role.Participant, saved.Role);
+        Assert.Equal([Role.Participant], saved.Roles.Select(r => r.Role));
         Assert.Equal("Phạm Gia", saved.FullName);
         Assert.NotEqual(Password, saved.PasswordHash);
         Assert.True(BCrypt.Net.BCrypt.Verify(Password, saved.PasswordHash));
@@ -190,6 +203,9 @@ public class AuthApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryAp
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await _client.SendAsync(request);
     }
+
+    private static string[] Roles(JsonElement user) =>
+        [.. user.GetProperty("roles").EnumerateArray().Select(r => r.GetString()!)];
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
     {

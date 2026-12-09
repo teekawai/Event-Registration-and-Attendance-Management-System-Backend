@@ -7,10 +7,10 @@ namespace SEvent.Repositories;
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {
     public Task<User?> FindByEmailAsync(string normalizedEmail, CancellationToken ct) =>
-        db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
+        db.Users.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
 
     public Task<User?> FindByIdAsync(int id, CancellationToken ct) =>
-        db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
+        db.Users.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Id == id, ct);
 
     public Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken ct) =>
         db.Users.AnyAsync(u => u.Email == normalizedEmail, ct);
