@@ -151,6 +151,19 @@ public sealed class ReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetSummaryAsync_SoftDeletedCategory_StillCounted()
+    {
+        // report-spec mục 1: loại sự kiện đã xóa mềm vẫn được tính
+        (await _db.Categories.FindAsync(1))!.IsDeleted = true;
+        await _db.SaveChangesAsync();
+
+        var summary = await Service(Admin).GetSummaryAsync(November(groupBy: ReportGroupBy.Category), CancellationToken.None);
+
+        Assert.Equal(new ReportKpisDto(7, 0.75m, 0.2222m, 0.8571m, 1, 4.33m, 1, 3), summary.Kpis);
+        Assert.Contains(summary.Rows, r => r.GroupName == "Hội thảo");
+    }
+
+    [Fact]
     public async Task GetSummaryAsync_NoEventId_DefaultsToCategory()
     {
         var summary = await Service(Admin).GetSummaryAsync(November(), CancellationToken.None);
