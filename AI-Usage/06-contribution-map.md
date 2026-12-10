@@ -16,6 +16,7 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | Swagger UI | Đạo | Cấu hình + test | Chờ review | #125 · AI-DAO-017 |
 | Đặc tả báo cáo (report-spec, SQL đối chiếu) | Tuấn | Viết spec, dữ liệu ví dụ, chạy SQL đối chiếu | Tuấn đọc, SQL chạy trên SQL Server | #101 · AI-TUAN-006 |
 | Bảo trì phụ thuộc (lỗ hổng package) | Đạo | Truy nguồn phụ thuộc, ghim bản vá, chạy CI local | Chờ review #139 | #139 · AI-DAO-023 |
+| API danh mục: loại sự kiện, địa điểm (FR-AD-04, FR-AD-05) | Đạo | Viết code, test, JSON mẫu, Postman | Chờ review | #89 · AI-DAO-025 |
 | API người dùng, tạo Organiser (#4–#6) | Đạo | Viết controller/service/repository, test, JSON mẫu, Postman | Chờ Tuấn review | #88 · AI-DAO-029 |
 | API Staff/Speaker (#27–#32, #34) | Đạo | Viết controller/service/repository, test, tài liệu | Chờ Tuấn review | #146 · AI-DAO-030 |
 | Kích hoạt tài khoản (A4) | Đạo | Viết logic kích hoạt, test | Chờ Tuấn review | #147 · AI-DAO-031 |

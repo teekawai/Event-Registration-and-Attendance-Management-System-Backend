@@ -247,6 +247,26 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
 
+### AI-DAO-025 · API loại sự kiện (FR-AD-04)
+- **Initial state:** #89 (FR-AD-04, FR-AD-05) chưa làm; `main` đã có Common (lỗi, phân trang) và auth.
+- **AI action:** Claude Code, prompt P04. AI tự chọn việc tiếp theo theo `doc/plan.md` tuần 2, tách #89 thành 2 PR (loại sự kiện, địa điểm).
+- **AI output:** controller/service/repository/DTO cho #7–#10; 15 test tích hợp (InMemory); JSON mẫu trong FR-AD-04; `doc/postman/sevent-categories.postman_collection.json`.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: `eventCount` đếm sự kiện mọi trạng thái; `Location` của #8 trỏ về #7 vì không có endpoint xem 1 loại.
+- **Implementation:** commit `d972251`, `377b1d2`, `a8abedb`, nhánh `feat/89-categories-api`.
+- **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.2% (main 90.8%), các lớp mới 100%. AI tự phát hiện: analyzer chặn `ToLower()` (CA1304/CA1311/CA1862) → giữ `ToLower()` (EF dịch sang `LOWER()`) và `SuppressMessage` kèm lý do; helper test cắt chuỗi sai độ dài làm 5 test lỗi → sửa helper. Không chạy trên SQL Server.
+- **Reflection:** —
+
+### AI-DAO-026 · API địa điểm (FR-AD-05)
+- **Initial state:** phần 1 của #89 (loại sự kiện) đã mở PR; địa điểm chưa làm.
+- **AI action:** Claude Code, prompt P04 (tiếp tục).
+- **AI output:** controller/service/repository/DTO cho #11–#15; 15 test tích hợp; JSON mẫu trong FR-AD-05; `doc/postman/sevent-venues.postman_collection.json`.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: `q` tìm trên tên + địa chỉ, lọc `minCapacity`, sắp xếp `name`/`capacity`/`createdAt`; FR-AD-05 2b chỉ xét phiên chưa bắt đầu của sự kiện chưa `Cancelled` (giống BR-19).
+- **Implementation:** nhánh `feat/89-venues-api` (3 commit `feat`/`test`/`docs`).
+- **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.5%, các lớp mới 100% dòng (`VenueService` 88.8% nhánh: chưa có test tăng sức chứa). Không chạy trên SQL Server.
+- **Reflection:** —
+
 ### AI-DAO-027 · Review #143, #144 của Tuấn
 - **Initial state:** #143 (API báo cáo #53–#56) và #144 (đưa nội dung #132 lên `main`) chưa có review.
 - **AI action:** Claude Code, skill `/review-pr`, prompt P01.
