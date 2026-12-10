@@ -31,3 +31,7 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-022 | Đạo | Đọc bản nháp review và đồng ý đăng Approve | Đồng ý | Review trên #127, #132, #134–#137 | Đạo tự đọc lại code PR; Tuấn giải conflict `Program.cs` cho #134–#137 và merge |
 | AI-DAO-023 | — | Chưa | — | #139 | Thành viên khác review #139; kiểm tra runtime .NET trên server deploy |
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
+| AI-TUAN-010 | Tuấn | Duyệt đăng comment, merge #133; quyết định giao NU1903 cho Đạo | Đồng ý | P11, P13, P17; #127, #132, #133 | Đạo sửa NU1903 trên `main` |
+| AI-TUAN-011 | Tuấn | Đọc code; yêu cầu đối chiếu SRS; chốt 404 cho địa điểm đã xóa | Đồng ý | P07, P08, P20 | Chạy trên SQL Server; Đạo review khi mở PR |
+| AI-TUAN-012 | Tuấn | Đọc code; chọn cấu trúc XML và trường drill-down | Đồng ý | P15, P20; PR của #86 | Đạo review; Khải đối chiếu dashboard FE |
+| AI-TUAN-013 | — | Chưa | — | PR của #86 | Tuấn đọc lại khi viết reflection |

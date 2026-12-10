@@ -16,3 +16,5 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | Swagger UI | Đạo | Cấu hình + test | Chờ review | #125 · AI-DAO-017 |
 | Đặc tả báo cáo (report-spec, SQL đối chiếu) | Tuấn | Viết spec, dữ liệu ví dụ, chạy SQL đối chiếu | Tuấn đọc, SQL chạy trên SQL Server | #101 · AI-TUAN-006 |
 | Bảo trì phụ thuộc (lỗ hổng package) | Đạo | Truy nguồn phụ thuộc, ghim bản vá, chạy CI local | Chờ review #139 | #139 · AI-DAO-023 |
+| API phiên (FR-OR-03) | Tuấn | Viết code, test, JSON mẫu | Tuấn đọc code; chờ Đạo review | #82 · AI-TUAN-011 |
+| API báo cáo (#53–#56) | Tuấn | Viết code, test, chạy SQL Server đối chiếu | Tuấn đọc code; chờ Đạo review | #86 · AI-TUAN-012 |
