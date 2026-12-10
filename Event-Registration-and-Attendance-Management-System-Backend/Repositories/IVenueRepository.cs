@@ -18,10 +18,10 @@ public interface IVenueRepository
     Task<bool> NameExistsAsync(string name, int? exceptId, CancellationToken ct);
 
     /// <summary>
-    /// FR-AD-05 2b: sức chứa lớn nhất của các phiên chưa bắt đầu (sau <paramref name="now"/>) dùng địa điểm,
+    /// FR-AD-05 2b, BR-19: sức chứa lớn nhất của các phiên chưa kết thúc (sắp hoặc đang diễn ra, <c>EndAt</c> sau <paramref name="now"/>) dùng địa điểm,
     /// thuộc sự kiện chưa <c>Cancelled</c>; không có thì <c>null</c>.
     /// </summary>
-    Task<int?> MaxUpcomingSessionCapacityAsync(int id, DateTimeOffset now, CancellationToken ct);
+    Task<int?> MaxUnfinishedSessionCapacityAsync(int id, DateTimeOffset now, CancellationToken ct);
 
     /// <summary>BR-41: có phiên thuộc sự kiện chưa <c>Completed</c>/<c>Cancelled</c> dùng địa điểm này.</summary>
     Task<bool> IsInUseAsync(int id, CancellationToken ct);

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SEvent – Venues (#11–#15)",
-    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5000/api), adminToken, organiserToken, participantToken lấy từ POST /auth/login; venueId là id địa điểm vừa tạo; usedVenueId là id địa điểm có phiên sắp diễn ra (capacity phiên lớn hơn 10).",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5000/api), adminToken, organiserToken, participantToken lấy từ POST /auth/login; venueId là id địa điểm vừa tạo; usedVenueId là id địa điểm có phiên chưa kết thúc (capacity phiên lớn hơn 10).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

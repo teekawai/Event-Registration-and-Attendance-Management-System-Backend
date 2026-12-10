@@ -35,6 +35,18 @@ public class VenuesApiTests : IClassFixture<VenuesApiFactory>
     }
 
     [Fact]
+    public async Task Update_ReduceBelowOngoingSessionCapacity_Returns409()
+    {
+        var venue = await AddVenueAsync(Unique("Hội trường D"), 300);
+        // Phiên dài 1 giờ, bắt đầu 30 phút trước: đang diễn ra
+        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 200, startIn: TimeSpan.FromMinutes(-30));
+
+        var response = await _admin.PutAsJsonAsync($"/api/venues/{venue.Id}", Body(venue.Name, 150));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Update_ReduceButStillFitsUpcomingSessions_Succeeds()
     {
         var venue = await AddVenueAsync(Unique("Hội trường B"), 300);

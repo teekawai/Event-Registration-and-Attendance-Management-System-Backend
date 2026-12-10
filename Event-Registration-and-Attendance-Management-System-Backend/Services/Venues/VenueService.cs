@@ -40,13 +40,13 @@ public sealed class VenueService(IVenueRepository venues, TimeProvider time) : I
         var now = time.GetUtcNow();
         var capacity = request.Capacity!.Value;
 
-        // FR-AD-05 2b, BR-19: không giảm sức chứa xuống dưới capacity của phiên sắp tới đang dùng địa điểm
+        // FR-AD-05 2b, BR-19: không giảm sức chứa xuống dưới capacity của phiên chưa kết thúc (sắp hoặc đang diễn ra) dùng địa điểm
         if (capacity < venue.Capacity
-            && await venues.MaxUpcomingSessionCapacityAsync(id, now, ct) is { } needed
+            && await venues.MaxUnfinishedSessionCapacityAsync(id, now, ct) is { } needed
             && capacity < needed)
         {
             throw AppException.Conflict(
-                $"Không thể giảm sức chứa xuống {capacity}: có phiên sắp diễn ra tại địa điểm này cần {needed} chỗ.", "capacity");
+                $"Không thể giảm sức chứa xuống {capacity}: có phiên sắp hoặc đang diễn ra tại địa điểm này cần {needed} chỗ.", "capacity");
         }
 
         venue.Name = name;

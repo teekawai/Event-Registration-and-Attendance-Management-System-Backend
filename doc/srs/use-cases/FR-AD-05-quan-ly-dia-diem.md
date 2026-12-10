@@ -12,7 +12,7 @@
 
 ## Luồng thay thế / lỗi
 - 2a. Tên trùng → `409`.
-- 2b. Giảm sức chứa xuống dưới `capacity` của phiên chưa diễn ra đang dùng địa điểm → `409`.
+- 2b. Giảm sức chứa xuống dưới `capacity` của phiên chưa kết thúc (sắp hoặc đang diễn ra) đang dùng địa điểm → `409` (BR-19 phải đúng cả khi phiên đang chạy).
 - 3a. Địa điểm đang được dùng bởi sự kiện chưa `Completed`/`Cancelled` → `409` (BR-41).
 
 ## Dữ liệu
@@ -62,9 +62,9 @@ Response `201` (header `Location: /api/venues/1`): như #12. `capacity` = 0:
 ```
 Tên trùng (2a): `409 CONFLICT`, `errors.name`.
 
-#14 `PUT /venues/1` (Admin): body như #13, response `200` như #12. Giảm sức chứa dưới `capacity` của phiên chưa bắt đầu dùng địa điểm (sự kiện chưa `Cancelled`) (2b):
+#14 `PUT /venues/1` (Admin): body như #13, response `200` như #12. Giảm sức chứa dưới `capacity` của phiên chưa kết thúc dùng địa điểm (sự kiện chưa `Cancelled`) (2b):
 ```json
-{ "status": 409, "code": "CONFLICT", "title": "Không thể giảm sức chứa xuống 150: có phiên sắp diễn ra tại địa điểm này cần 200 chỗ.", "errors": { "capacity": ["Không thể giảm sức chứa xuống 150: có phiên sắp diễn ra tại địa điểm này cần 200 chỗ."] } }
+{ "status": 409, "code": "CONFLICT", "title": "Không thể giảm sức chứa xuống 150: có phiên sắp hoặc đang diễn ra tại địa điểm này cần 200 chỗ.", "errors": { "capacity": ["Không thể giảm sức chứa xuống 150: có phiên sắp hoặc đang diễn ra tại địa điểm này cần 200 chỗ."] } }
 ```
 
 #15 `DELETE /venues/1` (Admin): `204`, không có body. Đang dùng (3a):
@@ -74,4 +74,5 @@ Tên trùng (2a): `409 CONFLICT`, `errors.name`.
 
 ## Tiêu chí chấp nhận
 - [ ] Given phiên sắp tới dùng "Hội trường A" với capacity 200, When sửa sức chứa hội trường còn 150, Then `409`
+- [ ] Given phiên đang diễn ra (đã bắt đầu, chưa kết thúc) dùng "Hội trường A" với capacity 200, When sửa sức chứa hội trường còn 150, Then `409`
 - [ ] Given capacity = 0, When lưu, Then `400`

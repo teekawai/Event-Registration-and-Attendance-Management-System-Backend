@@ -60,9 +60,9 @@ public sealed class VenueRepository(AppDbContext db) : IVenueRepository
         return db.Venues.AnyAsync(v => !v.IsDeleted && v.Id != exceptId && v.Name.ToLower() == lower, ct);
     }
 
-    public Task<int?> MaxUpcomingSessionCapacityAsync(int id, DateTimeOffset now, CancellationToken ct) =>
+    public Task<int?> MaxUnfinishedSessionCapacityAsync(int id, DateTimeOffset now, CancellationToken ct) =>
         db.Sessions
-            .Where(s => s.VenueId == id && s.StartAt > now && s.Event.Status != EventStatus.Cancelled)
+            .Where(s => s.VenueId == id && s.EndAt > now && s.Event.Status != EventStatus.Cancelled)
             .MaxAsync(s => (int?)s.Capacity, ct);
 
     public Task<bool> IsInUseAsync(int id, CancellationToken ct) =>
