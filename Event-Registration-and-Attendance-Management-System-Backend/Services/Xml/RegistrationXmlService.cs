@@ -321,13 +321,13 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         var now = time.GetUtcNow();
         var created = new Dictionary<string, User>();
         var codes = new List<XmlActivationCodeDto>();
-        var usedCodes = new HashSet<string>();
+        var registrationCodes = await NewCodesAsync(rows.Count, ct);
 
-        foreach (var row in rows)
+        foreach (var (row, index) in rows.Select((r, i) => (r, i)))
         {
             var registration = new Registration
             {
-                Code = await NewCodeAsync(usedCodes, ct),
+                Code = registrationCodes[index],
                 SessionId = row.SessionId,
                 Status = row.Status,
                 Source = RegistrationSource.XmlImport,
@@ -380,17 +380,28 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         return new XmlImportResultDto(rows.Count, created.Count, codes);
     }
 
-    private async Task<string> NewCodeAsync(HashSet<string> used, CancellationToken ct)
+    private async Task<List<string>> NewCodesAsync(int count, CancellationToken ct)
     {
-        // BR-26: mã duy nhất toàn hệ thống, kể cả trong cùng file
-        string code;
-        do
+        // BR-26: mã duy nhất toàn hệ thống, kể cả trong cùng file; sinh đủ cho cả file, kiểm tra trùng DB bằng 1 query,
+        // chỉ sinh lại các mã bị trùng (rất hiếm với 32^8 tổ hợp)
+        var codes = new HashSet<string>();
+        while (codes.Count < count)
         {
-            code = RegistrationService.GenerateCode();
-        }
-        while (!used.Add(code) || await xml.CodeExistsAsync(code, ct));
+            var batch = new HashSet<string>();
+            while (batch.Count < count - codes.Count)
+            {
+                var code = RegistrationService.GenerateCode();
+                if (!codes.Contains(code))
+                {
+                    batch.Add(code);
+                }
+            }
 
-        return code;
+            batch.ExceptWith(await xml.FindExistingCodesAsync(batch, ct));
+            codes.UnionWith(batch);
+        }
+
+        return [.. codes];
     }
 
     private async Task<XmlEventInfo> FindOwnedEventAsync(int eventId, CancellationToken ct)

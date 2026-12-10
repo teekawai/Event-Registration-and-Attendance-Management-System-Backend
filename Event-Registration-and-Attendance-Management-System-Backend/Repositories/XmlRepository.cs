@@ -45,7 +45,8 @@ public sealed class XmlRepository(AppDbContext db) : IXmlRepository
             .Select(r => new XmlActiveRegistration(r.ParticipantId, r.SessionId, r.Status, r.Session.StartAt, r.Session.EndAt))
             .ToListAsync(ct);
 
-    public Task<bool> CodeExistsAsync(string code, CancellationToken ct) => db.Registrations.AnyAsync(r => r.Code == code, ct);
+    public Task<List<string>> FindExistingCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct) =>
+        db.Registrations.Where(r => codes.Contains(r.Code)).Select(r => r.Code).ToListAsync(ct);
 
     public void AddUser(User user) => db.Users.Add(user);
 

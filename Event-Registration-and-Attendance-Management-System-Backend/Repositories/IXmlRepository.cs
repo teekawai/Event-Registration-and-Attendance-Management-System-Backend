@@ -21,7 +21,8 @@ public interface IXmlRepository
 
     Task<List<XmlActiveRegistration>> ListActiveRegistrationsAsync(IReadOnlyCollection<int> participantIds, CancellationToken ct);
 
-    Task<bool> CodeExistsAsync(string code, CancellationToken ct);
+    /// <summary>Các mã trong <paramref name="codes"/> đã có trong DB (BR-26), 1 query.</summary>
+    Task<List<string>> FindExistingCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct);
 
     void AddUser(User user);
 
