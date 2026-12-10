@@ -12,6 +12,7 @@ using SEvent.Models.Seed;
 using SEvent.Repositories;
 using SEvent.Services;
 using SEvent.Services.Auth;
+using SEvent.Services.Categories;
 using SEvent.Services.Venues;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -111,6 +112,10 @@ builder.Services.AddScoped<ICertificateService, CertificateService>();
 
 // NFR-08: dữ liệu demo, chạy bằng `dotnet run -- --seed`
 builder.Services.AddScoped<DemoSeeder>();
+
+// Loại sự kiện (#7–#10)
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 // Địa điểm (#11–#15)
 builder.Services.AddScoped<IVenueRepository, VenueRepository>();
