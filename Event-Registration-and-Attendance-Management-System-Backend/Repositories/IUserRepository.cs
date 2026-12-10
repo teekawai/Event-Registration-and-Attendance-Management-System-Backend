@@ -21,4 +21,9 @@ public interface IUserRepository
 
     /// <summary>#6: mọi Organiser, sắp theo họ tên.</summary>
     Task<List<OrganiserOptionDto>> ListOrganiserOptionsAsync(CancellationToken ct);
+
+    /// <summary>Tìm theo email đã chuẩn hóa, kèm role, được theo dõi để cập nhật (kích hoạt A4).</summary>
+    Task<User?> FindForUpdateAsync(string normalizedEmail, CancellationToken ct);
+
+    Task SaveChangesAsync(CancellationToken ct);
 }

@@ -75,4 +75,9 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
             .ThenBy(u => u.Id)
             .Select(u => new OrganiserOptionDto(u.Id, u.FullName, u.Organization))
             .ToListAsync(ct);
+
+    public Task<User?> FindForUpdateAsync(string normalizedEmail, CancellationToken ct) =>
+        db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
+
+    public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }
