@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SEvent.Common.Codes;
 using SEvent.Entities;
 
 namespace SEvent.Models.Seed;
@@ -12,7 +13,6 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
 {
     public const string PasswordKey = "Seed:DemoPassword";
 
-    private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const int ParticipantCount = 80;
 
     // Giờ Việt Nam (api-contract.md mục 1.3)
@@ -390,11 +390,11 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
         string code;
         do
         {
-            code = string.Create(8, _random, static (span, random) =>
+            code = string.Create(CodeGenerator.Length, _random, static (span, random) =>
             {
                 for (var i = 0; i < span.Length; i++)
                 {
-                    span[i] = CodeAlphabet[random.Next(CodeAlphabet.Length)];
+                    span[i] = CodeGenerator.Alphabet[random.Next(CodeGenerator.Alphabet.Length)];
                 }
             });
         }

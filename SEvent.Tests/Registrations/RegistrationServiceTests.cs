@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
@@ -146,8 +147,8 @@ public sealed class RegistrationServiceTests : IDisposable
         var result = await RegisterAsync(participant);
 
         // BR-26
-        Assert.Equal(RegistrationService.CodeLength, result.Code.Length);
-        Assert.All(result.Code, c => Assert.Contains(c, RegistrationService.CodeAlphabet));
+        Assert.Equal(CodeGenerator.Length, result.Code.Length);
+        Assert.All(result.Code, c => Assert.Contains(c, CodeGenerator.Alphabet));
         var saved = await _db.Registrations.Include(r => r.StatusHistory).SingleAsync(r => r.Id == result.Id);
         Assert.Equal(RegistrationSource.Web, saved.Source);
         // BR-27: null → Confirmed, người đổi là người đăng ký
