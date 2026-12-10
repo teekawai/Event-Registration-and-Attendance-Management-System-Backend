@@ -9,6 +9,9 @@ using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
 using SEvent.Models.Seed;
+using SEvent.Repositories;
+using SEvent.Services;
+using SEvent.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +34,9 @@ builder.Services.AddAppProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IEventService, EventService>();
 
 // Chuỗi kết nối lấy từ user-secrets (local) hoặc biến môi trường ConnectionStrings__Default (deploy)
 builder.Services.AddDbContext<AppDbContext>(options => options
@@ -55,8 +61,15 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-var jwt = builder.Configuration.GetSection("Jwt");
-var jwtKey = jwt["Key"] ?? throw new InvalidOperationException("Missing config: Jwt:Key");
+// Một nguồn cấu hình JWT cho cả TokenService (tạo token) và JwtBearer (kiểm tra token)
+var jwt = builder.Configuration.GetSection(JwtOptions.Section);
+var jwtOptions = jwt.Get<JwtOptions>() ?? new JwtOptions();
+if (string.IsNullOrEmpty(jwtOptions.Key))
+{
+    throw new InvalidOperationException("Missing config: Jwt:Key");
+}
+
+builder.Services.Configure<JwtOptions>(jwt);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -66,11 +79,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuer = jwt["Issuer"],
+            ValidIssuer = jwtOptions.Issuer,
             ValidateAudience = true,
-            ValidAudience = jwt["Audience"],
+            ValidAudience = jwtOptions.Audience,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key)),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero,
             NameClaimType = JwtClaimNames.Name,
@@ -78,6 +91,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // NFR-08: dữ liệu demo, chạy bằng `dotnet run -- --seed`
 builder.Services.AddScoped<DemoSeeder>();

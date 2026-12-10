@@ -17,6 +17,7 @@ Hồ sơ theo **mục III "Mandatory AI use documentation"** của Project objec
 
 ## Quy ước ghi
 
+- Phần của Tuấn nằm trong file riêng cùng tên thêm `-tuan` (`01-ai-tool-register-tuan.md`, `02-progress-timeline-tuan.md`, `04-…`, `05-…`, `06-…`, `08-…-tuan.md`) để không xung đột khi ghi song song; prompt log vẫn ở `03-prompt-log/tuan/`.
 - **ID** theo người để không trùng khi nhiều người ghi song song: `AI-TUAN-001`, `AI-DAO-001`, `AI-HIEN-001`, `AI-KHAI-001`. Một ID xuất hiện ở mọi file liên quan.
 - **Decision** dùng đúng từ của đề: register (mục VII) `Accepted` / `Modified` / `Rejected` / `Learning only`; timeline (mục VIII) có thêm `Deferred`.
 - **Verification** ghi việc cụ thể người đã làm (chạy test/CI, đối chiếu BR, review PR…) kèm link PR/commit; việc chưa kiểm chứng ghi rõ "chưa".
