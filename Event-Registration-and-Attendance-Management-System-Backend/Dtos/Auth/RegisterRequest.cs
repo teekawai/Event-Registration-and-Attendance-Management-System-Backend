@@ -25,4 +25,8 @@ public sealed class RegisterRequest
     // BR-06
     [RegularExpression(@"^\+?\d{9,15}$", ErrorMessage = "Số điện thoại gồm 9–15 chữ số, có thể có dấu + ở đầu.")]
     public string? Phone { get; set; }
+
+    /// <summary>BR-08: bắt buộc khi email là tài khoản chưa kích hoạt (A4); bỏ qua với email mới.</summary>
+    [StringLength(8, MinimumLength = 8, ErrorMessage = AuthMessages.ActivationCodeInvalid)]
+    public string? ActivationCode { get; set; }
 }
