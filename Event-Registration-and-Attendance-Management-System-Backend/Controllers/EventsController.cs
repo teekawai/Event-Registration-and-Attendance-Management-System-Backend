@@ -17,7 +17,7 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType<PagedResult<EventListItemDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public Task<PagedResult<EventListItemDto>> List([FromQuery] EventQuery query, CancellationToken ct) =>
         events.ListAsync(query, ct);
 
@@ -25,16 +25,16 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpGet("{id:int}")]
     [AllowAnonymous]
     [ProducesResponseType<EventDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public Task<EventDetailDto> Get(int id, CancellationToken ct) => events.GetAsync(id, ct);
 
     /// <summary>#18 Admin tạo sự kiện Draft và gán Organiser (FR-AD-06).</summary>
     [HttpPost]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType<EventDetailDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<EventDetailDto>> Create(CreateEventRequest request, CancellationToken ct)
     {
         var created = await events.CreateAsync(request, ct);
@@ -45,10 +45,10 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.AdminOrOrganiser)]
     [ProducesResponseType<EventDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
     public Task<EventDetailDto> Update(int id, UpdateEventRequest request, CancellationToken ct) =>
         events.UpdateAsync(id, request, ct);
 
@@ -56,8 +56,8 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         await events.DeleteAsync(id, ct);
@@ -68,10 +68,10 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpPost("{id:int}/status")]
     [Authorize(Roles = AppRoles.AdminOrOrganiser)]
     [ProducesResponseType<EventDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
     public Task<EventDetailDto> ChangeStatus(int id, ChangeEventStatusRequest request, CancellationToken ct) =>
         events.ChangeStatusAsync(id, request, ct);
 
@@ -79,8 +79,8 @@ public sealed class EventsController(IEventService events) : ControllerBase
     [HttpGet("{id:int}/status-history")]
     [Authorize(Roles = AppRoles.AdminOrOrganiser)]
     [ProducesResponseType<IReadOnlyList<EventStatusHistoryDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public Task<IReadOnlyList<EventStatusHistoryDto>> GetStatusHistory(int id, CancellationToken ct) =>
         events.GetStatusHistoryAsync(id, ct);
 }
