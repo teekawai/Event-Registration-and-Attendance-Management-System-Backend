@@ -281,6 +281,37 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
     }
 
     [Fact]
+    public async Task MySpeakerSessions_RegistrationCount_OnlySeatHolders()
+    {
+        var (organiser, _, sessionId) = await AddEventAsync();
+        var speaker = await factory.AddUserAsync(Unique("dem"), Password, "Đếm Lượt", Role.Participant, Role.Speaker);
+        await As(organiser, Role.Organiser).PostAsJsonAsync($"/api/sessions/{sessionId}/speakers", new { email = speaker.Email });
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            foreach (var status in Enum.GetValues<RegistrationStatus>())
+            {
+                db.Registrations.Add(new Registration
+                {
+                    Code = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
+                    SessionId = sessionId,
+                    Status = status,
+                    RegisteredAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow,
+                    Participant = new User { Email = Unique("luot"), PasswordHash = "x", FullName = "Người Đăng Ký", CreatedAt = DateTimeOffset.UtcNow },
+                });
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        var body = await ReadJsonAsync(await As(speaker.Id, Role.Speaker).GetAsync("/api/me/speaker-sessions"));
+
+        // FR-SP-01: Confirmed + Attended + Absent, không tính Waitlisted, Cancelled
+        Assert.Equal(3, Assert.Single(body.EnumerateArray()).GetProperty("registrationCount").GetInt32());
+    }
+
+    [Fact]
     public async Task MySpeakerSessions_Participant_Returns403()
     {
         var participant = await factory.AddUserAsync(Unique("khong.phai.speaker"), Password, Role.Participant);

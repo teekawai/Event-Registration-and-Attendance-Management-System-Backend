@@ -23,7 +23,7 @@ Không có dữ liệu nhập.
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #34 `GET /me/speaker-sessions`
 
-#34 `GET /me/speaker-sessions` (Speaker): mảng các phiên được gán, sắp theo `startAt` tăng dần. `registrationCount` là số lượt đăng ký trừ `Cancelled`; `eventStatus` để FE đánh dấu sự kiện chưa công bố hoặc đã hủy.
+#34 `GET /me/speaker-sessions` (Speaker): mảng các phiên được gán, sắp theo `startAt` tăng dần. `registrationCount` là số lượt có chỗ (`Confirmed` + `Attended` + `Absent`), không tính `Waitlisted` và `Cancelled` (chốt 10/12); `eventStatus` để FE đánh dấu sự kiện chưa công bố hoặc đã hủy.
 ```json
 [
   {

@@ -53,8 +53,10 @@ public sealed class StaffingRepository(AppDbContext db) : IStaffingRepository
                 s.Event.Status,
                 s.VenueId,
                 s.Venue.Name,
-                // FR-SP-01: số đăng ký, không tính lượt đã hủy
-                s.Registrations.Count(r => r.Status != RegistrationStatus.Cancelled)))
+                // FR-SP-01: số đăng ký = lượt có chỗ (Confirmed, Attended, Absent), không tính chờ và đã hủy (chốt 10/12)
+                s.Registrations.Count(r => r.Status == RegistrationStatus.Confirmed
+                    || r.Status == RegistrationStatus.Attended
+                    || r.Status == RegistrationStatus.Absent)))
             .ToListAsync(ct);
 
     public void AddUser(User user) => db.Users.Add(user);
