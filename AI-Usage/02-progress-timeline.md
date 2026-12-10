@@ -214,3 +214,35 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR này.
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 10/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-022 · Merge #119 và review lại 6 PR của Tuấn
+- **Initial state:** #119 đã được Tuấn approve, CI xanh. Tuấn đã sửa theo review vòng trước của Đạo trên #127, #132, #134–#137 (AI-TUAN-008) và chờ review lại.
+- **AI action:** Claude Code, prompt P01–P03, skill `/review-pr`.
+- **AI output:** squash merge #119; bảng đối chiếu từng thread vòng trước với commit sửa; nháp review Approve cho 6 PR, mỗi PR 1 comment theo dòng (conflict `Program.cs` với `main` sau #119; #132 nit ghi rõ cách tính `availableSeats` ở FR-PA-02).
+- **Human evaluation:** Đạo yêu cầu dùng skill có sẵn (P02) thay vì làm tự do; đồng ý bản nháp và đăng Approve (P03). Đạo chưa tự đọc lại code của các PR trong phiên này.
+- **Decision:** Modified (đổi sang quy trình skill), nội dung review Accepted.
+- **Implementation:** merge #119 (`f686ebe`); 6 review Approve trên #127, #132, #134, #135, #136, #137.
+- **Verification:** gộp thử từng PR với `main` mới trên worktree tạm: `dotnet format` qua, build không lỗi biên dịch, test 99 (#127), 80 (#134), 82 (#135), 100 (#136), 70 (#137) đều pass; gộp cả 5 PR cùng lúc 179/179 pass. Kiểm tra tài khoản seed (#137) đăng nhập được với auth #119 (`IsActivated` dựa trên `PasswordHash`). Không chạy trên SQL Server. AI tự phát hiện: head #127 đã đổi sang `dc47bb5` (Tuấn merge `main`) trước khi đăng; AI kiểm tra lại sau khi đăng, commit đó chỉ gộp `main` và giải conflict `Program.cs` đúng, nhưng CI `build` đỏ vì `NU1903` (xem AI-DAO-023).
+- **Reflection:** —
+
+### AI-DAO-023 · Ghim bản vá Microsoft.Bcl.Cryptography
+- **Initial state:** advisory GHSA-jhxf-6qff-p2jg (công bố 10/12) cho `Microsoft.Bcl.Cryptography` ≤ 10.0.15; project kéo 10.0.2 qua `IdentityModel` 8.19.2. CI build `-warnaserror` nên `NU1903` thành lỗi (run 48499705619 của #127).
+- **AI action:** Claude Code, prompt P03, skill `/create-pr`.
+- **AI output:** issue #139; thêm `PackageReference` trực tiếp bản 10.0.16 kèm comment lý do trong csproj API.
+- **Human evaluation:** Đạo đồng ý tạo PR (P03). Chưa đọc diff.
+- **Decision:** Accepted.
+- **Implementation:** commit `fdc80be`, nhánh `chore/139-pin-bcl-cryptography`.
+- **Verification:** `dotnet restore` không còn `NU1903`; `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 63/63 test, line coverage 90.8%; `dotnet nuget why` cho project test chỉ còn 10.0.16. Runtime trên server deploy (≤ 10.0.15 cũng bị advisory) **chưa** kiểm tra.
+- **Reflection:** —
+
+### AI-DAO-024 · Ghi AI-Usage
+- **Initial state:** AI-DAO-022, AI-DAO-023 chưa được ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P03.
+- **AI output:** các dòng trong file 01–06, 08 và prompt log `dao/2026-12-10-claude-code.md`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR #139 (commit riêng `docs(ai)`).
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —

@@ -15,3 +15,4 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | DB: bảng `user_roles`, tài khoản chưa kích hoạt | Đạo | Viết entity, migration, schema SQL, ERD | Chờ Tuấn review, chưa chạy SQL Server | #124 · AI-DAO-015 |
 | Swagger UI | Đạo | Cấu hình + test | Chờ review | #125 · AI-DAO-017 |
 | Đặc tả báo cáo (report-spec, SQL đối chiếu) | Tuấn | Viết spec, dữ liệu ví dụ, chạy SQL đối chiếu | Tuấn đọc, SQL chạy trên SQL Server | #101 · AI-TUAN-006 |
+| Bảo trì phụ thuộc (lỗ hổng package) | Đạo | Truy nguồn phụ thuộc, ghim bản vá, chạy CI local | Chờ review #139 | #139 · AI-DAO-023 |
