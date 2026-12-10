@@ -12,3 +12,4 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-011 | Tuấn | Đọc code; yêu cầu đối chiếu SRS; chốt 404 cho địa điểm đã xóa | Đồng ý | P07, P08, P20 | Chạy trên SQL Server; Đạo review khi mở PR |
 | AI-TUAN-012 | Tuấn | Đọc code; chọn cấu trúc XML và trường drill-down | Đồng ý | P15, P20; PR của #86 | Đạo review; Khải đối chiếu dashboard FE |
 | AI-TUAN-013 | — | Chưa | — | PR của #86 | Tuấn đọc lại khi viết reflection |
+| AI-TUAN-014 | Tuấn | Tự đọc code phiên; yêu cầu chạy kiểm tra trước khi push | Đồng ý tạo PR | P05, P06 | Thử trên Swagger UI; tự review ở phiên mới; Đạo review |
