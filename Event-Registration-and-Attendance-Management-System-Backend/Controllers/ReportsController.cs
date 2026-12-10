@@ -51,7 +51,7 @@ public sealed class ReportsController(IReportService reports) : ControllerBase
     /// <summary>#56 Xuất bảng tổng hợp ra CSV (UTF-8 có BOM) hoặc XML.</summary>
     [HttpGet("export")]
     [Produces("text/csv", "application/xml", "application/problem+json")]
-    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
