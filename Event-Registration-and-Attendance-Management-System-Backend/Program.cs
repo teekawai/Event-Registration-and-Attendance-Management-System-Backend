@@ -13,6 +13,7 @@ using SEvent.Repositories;
 using SEvent.Services;
 using SEvent.Services.Auth;
 using SEvent.Services.Categories;
+using SEvent.Services.Users;
 using SEvent.Services.Venues;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -97,6 +98,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Người dùng (#4–#6)
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Đăng ký và danh sách chờ (#35–#40)
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
