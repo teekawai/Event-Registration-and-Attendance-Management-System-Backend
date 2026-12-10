@@ -1,4 +1,5 @@
 using SEvent.Common.Auth;
+using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Staffing;
 using SEvent.Entities;
@@ -132,7 +133,7 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
         string? activationCode = null;
         if (!user.IsActivated)
         {
-            activationCode = RegistrationService.GenerateCode();
+            activationCode = CodeGenerator.Generate();
             user.ActivationCodeHash = BCrypt.Net.BCrypt.HashPassword(activationCode);
         }
 

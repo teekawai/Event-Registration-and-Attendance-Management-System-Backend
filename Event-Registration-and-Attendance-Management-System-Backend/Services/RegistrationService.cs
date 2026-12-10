@@ -1,5 +1,5 @@
-using System.Security.Cryptography;
 using SEvent.Common.Auth;
+using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
@@ -11,19 +11,12 @@ namespace SEvent.Services;
 public sealed class RegistrationService(
     IRegistrationRepository registrations, ICurrentUser currentUser, TimeProvider time) : IRegistrationService
 {
-    /// <summary>BR-26: bỏ 0 O 1 I cho dễ đọc.</summary>
-    public const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-    public const int CodeLength = 8;
-
     /// <summary>BR-23: ghi chú lịch sử khi hệ thống đẩy người chờ lên.</summary>
     public const string PromotedNote = "Tự động xác nhận từ danh sách chờ";
 
     // FR-ST-02: Staff mặc định không thấy lượt Waitlisted/Cancelled
     private static readonly RegistrationStatus[] StaffDefaultStatuses =
         [RegistrationStatus.Confirmed, RegistrationStatus.Attended, RegistrationStatus.Absent];
-
-    public static string GenerateCode() => RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
 
     public async Task<RegistrationResultDto> RegisterAsync(int sessionId, CancellationToken ct)
     {
@@ -223,7 +216,8 @@ public sealed class RegistrationService(
         string code;
         do
         {
-            code = GenerateCode();
+            // BR-26
+            code = CodeGenerator.Generate();
         }
         while (await registrations.CodeExistsAsync(code, ct));
 
