@@ -21,22 +21,16 @@ public sealed class XmlRepository(AppDbContext db) : IXmlRepository
                 r.Participant.Email, r.Participant.FullName, r.Participant.Phone, r.SessionId, r.Session.StartAt, r.Status))
             .ToListAsync(ct);
 
-    public async Task<List<XmlSessionInfo>> LockSessionsAsync(int eventId, CancellationToken ct)
-    {
-        var sessions = db.Database.IsRelational()
-            // BR-22: SQL Server dùng UPDLOCK thay cho SELECT … FOR UPDATE
-            ? db.Sessions.FromSql($"SELECT * FROM sessions WITH (UPDLOCK, ROWLOCK) WHERE event_id = {eventId}")
-            : db.Sessions.Where(s => s.EventId == eventId);
+    public Task<List<XmlSessionInfo>> ListSessionsAsync(int eventId, CancellationToken ct) =>
+        ToSessionInfo(db.Sessions.Where(s => s.EventId == eventId), ct);
 
-        return await sessions.AsNoTracking()
-            .Select(s => new XmlSessionInfo(
-                s.Id,
-                s.StartAt,
-                s.EndAt,
-                s.Capacity,
-                s.Registrations.Count(r => r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Attended)))
-            .ToListAsync(ct);
-    }
+    public Task<List<XmlSessionInfo>> LockSessionsAsync(int eventId, CancellationToken ct) =>
+        ToSessionInfo(
+            db.Database.IsRelational()
+                // BR-22: SQL Server dùng UPDLOCK thay cho SELECT … FOR UPDATE
+                ? db.Sessions.FromSql($"SELECT * FROM sessions WITH (UPDLOCK, ROWLOCK) WHERE event_id = {eventId}")
+                : db.Sessions.Where(s => s.EventId == eventId),
+            ct);
 
     public Task<List<XmlUserInfo>> FindUsersAsync(IReadOnlyCollection<string> emails, CancellationToken ct) =>
         db.Users.AsNoTracking()
@@ -73,4 +67,14 @@ public sealed class XmlRepository(AppDbContext db) : IXmlRepository
         await transaction.CommitAsync(ct);
         return result;
     }
+
+    private static Task<List<XmlSessionInfo>> ToSessionInfo(IQueryable<Session> sessions, CancellationToken ct) =>
+        sessions.AsNoTracking()
+            .Select(s => new XmlSessionInfo(
+                s.Id,
+                s.StartAt,
+                s.EndAt,
+                s.Capacity,
+                s.Registrations.Count(r => r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Attended)))
+            .ToListAsync(ct);
 }

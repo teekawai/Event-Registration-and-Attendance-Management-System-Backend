@@ -11,6 +11,9 @@ public interface IXmlRepository
     /// <summary>BR-51: mọi lượt của sự kiện, sắp theo phiên (giờ bắt đầu, id) rồi <c>registered_at</c>.</summary>
     Task<List<XmlExportRow>> ListExportRowsAsync(int eventId, CancellationToken ct);
 
+    /// <summary>Phiên của sự kiện, không khóa (kiểm tra trước khi mở transaction).</summary>
+    Task<List<XmlSessionInfo>> ListSessionsAsync(int eventId, CancellationToken ct);
+
     /// <summary>Phiên của sự kiện; trên SQL Server khóa hàng (UPDLOCK) để 2 lần nhập/đăng ký không cùng lấy chỗ cuối (BR-22).</summary>
     Task<List<XmlSessionInfo>> LockSessionsAsync(int eventId, CancellationToken ct);
 

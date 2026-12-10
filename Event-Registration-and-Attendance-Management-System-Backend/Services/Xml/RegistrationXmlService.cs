@@ -84,24 +84,54 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         // BR-52 bước 1: cú pháp + XSD, gom mọi lỗi
         var rows = ReadAndValidateSchema(file);
 
+        // BR-52 bước 2 (lần 1, chưa khóa): báo lỗi nghiệp vụ sớm, trước khi tốn thời gian hash mã kích hoạt
+        var emails = rows.Select(r => r.Email).Distinct().ToList();
+        await ValidateAsync(ev, rows, await xml.ListSessionsAsync(eventId, ct), emails, ct);
+
+        // BR-08: sinh mã + hash BCrypt cho email mới ngoài transaction (mỗi hash ~0,2 s), để không giữ khóa phiên lâu
+        var prepared = await PrepareAccountsAsync(emails, ct);
+
         return await xml.InTransactionAsync(
             async () =>
             {
-                // BR-52 bước 2: nghiệp vụ trên toàn file; khóa phiên để số chỗ không đổi giữa lúc kiểm tra và lúc ghi
-                var sessions = (await xml.LockSessionsAsync(eventId, ct)).ToDictionary(s => s.Id);
-                var emails = rows.Select(r => r.Email).Distinct().ToList();
-                var users = (await xml.FindUsersAsync(emails, ct)).ToDictionary(u => u.Email);
-                var active = await xml.ListActiveRegistrationsAsync(users.Values.Select(u => u.Id).ToList(), ct);
-
-                var errors = ValidateBusiness(ev, rows, sessions, users, active);
-                if (errors.Count > 0)
-                {
-                    throw Invalid("Business", errors);
-                }
-
-                return await SaveAsync(rows, users, ct);
+                // Lần 2, đã khóa phiên: số chỗ và tài khoản không đổi giữa lúc kiểm tra và lúc ghi
+                var users = await ValidateAsync(ev, rows, await xml.LockSessionsAsync(eventId, ct), emails, ct);
+                return await SaveAsync(rows, users, prepared, ct);
             },
             ct);
+    }
+
+    /// <summary>BR-52 bước 2: kiểm tra nghiệp vụ trên toàn file, có lỗi thì ném <c>400 XML_INVALID</c>; trả tài khoản đã có theo email.</summary>
+    private async Task<Dictionary<string, XmlUserInfo>> ValidateAsync(
+        XmlEventInfo ev, List<ImportRow> rows, List<XmlSessionInfo> sessions, List<string> emails, CancellationToken ct)
+    {
+        var users = (await xml.FindUsersAsync(emails, ct)).ToDictionary(u => u.Email);
+        var active = await xml.ListActiveRegistrationsAsync(users.Values.Select(u => u.Id).ToList(), ct);
+
+        var errors = ValidateBusiness(ev, rows, sessions.ToDictionary(s => s.Id), users, active);
+        if (errors.Count > 0)
+        {
+            throw Invalid("Business", errors);
+        }
+
+        return users;
+    }
+
+    /// <summary>Mã kích hoạt (nguyên văn + hash) cho các email chưa có tài khoản, hash song song.</summary>
+    private async Task<Dictionary<string, (string Code, string Hash)>> PrepareAccountsAsync(List<string> emails, CancellationToken ct)
+    {
+        var known = (await xml.FindUsersAsync(emails, ct)).Select(u => u.Email).ToHashSet();
+        var result = new System.Collections.Concurrent.ConcurrentDictionary<string, (string Code, string Hash)>();
+        await Parallel.ForEachAsync(
+            emails.Where(e => !known.Contains(e)),
+            ct,
+            (email, _) =>
+            {
+                var code = RegistrationService.GenerateCode();
+                result[email] = (code, BCrypt.Net.BCrypt.HashPassword(code));
+                return ValueTask.CompletedTask;
+            });
+        return new Dictionary<string, (string Code, string Hash)>(result);
     }
 
     private static List<ImportRow> ReadAndValidateSchema(Stream file)
@@ -282,7 +312,11 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         return errors;
     }
 
-    private async Task<XmlImportResultDto> SaveAsync(List<ImportRow> rows, Dictionary<string, XmlUserInfo> users, CancellationToken ct)
+    private async Task<XmlImportResultDto> SaveAsync(
+        List<ImportRow> rows,
+        Dictionary<string, XmlUserInfo> users,
+        Dictionary<string, (string Code, string Hash)> prepared,
+        CancellationToken ct)
     {
         var now = time.GetUtcNow();
         var created = new Dictionary<string, User>();
@@ -311,14 +345,14 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             {
                 if (!created.TryGetValue(row.Email, out var user))
                 {
-                    // BR-54, BR-08: tài khoản cá nhân chưa kích hoạt, trả mã kích hoạt một lần
-                    var code = RegistrationService.GenerateCode();
+                    // BR-54, BR-08: tài khoản cá nhân chưa kích hoạt, trả mã kích hoạt một lần (mã đã hash sẵn ngoài transaction)
+                    var (code, hash) = prepared[row.Email];
                     user = new User
                     {
                         Email = row.Email,
                         FullName = row.FullName,
                         Phone = string.IsNullOrEmpty(row.Phone) ? null : row.Phone,
-                        ActivationCodeHash = BCrypt.Net.BCrypt.HashPassword(code),
+                        ActivationCodeHash = hash,
                         CreatedAt = now,
                     };
                     user.Roles.Add(new UserRole { Role = Role.Participant });
