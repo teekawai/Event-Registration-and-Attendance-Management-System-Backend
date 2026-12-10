@@ -12,8 +12,11 @@ public interface ISessionRepository
     /// <summary>Như <see cref="FindAsync"/> nhưng khóa hàng phiên tới hết transaction, cùng khóa với đăng ký (BR-22).</summary>
     Task<Session?> LockAsync(int id, CancellationToken ct);
 
-    /// <summary>Sức chứa của địa điểm chưa xóa, <c>null</c> nếu không có.</summary>
-    Task<int?> GetVenueCapacityAsync(int venueId, CancellationToken ct);
+    /// <summary>
+    /// Sức chứa của địa điểm chưa xóa, <c>null</c> nếu không có. Khóa hàng địa điểm tới hết transaction
+    /// để kiểm tra trùng giờ (BR-19) của các thao tác ghi phiên cùng địa điểm chạy lần lượt.
+    /// </summary>
+    Task<int?> LockVenueCapacityAsync(int venueId, CancellationToken ct);
 
     /// <summary>BR-19: có phiên khác cùng địa điểm, thuộc sự kiện chưa <c>Cancelled</c>, trùng khoảng <c>[startAt, endAt)</c>.</summary>
     Task<bool> HasVenueConflictAsync(

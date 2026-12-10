@@ -26,6 +26,9 @@ public sealed class SessionService(
         var ev = await events.FindAsync(eventId, ct) ?? throw AppException.NotFound("Không tìm thấy sự kiện.");
         currentUser.EnsureOwnerOrAdmin(ev.OrganiserId);
         EnsureEditable(ev);
+
+        // BR-19: khóa địa điểm trong ValidateAsync tới khi lưu, để 2 lần tạo song song không cùng thấy "không trùng"
+        await using var transaction = await sessions.BeginTransactionAsync(ct);
         await ValidateAsync(ev, request, exceptSessionId: null, ct);
 
         var now = time.GetUtcNow();
@@ -42,6 +45,7 @@ public sealed class SessionService(
         };
         sessions.Add(session);
         await sessions.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return await GetDtoAsync(eventId, session.Id, ct);
     }
@@ -125,8 +129,8 @@ public sealed class SessionService(
             throw Invalid("startAt", "Phiên phải nằm trong khoảng thời gian của sự kiện.");
         }
 
-        // BR-19: capacity ≤ sức chứa địa điểm chưa xóa
-        var venueCapacity = await sessions.GetVenueCapacityAsync(request.VenueId, ct)
+        // BR-19: capacity ≤ sức chứa địa điểm chưa xóa; khóa địa điểm trước khi kiểm tra trùng giờ
+        var venueCapacity = await sessions.LockVenueCapacityAsync(request.VenueId, ct)
             ?? throw AppException.NotFound("Không tìm thấy địa điểm.");
         if (request.Capacity > venueCapacity)
         {

@@ -24,8 +24,13 @@ public sealed class SessionRepository(AppDbContext db) : ISessionRepository
             .SingleOrDefaultAsync(ct);
     }
 
-    public Task<int?> GetVenueCapacityAsync(int venueId, CancellationToken ct) =>
-        db.Venues.Where(v => v.Id == venueId && !v.IsDeleted).Select(v => (int?)v.Capacity).SingleOrDefaultAsync(ct);
+    public Task<int?> LockVenueCapacityAsync(int venueId, CancellationToken ct)
+    {
+        var venues = db.Database.IsRelational()
+            ? db.Venues.FromSql($"SELECT * FROM venues WITH (UPDLOCK, ROWLOCK) WHERE id = {venueId}")
+            : db.Venues;
+        return venues.Where(v => v.Id == venueId && !v.IsDeleted).Select(v => (int?)v.Capacity).SingleOrDefaultAsync(ct);
+    }
 
     public Task<bool> HasVenueConflictAsync(
         int venueId, DateTimeOffset startAt, DateTimeOffset endAt, int? exceptSessionId, CancellationToken ct) =>
