@@ -103,6 +103,10 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod());
 });
 
+// Báo cáo (#53–#56)
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
