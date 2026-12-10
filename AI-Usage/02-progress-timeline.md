@@ -171,3 +171,46 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR này.
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 07/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-006 · Đặc tả báo cáo (#101)
+- **Initial state:** BR mục 10 chỉ có phần tối thiểu, trỏ tới `report-spec.md` chưa tồn tại; #86 (API báo cáo) và màn dashboard của Khải cần công thức chi tiết.
+- **AI action:** Claude Code, skill `/contribute`, `/create-pr`, `/ai-usage`, prompt P01–P03.
+- **AI output:** chọn #101 là issue duy nhất không phụ thuộc người khác; hỏi 3 điểm chưa rõ (chứng nhận theo phiên/sự kiện, trend có tính `Cancelled` không, dạng tỷ lệ); viết `doc/srs/report-spec.md`, `doc/database/report-example-data.sql`; phát hiện FR-AD-08 dùng `totalItems` trái contract (`totalCount`).
+- **Human evaluation:** Tuấn chọn cả 3 phương án AI khuyến nghị (P02), đọc spec và bảng tính tay, đồng ý mô tả PR (P03).
+- **Decision:** Accepted.
+- **Implementation:** issue #101, nhánh `docs/101-report-spec`, commit `217a1d8`, `16f1653`.
+- **Verification:** dựng DB tạm trên SQL Server local, chạy schema + dữ liệu ví dụ + 3 khối SQL (4 kiểu nhóm, Organiser, khoảng rỗng, 3 ca drill-down): khớp từng ô bảng tính tay. `dotnet build -c Release -warnaserror` sạch, `dotnet test` 39/39. Chưa đối chiếu với API (chưa có #86); các điểm *(đề xuất)* chưa được Khải (FE) đồng ý.
+
+## 09/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-007 · Kiểm tra tắt "Generated with Claude Code"
+- **Initial state:** Tuấn không muốn commit/PR/comment có dòng "Generated with Claude Code"; bản Claude Code desktop vẫn thêm.
+- **AI action:** Claude Code, prompt P01–P02.
+- **AI output:** xác nhận `~/.claude/settings.json` có `attribution.commit` và `attribution.pr` rỗng, skill trong repo cấm footer; comment PR không có setting riêng. Nêu 4 nguyên nhân có thể cho bản desktop (chạy cloud, bản cũ dùng `includeCoAuthoredBy`, mở thư mục khác, model tự thêm).
+- **Human evaluation:** Tuấn chưa gửi lại thông tin để xác định nguyên nhân.
+- **Decision:** Learning only.
+- **Implementation:** không đổi code.
+- **Verification:** AI đọc file cấu hình local. Nguyên nhân phía desktop chưa xác minh.
+- **Reflection:** —
+
+### AI-TUAN-008 · Fix-pr theo góp ý của Đạo (#127, #132–#137)
+- **Initial state:** Đạo (`the-daonm`) review 7 PR của Tuấn, mỗi PR 1 thread (3 "Nên sửa", 3 nit, 1 câu hỏi) + 1 ghi chú trong review body #127. Không có `CHANGES_REQUESTED`, CI không đỏ.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P03–P10.
+- **AI output:** bảng xử lý 9 mục; giải thích theo câu hỏi của Tuấn (P04); sửa #127 (chặn 0 `availableSeats` từng phiên ở danh sách + test), #132 (doc `max(0, …)`), #135/#136 (mở transaction qua repository, service bỏ `AppDbContext`), #137 (mật khẩu demo theo BR-05 + test); trả lời #133, #134, #137 (mã đăng ký).
+- **Human evaluation:** Tuấn lúc đầu phản đối chặn âm ở #127 vì nghĩ sẽ đẩy người sang phiên khác; sau khi AI giải thích đó chỉ là số hiển thị thì đồng ý. #133 Tuấn yêu cầu tránh sửa doc → chỉ trả lời thread. #135 chọn sửa (a). #137 giữ seed cố định cho mã đăng ký với lý do riêng. Tuấn yêu cầu chạy test và chạy compose trước khi push; Tuấn đã đọc hết code thay đổi.
+- **Decision:** Modified (#133), Rejected (#137 mã đăng ký), còn lại Accepted. Chờ Đạo review lại: Deferred.
+- **Implementation:** merge `origin/main` vào 4 nhánh code; commit `faf7640` (#127), `bfb7290` (#132), `1b4dfd9` (#135), `f7da81d` (#136), `491b81e` (#137); xóa dòng lưu ý cũ về `User.Role` trong mô tả #127; trả lời 7 thread; re-request `the-daonm`.
+- **Verification:** trên checkout LF sạch: `dotnet format --verify-no-changes` 0 lỗi, `build -c Release -warnaserror` sạch, test 75/75 (#127), 58/58 (#135), 76/76 (#136), 46/46 (#137). Compose SQL Server 2022 với dữ liệu thử (phiên capacity 2 có 3 lượt + phiên 50 chỗ trống): `GET /api/events` trả `availableSeats` 50 (code cũ 49), chi tiết 0 và 50. GitHub CI `build` + `pr-lint` xanh trên #127, #135, #136, #137; #132 chưa có CI (base `feat/82-events-api`). #135/#136 không chạy lại trên SQL Server.
+- **Reflection:** —
+
+### AI-TUAN-009 · Ghi AI-Usage
+- **Initial state:** AI-TUAN-007, AI-TUAN-008 chưa được ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P11–P12.
+- **AI output:** các dòng trong file 01–05, 08 và prompt log `tuan/2026-12-09-claude-code.md`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR này.
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —

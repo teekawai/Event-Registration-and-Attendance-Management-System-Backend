@@ -128,7 +128,7 @@ Sơ đồ trạng thái lượt đăng ký:
 
 ## 10. Báo cáo và dashboard *(đề xuất)*
 
-Phần tối thiểu FE/BE cần thống nhất. Chi tiết công thức, ví dụ tính tay và câu SQL đối chiếu nằm ở `report-spec.md`. Dùng cho FR-AD-08, FR-AD-09, FR-OR-16, FR-OR-17.
+Phần tối thiểu FE/BE cần thống nhất. Chi tiết công thức, ví dụ tính tay và câu SQL đối chiếu nằm ở [`report-spec.md`](report-spec.md). Dùng cho FR-AD-08, FR-AD-09, FR-OR-16, FR-OR-17.
 
 - **Phạm vi:** Admin xem toàn hệ thống; Organiser chỉ xem sự kiện của mình (cùng API, BE tự lọc).
 - **Bộ lọc:** khoảng ngày `from`–`to` (tính theo **ngày bắt đầu của phiên**, giờ Việt Nam, bao gồm cả 2 đầu); chiều nghiệp vụ: loại sự kiện (Admin) hoặc phiên (Organiser). Sự kiện `Draft` và `Cancelled` bị loại khỏi mọi chỉ số; loại/địa điểm đã xóa mềm vẫn được tính. *(đề xuất)*

@@ -16,6 +16,7 @@ doc/
 ├── srs/
 │   ├── 00-overview.md      ← toàn bộ phần chung
 │   ├── 01-business-rules.md
+│   ├── report-spec.md      ← công thức báo cáo, ví dụ tính tay, SQL đối chiếu
 │   └── use-cases/          ← FR-CM-01-dang-nhap.md, FR-OR-14-nhap-xml.md, …
 ├── api-contract.md
 ├── database/
