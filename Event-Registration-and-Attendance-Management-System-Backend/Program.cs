@@ -12,6 +12,7 @@ using SEvent.Models.Seed;
 using SEvent.Repositories;
 using SEvent.Services;
 using SEvent.Services.Auth;
+using SEvent.Services.Xml;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -95,6 +96,10 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Nhập/xuất XML (#50–#52)
+builder.Services.AddScoped<IXmlRepository, XmlRepository>();
+builder.Services.AddScoped<IRegistrationXmlService, RegistrationXmlService>();
 
 // Đăng ký và danh sách chờ (#35–#40)
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
