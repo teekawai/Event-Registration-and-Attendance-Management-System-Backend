@@ -266,3 +266,73 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** nhánh `feat/89-venues-api` (3 commit `feat`/`test`/`docs`).
 - **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.5%, các lớp mới 100% dòng (`VenueService` 88.8% nhánh: chưa có test tăng sức chứa). Không chạy trên SQL Server.
 - **Reflection:** —
+
+### AI-DAO-027 · Review #143, #144 của Tuấn
+- **Initial state:** #143 (API báo cáo #53–#56) và #144 (đưa nội dung #132 lên `main`) chưa có review.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01.
+- **AI output:** nháp review #143: 2 ý nên sửa (AI-Usage ghi vào file chung thay vì file `-tuan`; thiếu ảnh Swagger/Postman), 2 gợi ý (CSV injection thiếu `\t`/`\r`; chưa có test loại đã xóa mềm vẫn được tính). #144: 2 nit (`baseUrl` cổng 5000, tiêu đề commit có `(#132)`).
+- **Human evaluation:** Đạo đọc nháp, đổi kết luận #144 sang Approve.
+- **Decision:** Modified.
+- **Implementation:** review trên #143 (Comment) và #144 (Approve).
+- **Verification:** #143 gộp với `main` e6d53b7: format sạch, build `-warnaserror` 0 lỗi, 205/205 test. #144: so diff với #132 trùng khớp, gộp `main` không conflict. Không chạy trên SQL Server.
+- **Reflection:** —
+
+### AI-DAO-028 · Sửa #141, #142 theo review của Tuấn
+- **Initial state:** Tuấn review Comment trên #141, #142: `eventCount` đếm cả `Draft` trên endpoint Public; FR-AD-05 2b bỏ sót phiên đang diễn ra; test dùng `DateTimeOffset.UtcNow`; P05 trùng P04 trong prompt log; thiếu ảnh Swagger; thứ tự merge.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P01–P02.
+- **AI output:** merge `main` vào 2 nhánh (giải conflict `Program.cs`); `VenuesApiFactory` với `FixedTimeProvider`; đổi điều kiện sang `EndAt > now` + test mới + cập nhật FR-AD-05; `eventCount` chỉ đếm `Published`/`RegistrationClosed`/`Completed` (BR-15) + cập nhật FR-AD-04; sửa ID P04, bỏ P05; trả lời 5 thread và 2 comment tổng hợp.
+- **Human evaluation:** Đạo chọn phương án bỏ cả `Draft` và `Cancelled` khỏi `eventCount`.
+- **Decision:** Accepted.
+- **Implementation:** #141 commit `a12951f`, `ae332a8`; #142 commit `8615c3c`, `607b996`, `5173ac5`.
+- **Verification:** test `Update_ReduceBelowOngoingSessionCapacity_Returns409` đỏ trên code cũ, xanh sau khi sửa; #141 194/194, #142 195/195 test; format/build sạch. Ảnh Swagger chưa có (máy không có SQL Server).
+- **Reflection:** —
+
+### AI-DAO-029 · API người dùng (FR-AD-01, FR-AD-02)
+- **Initial state:** issue #88 chưa làm; endpoint #4–#6 đã có trong contract nhưng chưa có code.
+- **AI action:** Claude Code, prompt P03, skill `/create-pr`.
+- **AI output:** `UsersController`, `UserService`, mở rộng `UserRepository`, DTO; 14 test tích hợp; JSON mẫu trong FR-AD-01, FR-AD-02; `doc/postman/sevent-users.postman_collection.json`.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: #6 chỉ Admin, trả `id`, `fullName`, `organization`; #5 trả `201` với `Location: /api/users` và body cùng dạng dòng của #4.
+- **Implementation:** nhánh `feat/88-users-api`, commit `feat`/`test`/`docs`.
+- **Verification:** format sạch; build `-warnaserror` 0 lỗi; 193/193 test; line coverage 94.4% (`UsersController`, `UserRepository` 100%; `UserService` 86.6%). Không chạy trên SQL Server.
+- **Reflection:** —
+
+### AI-DAO-030 · API Staff và Speaker (FR-OR-04, FR-OR-05, FR-SP-01)
+- **Initial state:** issue #90 chưa làm; bảng `event_staff`, `session_speakers`, cột `activation_code_hash` đã có.
+- **AI action:** Claude Code, prompt P03.
+- **AI output:** `StaffingController/Service/Repository` cho #27–#32, #34; gán theo email, tạo tài khoản chưa kích hoạt, sinh mã BR-08; 20 test; JSON mẫu FR-OR-04/05, FR-SP-01; Postman.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). AI tự chọn và nêu trong PR: thêm trường `accountCreated`; #34 trả mọi trạng thái sự kiện kèm `eventStatus`.
+- **Implementation:** PR #146 (`feat/90-staff-speakers-api`).
+- **Verification:** format/build sạch; 199/199 test; coverage 94.9%. Không chạy SQL Server.
+- **Reflection:** —
+
+### AI-DAO-031 · Kích hoạt tài khoản khi Đăng ký (FR-PA-01, A4)
+- **Initial state:** #146 sinh mã kích hoạt nhưng `POST /auth/register` vẫn trả `409` với mọi email đã có.
+- **AI action:** Claude Code, prompt P03.
+- **AI output:** `activationCode` trong `RegisterRequest`; kích hoạt tài khoản chưa kích hoạt bằng đúng mã (đặt mật khẩu, xóa mã, giữ role/phân công); 5 test; JSON mẫu FR-PA-01.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review).
+- **Implementation:** PR #147 (`feat/121-account-activation`), `Refs #121`.
+- **Verification:** 184/184 test; coverage 94.4%. Không chạy SQL Server.
+- **Reflection:** —
+
+### AI-DAO-032 · API điểm danh (FR-ST-01, FR-ST-03…05)
+- **Initial state:** issue #91 chưa làm. FR-ST-05 ghi `attendanceRate = 92.78` (phần trăm), lệch report-spec (0–1, chốt 07/12).
+- **AI action:** Claude Code, prompt P03; hỏi Đạo chốt dạng tỷ lệ (P04).
+- **AI output:** `AttendanceController/Service/Repository` cho #33, #41–#43; 19 test với `FixedTimeProvider`; JSON mẫu FR-ST-01/03/04/05; Postman.
+- **Human evaluation:** Đạo chốt `attendanceRate` dạng 0–1 như báo cáo.
+- **Decision:** Accepted. AI tự chọn và nêu trong PR: sửa nhầm vắng không bị chặn bởi cửa sổ giờ; chốt điểm danh khi sự kiện `Completed` → `422`.
+- **Implementation:** PR #148 (`feat/91-attendance-api`); sửa tiêu chí FR-ST-05.
+- **Verification:** 198/198 test; coverage 94.9%; ca 07:29/07:30 có test. Không chạy SQL Server.
+- **Reflection:** —
+
+### AI-DAO-033 · Nhập/xuất XML (FR-OR-13, FR-OR-14)
+- **Initial state:** issue #92 chưa làm; chưa có XSD.
+- **AI action:** Claude Code, prompt P03.
+- **AI output:** `Xml/registrations.xsd`; `XmlController`, `RegistrationXmlService`, `XmlRepository` cho #50–#52; `AppException.Extra` (dùng chung) để trả `stage`, `xmlErrors`; 15 test + 1 test middleware; contract mục 1.4, JSON/XML mẫu, Postman.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review; thay đổi dùng chung cần 1 người bị ảnh hưởng approve).
+- **Implementation:** PR #149 (`feat/92-xml-import-export`).
+- **Verification:** 195/195 test; coverage 94.7%; test XXE dùng file tạm thật, nội dung không lộ ra response. Không chạy SQL Server (UPDLOCK, transaction).
+- **Reflection:** —

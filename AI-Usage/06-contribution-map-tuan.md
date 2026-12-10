@@ -6,3 +6,5 @@ Phần của Tuấn, tách khỏi [`06-contribution-map.md`](06-contribution-map
 |---|---|---|---|---|
 | API sự kiện (FR-AD-06/07, FR-OR-01/02, FR-PA-02/03) | Tuấn | Viết code + test | Test theo tiêu chí chấp nhận, chờ Đạo review | #82 · AI-TUAN-005 |
 | Review Common H4 | Tuấn | Đọc diff, nháp comment | Tuấn chọn kết luận | #118 · AI-TUAN-002 |
+| API phiên (FR-OR-03) | Tuấn | Viết code, test, JSON mẫu | Tuấn đọc code; chờ Đạo review | #82 · AI-TUAN-011 |
+| API báo cáo (#53–#56) | Tuấn | Viết code, test, chạy SQL Server đối chiếu | Tuấn đọc code; chờ Đạo review | #86 · AI-TUAN-012 |

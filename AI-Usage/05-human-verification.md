@@ -33,3 +33,10 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
 | AI-DAO-025 | — | Chưa | — | PR API loại sự kiện | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
 | AI-DAO-026 | — | Chưa | — | PR API địa điểm | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-027 | Đạo | Đọc nháp review, chọn kết luận | Đồng ý, đổi #144 sang Approve | Review trên #143, #144 | — |
+| AI-DAO-028 | Đạo | Chọn cách đếm `eventCount` | Bỏ `Draft` và `Cancelled` | Thread #141 | Tuấn review lại #141, #142; Đạo bổ sung ảnh Swagger |
+| AI-DAO-029 | — | Chưa | — | PR API người dùng | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-030 | — | Chưa | — | PR #146 | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-031 | — | Chưa | — | PR #147 | Đạo đọc code; Tuấn review |
+| AI-DAO-032 | Đạo | Chốt dạng `attendanceRate` | 0–1 như báo cáo | Câu trả lời P04 | Tuấn review #148; báo Hiển đổi hiển thị |
+| AI-DAO-033 | — | Chưa | — | PR #149 | Tuấn review (gồm thay đổi dùng chung); chạy nhập thử trên SQL Server |

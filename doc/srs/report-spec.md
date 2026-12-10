@@ -75,12 +75,31 @@ Làm tròn:
 - Cùng tham số lọc với #53, thêm `groupBy` + `groupId` (một dòng của bảng) và `status` (một cột trạng thái). Không có `groupId` = toàn phạm vi; không có `status` = mọi trạng thái trừ `Cancelled` (khớp ô "Tổng lượt đăng ký"). `status` sai enum → `400`.
 - Chỉ các ô **số đếm** bấm được (5 trạng thái và tổng lượt); ô tỷ lệ, điểm TB, chứng nhận không có drill-down, vì BR file mục 10 định nghĩa drill-down theo "bộ lọc + nhóm + trạng thái".
 - Phân trang theo NFR-07; `totalCount` phải **bằng đúng** con số đã bấm (FR-AD-08, FR-OR-16).
+- Mỗi dòng gồm `id` (để mở #39), `code`, `status`, `registeredAt`, `sessionId`, `sessionTitle`, `eventId`, `eventName`, `participantName`, `participantEmail`; sắp theo `registeredAt` tăng dần (chốt 10/12).
 
 ### 4.4 Export (#56)
 - Xuất đúng `rows` của #53 với cùng tham số (FR-AD-09); không có dòng KPI tổng. *(đề xuất)*
 - Tên file `sevent-report-{from}-{to}.{csv|xml}`, `from`/`to` dạng `yyyy-MM-dd` sau khi áp mặc định.
 - CSV: UTF-8 có BOM, dấu phẩy, dòng đầu là tiêu đề tiếng Việt theo thứ tự: `Nhóm, Đã xác nhận, Chờ, Đã hủy, Có mặt, Vắng, Sức chứa, Tổng lượt đăng ký, Tỷ lệ có mặt, Tỷ lệ hủy, Tỷ lệ lấp đầy, Điểm đánh giá TB, Chứng nhận đã cấp`. Ô `null` để trống. Tỷ lệ ghi số thập phân như JSON (`0.75`), dấu chấm thập phân. *(đề xuất)*
-- XML: cấu trúc chốt khi cài đặt #86 (không có XSD công bố như #52). *(đề xuất)*
+- XML (chốt 10/12, không có XSD công bố như #52): gốc `<report from="…" to="…" groupBy="category|event|session">`, mỗi dòng bảng là 1 `<row>` với phần tử con cùng tên trường JSON của `rows` (`groupId`, `groupName`, 5 số đếm, `capacity`, `totalRegistrations`, 3 tỷ lệ, `averageRating`, `certificatesIssued`). Ô `null` thì bỏ phần tử. Ví dụ:
+  ```xml
+  <report from="2026-11-01" to="2026-11-30" groupBy="category">
+    <row>
+      <groupId>2</groupId>
+      <groupName>Ngày hội việc làm</groupName>
+      <confirmed>2</confirmed>
+      <waitlisted>0</waitlisted>
+      <cancelled>1</cancelled>
+      <attended>0</attended>
+      <absent>0</absent>
+      <capacity>3</capacity>
+      <totalRegistrations>2</totalRegistrations>
+      <cancellationRate>0.3333</cancellationRate>
+      <fillRate>0.6667</fillRate>
+      <certificatesIssued>0</certificatesIssued>
+    </row>
+  </report>
+  ```
 
 ## 5. Tóm tắt lỗi
 

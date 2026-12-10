@@ -33,3 +33,10 @@
 | AI-DAO-024 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
 | AI-DAO-025 | API loại sự kiện #7–#10 | Đủ luồng chính và lỗi của FR-AD-04; 3 tiêu chí chấp nhận có test | Lần đầu dùng `ToLower()` bị analyzer chặn; helper test sai độ dài chuỗi (AI tự phát hiện qua build/test) | So sánh tên dùng `LOWER()` không tận dụng index; chưa chạy trên SQL Server |
 | AI-DAO-026 | API địa điểm #11–#15 | Đủ luồng chính và lỗi của FR-AD-05; 2 tiêu chí chấp nhận có test; phân trang/sắp xếp theo NFR-07 | Script tạo Postman lỗi lần đầu vì nhánh chưa có `doc/postman` (AI tự phát hiện) | `q` dựa vào collation SQL Server để không phân biệt hoa thường (InMemory phân biệt); chưa chạy trên SQL Server |
+| AI-DAO-027 | Review #143, #144 | Phát hiện AI-Usage của Tuấn nằm sai file theo quy ước `-tuan` mới; xác minh #144 trùng #132 bằng so diff | — | Không chạy #143 trên SQL Server; không kiểm tra Postman bằng request thật |
+| AI-DAO-028 | Sửa #141, #142 | Có test tái hiện ca phiên đang diễn ra trước khi sửa | — | Ảnh Swagger/Postman còn thiếu; #142 sẽ conflict prompt log/register với #141 khi merge sau |
+| AI-DAO-029 | API người dùng #4–#6 | Đủ luồng chính và lỗi FR-AD-01, FR-AD-02; tiêu chí chấp nhận có test | — | Tìm `q` dựa vào collation không phân biệt hoa thường của SQL Server (InMemory phân biệt); chưa chạy trên SQL Server |
+| AI-DAO-030 | API Staff/Speaker | Đủ luồng FR-OR-04/05, BR-07/08 có test | — | Đổi role chỉ có hiệu lực sau khi người đó lấy access token mới; chưa chạy SQL Server |
+| AI-DAO-031 | Kích hoạt tài khoản | Đủ tiêu chí FR-PA-01 phần A4 | — | 2 request kích hoạt cùng lúc với đúng mã: request sau ghi đè mật khẩu |
+| AI-DAO-032 | API điểm danh | Phát hiện FR-ST-05 lệch report-spec về dạng tỷ lệ, hỏi trước khi làm | Tên test ban đầu ghi "29 phút trước" trong khi ca 07:29 là 31 phút trước (AI tự phát hiện, đã đổi tên) | Thứ tự phiên ở #33 tính trong bộ nhớ |
+| AI-DAO-033 | Nhập/xuất XML | Hai bước kiểm tra, không ghi lẻ, chặn XXE có test | — | Khóa UPDLOCK/transaction chưa chạy trên SQL Server; trùng giờ với phiên của sự kiện khác không bị khóa đồng thời |
