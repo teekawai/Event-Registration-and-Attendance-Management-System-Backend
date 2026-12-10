@@ -30,6 +30,13 @@ public sealed class ProbeController : ControllerBase
         throw new AppException(ErrorCodes.ScheduleConflict, "Phiên bị trùng giờ.",
             new Dictionary<string, string[]> { ["startAt"] = ["Trùng giờ với phiên khác."] });
 
+    [HttpGet("app-exception-extra")]
+    public IActionResult ThrowAppExceptionWithExtra() =>
+        throw new AppException(ErrorCodes.XmlInvalid, "File XML không hợp lệ.")
+        {
+            Extra = new Dictionary<string, object?> { ["stage"] = "Schema" },
+        };
+
     [HttpGet("unhandled")]
     public IActionResult ThrowUnhandled() => throw new InvalidOperationException("secret-table-name users");
 

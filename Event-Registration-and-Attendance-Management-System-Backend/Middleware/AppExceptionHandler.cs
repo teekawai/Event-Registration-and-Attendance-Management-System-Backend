@@ -39,6 +39,14 @@ public sealed partial class AppExceptionHandler(IProblemDetailsService problemDe
             _ => null,
         };
 
+        if (exception is AppException { Extra: { } extra } && problem is not null)
+        {
+            foreach (var (key, value) in extra)
+            {
+                problem.Extensions[key] = value;
+            }
+        }
+
         if (problem is null)
         {
             LogUnhandled(logger, exception);
