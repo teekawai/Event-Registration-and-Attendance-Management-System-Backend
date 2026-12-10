@@ -33,6 +33,45 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #14 `PUT /venues/{id}`
 - #15 `DELETE /venues/{id}`
 
+### Mẫu JSON
+#11 `GET /venues?q=hội trường&minCapacity=100&sort=-capacity&page=1&pageSize=10` (Admin, Organiser). Phân trang theo [api-contract.md mục 1.5](../../api-contract.md#15-phân-trang-sắp-xếp-tìm-kiếm-nfr-07). `q` tìm gần đúng trên `name` và `address`; `minCapacity` (≥ 1) lọc sức chứa tối thiểu; `sort` theo `name` (mặc định), `capacity`, `createdAt`. Địa điểm đã xóa mềm không có trong danh sách.
+
+Response `200`:
+```json
+{
+  "items": [
+    { "id": 1, "name": "Hội trường A", "address": "1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội", "capacity": 300 },
+    { "id": 4, "name": "Hội trường C", "address": "144 Xuân Thủy, Cầu Giấy, Hà Nội", "capacity": 120 }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 2,
+  "totalPages": 1
+}
+```
+
+#12 `GET /venues/1` (Admin, Organiser): `200` một phần tử như trong `items`. Không tồn tại hoặc đã xóa → `404 NOT_FOUND`.
+
+#13 `POST /venues` (Admin). Tên và địa chỉ bỏ khoảng trắng 2 đầu.
+```json
+{ "name": "Hội trường A", "address": "1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội", "capacity": 300 }
+```
+Response `201` (header `Location: /api/venues/1`): như #12. `capacity` = 0:
+```json
+{ "status": 400, "code": "VALIDATION_FAILED", "title": "Dữ liệu không hợp lệ.", "errors": { "capacity": ["Sức chứa phải ≥ 1."] } }
+```
+Tên trùng (2a): `409 CONFLICT`, `errors.name`.
+
+#14 `PUT /venues/1` (Admin): body như #13, response `200` như #12. Giảm sức chứa dưới `capacity` của phiên chưa bắt đầu dùng địa điểm (sự kiện chưa `Cancelled`) (2b):
+```json
+{ "status": 409, "code": "CONFLICT", "title": "Không thể giảm sức chứa xuống 150: có phiên sắp diễn ra tại địa điểm này cần 200 chỗ.", "errors": { "capacity": ["Không thể giảm sức chứa xuống 150: có phiên sắp diễn ra tại địa điểm này cần 200 chỗ."] } }
+```
+
+#15 `DELETE /venues/1` (Admin): `204`, không có body. Đang dùng (3a):
+```json
+{ "status": 409, "code": "CONFLICT", "title": "Địa điểm đang được sử dụng.", "errors": null }
+```
+
 ## Tiêu chí chấp nhận
 - [ ] Given phiên sắp tới dùng "Hội trường A" với capacity 200, When sửa sức chứa hội trường còn 150, Then `409`
 - [ ] Given capacity = 0, When lưu, Then `400`
