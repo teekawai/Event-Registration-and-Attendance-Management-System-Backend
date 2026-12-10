@@ -53,3 +53,15 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** nhánh `feat/82-events-api`, issue #82.
 - **Verification:** `dotnet build -c Release -warnaserror` sạch; `dotnet test` 58/58; coverage dòng 91.5% (EventService 96.7%, EventRepository 97.4%). Chưa chạy trên SQL Server thật, chưa thử trên Swagger.
 - **Reflection:** —
+
+## 10/12/2026 – Tuấn (Claude Code, phiên 2)
+
+### AI-TUAN-014 · Đưa API phiên lên PR (#82 phần 2)
+- **Initial state:** code FR-OR-03 (AI-TUAN-011) nằm ở nhánh local `feat/82-sessions-api` dựng trên nhánh cũ của #127/#136 (trước khi squash), chưa push; trên `main` chưa có #23–#26.
+- **AI action:** Claude Code, skill `/contribute`, `/create-pr`, prompt P01–P06.
+- **AI output:** danh sách issue và endpoint còn thiếu; cherry-pick 4 commit lên `main` mới (không conflict), nhánh cũ giữ lại là `backup/82-sessions-api-old`; script kiểm tra 19 ca trên SQL Server.
+- **Human evaluation:** Tuấn yêu cầu chạy kiểm tra trước khi push (P05); Tuấn tự đọc code (P06).
+- **Decision:** Deferred (chờ review).
+- **Implementation:** nhánh `feat/82-sessions-api`, commit `c0115e7`, `62ca3e4`, `5e82b77`, `5e90dd0`, issue #82.
+- **Verification:** `dotnet format --verify-no-changes` sạch, build `-warnaserror` 0 cảnh báo, test 206/206. Compose SQL Server 2022 + seed NFR-08: 19/19 ca đúng (tăng capacity 12→14 đẩy đúng 2 người chờ qua `UPDLOCK`; 400/401/403/404/409/422 theo FR-OR-03). Coverage dòng 94.41% → 94.08% vì `SessionsController` 0% (test HTTP cần SQL Server). Chưa thử trên Swagger UI.
+- **Reflection:** —
