@@ -33,7 +33,7 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #10 `DELETE /categories/{id}`
 
 ### Mẫu JSON
-#7 `GET /categories` (Public): mảng, không phân trang, sắp theo tên. `eventCount` đếm mọi sự kiện thuộc loại (mọi trạng thái). Loại đã xóa mềm không có trong danh sách.
+#7 `GET /categories` (Public): mảng, không phân trang, sắp theo tên. `eventCount` chỉ đếm sự kiện công khai thuộc loại (`Published`, `RegistrationClosed`, `Completed`; BR-15), khớp với danh sách sự kiện khách xem được; không đếm `Draft` và `Cancelled`. Loại đã xóa mềm không có trong danh sách.
 
 Response `200`:
 ```json

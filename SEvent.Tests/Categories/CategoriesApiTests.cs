@@ -87,6 +87,9 @@ public class CategoriesApiTests : IClassFixture<InMemoryApiFactory>
         var a = await AddCategoryAsync(Unique("Aaa"));
         await AddEventAsync(b.Id, EventStatus.Published);
         await AddEventAsync(b.Id, EventStatus.Completed);
+        // BR-15: sự kiện chưa công khai hoặc đã hủy không được đếm
+        await AddEventAsync(b.Id, EventStatus.Draft);
+        await AddEventAsync(b.Id, EventStatus.Cancelled);
 
         var items = await ListAsync(_factory.CreateClient());
 

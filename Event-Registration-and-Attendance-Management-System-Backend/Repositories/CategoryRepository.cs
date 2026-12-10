@@ -9,11 +9,15 @@ namespace SEvent.Repositories;
 
 public sealed class CategoryRepository(AppDbContext db) : ICategoryRepository
 {
+    // BR-15: #7 là Public nên chỉ đếm sự kiện công khai, khớp với danh sách sự kiện khách xem được (FR-PA-02)
+    private static readonly EventStatus[] PublicStatuses =
+        [EventStatus.Published, EventStatus.RegistrationClosed, EventStatus.Completed];
+
     private IQueryable<CategoryDto> Dtos(Expression<Func<Category, bool>> filter) =>
         db.Categories.AsNoTracking()
             .Where(c => !c.IsDeleted)
             .Where(filter)
-            .Select(c => new CategoryDto(c.Id, c.Name, c.Description, db.Events.Count(e => e.CategoryId == c.Id)));
+            .Select(c => new CategoryDto(c.Id, c.Name, c.Description, db.Events.Count(e => e.CategoryId == c.Id && PublicStatuses.Contains(e.Status))));
 
     public async Task<IReadOnlyList<CategoryDto>> ListAsync(CancellationToken ct) =>
         await Dtos(_ => true).OrderBy(c => c.Name).ToListAsync(ct);
