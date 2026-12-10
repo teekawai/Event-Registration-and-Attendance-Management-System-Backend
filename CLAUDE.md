@@ -32,8 +32,9 @@ dotnet run --project Event-Registration-and-Attendance-Management-System-Backend
 dotnet test                                                                         # khi đã có SEvent.Tests
 dotnet ef migrations add <TenMigration> --project Event-Registration-and-Attendance-Management-System-Backend
 dotnet ef database update --project Event-Registration-and-Attendance-Management-System-Backend
+dotnet run --project Event-Registration-and-Attendance-Management-System-Backend -- --seed  # seed demo NFR-08 vào DB trống, cần Seed:DemoPassword
 ```
-Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`), xem CONTRIBUTING mục 2.
+Secret local dùng `dotnet user-secrets` (`ConnectionStrings:Default`, `Jwt:Key`, `Seed:DemoPassword` khi seed), xem CONTRIBUTING mục 2.
 
 ## Kiến trúc (tóm tắt CONTRIBUTING mục 3–7)
 - Quy tắc **cứng** (CONTRIBUTING 0.1) không có ngoại lệ; còn lại là **mặc định**, được lệch nếu ghi lý do trong PR (`Lệch quy ước: ... vì ...`). Quyết định theo mức ảnh hưởng (CONTRIBUTING 0.2): trong module mình thì tự quyết; phần dùng chung (`Program.cs`, `Models/`, `Common/`, `Middleware/`, cấu trúc thư mục, package, mẫu kiến trúc, project mới, CI) cần 1 người bị ảnh hưởng approve, không cần cả nhóm.
