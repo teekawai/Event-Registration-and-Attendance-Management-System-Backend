@@ -230,5 +230,5 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     }
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 }
