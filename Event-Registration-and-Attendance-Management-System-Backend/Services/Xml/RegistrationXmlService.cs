@@ -4,6 +4,7 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
 using SEvent.Common.Auth;
+using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Xml;
 using SEvent.Entities;
@@ -130,7 +131,7 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             ct,
             (email, _) =>
             {
-                var code = RegistrationService.GenerateCode();
+                var code = CodeGenerator.Generate();
                 result[email] = (code, BCrypt.Net.BCrypt.HashPassword(code));
                 return ValueTask.CompletedTask;
             });
@@ -407,7 +408,7 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             var batch = new HashSet<string>();
             while (batch.Count < count - codes.Count)
             {
-                var code = RegistrationService.GenerateCode();
+                var code = CodeGenerator.Generate();
                 if (!codes.Contains(code))
                 {
                     batch.Add(code);
