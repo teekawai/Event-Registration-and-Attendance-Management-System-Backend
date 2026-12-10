@@ -22,3 +22,4 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | Kích hoạt tài khoản (A4) | Đạo | Viết logic kích hoạt, test | Chờ Tuấn review | #147 · AI-DAO-031 |
 | API điểm danh (#33, #41–#43) | Đạo | Viết controller/service/repository, test, tài liệu | Chờ Tuấn review | #148 · AI-DAO-032 |
 | Nhập/xuất XML, XSD (#50–#52) | Đạo | Viết XSD, service, test XXE, tài liệu | Chờ Tuấn review | #149 · AI-DAO-033 |
+| Dọn code sau review (thứ tự role, sinh mã dùng chung) | Đạo | Viết refactor + test | Chờ Tuấn review | #152, #154 · AI-DAO-037 |
