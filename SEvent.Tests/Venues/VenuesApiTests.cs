@@ -11,12 +11,12 @@ using SEvent.Tests.Infrastructure;
 namespace SEvent.Tests.Venues;
 
 /// <summary>Tiêu chí chấp nhận của FR-AD-05 và BR-40, BR-41.</summary>
-public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
+public class VenuesApiTests : IClassFixture<VenuesApiFactory>
 {
-    private readonly InMemoryApiFactory _factory;
+    private readonly VenuesApiFactory _factory;
     private readonly HttpClient _admin;
 
-    public VenuesApiTests(InMemoryApiFactory factory)
+    public VenuesApiTests(VenuesApiFactory factory)
     {
         _factory = factory;
         _admin = Client(Role.Admin);
@@ -26,7 +26,7 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     public async Task Update_ReduceBelowUpcomingSessionCapacity_Returns409()
     {
         var venue = await AddVenueAsync(Unique("Hội trường A"), 300);
-        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 200, startInDays: 5);
+        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 200, startIn: TimeSpan.FromDays(5));
 
         var response = await _admin.PutAsJsonAsync($"/api/venues/{venue.Id}", Body(venue.Name, 150));
 
@@ -38,7 +38,7 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     public async Task Update_ReduceButStillFitsUpcomingSessions_Succeeds()
     {
         var venue = await AddVenueAsync(Unique("Hội trường B"), 300);
-        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 200, startInDays: 5);
+        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 200, startIn: TimeSpan.FromDays(5));
 
         var response = await _admin.PutAsJsonAsync($"/api/venues/{venue.Id}", Body(venue.Name, 200));
 
@@ -50,8 +50,8 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     public async Task Update_ReduceBelowPastOrCancelledSessions_Succeeds()
     {
         var venue = await AddVenueAsync(Unique("Hội trường C"), 300);
-        await AddSessionAsync(venue.Id, EventStatus.Completed, capacity: 250, startInDays: -5);
-        await AddSessionAsync(venue.Id, EventStatus.Cancelled, capacity: 250, startInDays: 5);
+        await AddSessionAsync(venue.Id, EventStatus.Completed, capacity: 250, startIn: TimeSpan.FromDays(-5));
+        await AddSessionAsync(venue.Id, EventStatus.Cancelled, capacity: 250, startIn: TimeSpan.FromDays(5));
 
         var response = await _admin.PutAsJsonAsync($"/api/venues/{venue.Id}", Body(venue.Name, 100));
 
@@ -161,7 +161,7 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     public async Task Delete_UsedByPublishedEvent_Returns409()
     {
         var venue = await AddVenueAsync(Unique("Đang dùng"), 100);
-        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 50, startInDays: 3);
+        await AddSessionAsync(venue.Id, EventStatus.Published, capacity: 50, startIn: TimeSpan.FromDays(3));
 
         var response = await _admin.DeleteAsync($"/api/venues/{venue.Id}");
 
@@ -173,7 +173,7 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
     public async Task Delete_OnlyCompletedEvents_SoftDeletesAndKeepsSessionVenue()
     {
         var venue = await AddVenueAsync(Unique("Đã xong"), 100);
-        var sessionId = await AddSessionAsync(venue.Id, EventStatus.Completed, capacity: 50, startInDays: -3);
+        var sessionId = await AddSessionAsync(venue.Id, EventStatus.Completed, capacity: 50, startIn: TimeSpan.FromDays(-3));
 
         var response = await _admin.DeleteAsync($"/api/venues/{venue.Id}");
 
@@ -207,11 +207,11 @@ public class VenuesApiTests : IClassFixture<InMemoryApiFactory>
         return venue;
     }
 
-    private async Task<int> AddSessionAsync(int venueId, EventStatus status, int capacity, int startInDays)
+    private async Task<int> AddSessionAsync(int venueId, EventStatus status, int capacity, TimeSpan startIn)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var start = DateTimeOffset.UtcNow.AddDays(startInDays);
+        var start = _factory.Clock.Now + startIn;
         var ev = new Event
         {
             Name = "Sự kiện thử",
