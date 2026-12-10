@@ -34,3 +34,7 @@
 | AI-DAO-027 | Review #143, #144 | Phát hiện AI-Usage của Tuấn nằm sai file theo quy ước `-tuan` mới; xác minh #144 trùng #132 bằng so diff | — | Không chạy #143 trên SQL Server; không kiểm tra Postman bằng request thật |
 | AI-DAO-028 | Sửa #141, #142 | Có test tái hiện ca phiên đang diễn ra trước khi sửa | — | Ảnh Swagger/Postman còn thiếu; #142 sẽ conflict prompt log/register với #141 khi merge sau |
 | AI-DAO-029 | API người dùng #4–#6 | Đủ luồng chính và lỗi FR-AD-01, FR-AD-02; tiêu chí chấp nhận có test | — | Tìm `q` dựa vào collation không phân biệt hoa thường của SQL Server (InMemory phân biệt); chưa chạy trên SQL Server |
+| AI-DAO-030 | API Staff/Speaker | Đủ luồng FR-OR-04/05, BR-07/08 có test | — | Đổi role chỉ có hiệu lực sau khi người đó lấy access token mới; chưa chạy SQL Server |
+| AI-DAO-031 | Kích hoạt tài khoản | Đủ tiêu chí FR-PA-01 phần A4 | — | 2 request kích hoạt cùng lúc với đúng mã: request sau ghi đè mật khẩu |
+| AI-DAO-032 | API điểm danh | Phát hiện FR-ST-05 lệch report-spec về dạng tỷ lệ, hỏi trước khi làm | Tên test ban đầu ghi "29 phút trước" trong khi ca 07:29 là 31 phút trước (AI tự phát hiện, đã đổi tên) | Thứ tự phiên ở #33 tính trong bộ nhớ |
+| AI-DAO-033 | Nhập/xuất XML | Hai bước kiểm tra, không ghi lẻ, chặn XXE có test | — | Khóa UPDLOCK/transaction chưa chạy trên SQL Server; trùng giờ với phiên của sự kiện khác không bị khóa đồng thời |
