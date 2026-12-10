@@ -95,6 +95,10 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Đăng ký và danh sách chờ (#35–#40)
+builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy
