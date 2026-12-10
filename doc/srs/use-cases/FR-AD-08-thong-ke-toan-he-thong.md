@@ -37,6 +37,6 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #55 `GET /reports/details`
 
 ## Tiêu chí chấp nhận
-- [ ] Given bấm số "Absent = 70" của nhóm Ngày hội việc làm, Then danh sách drill-down có đúng 70 dòng (`totalItems` = 70)
+- [ ] Given bấm số "Absent = 70" của nhóm Ngày hội việc làm, Then danh sách drill-down có đúng 70 dòng (`totalCount` = 70)
 - [ ] Given sự kiện `Draft` hoặc `Cancelled` có lượt đăng ký, Then không được tính vào KPI
 - [ ] Given Participant đăng ký thêm 1 lượt trong phạm vi lọc, When tải lại dashboard, Then Tổng lượt đăng ký tăng 1 (kịch bản demo)

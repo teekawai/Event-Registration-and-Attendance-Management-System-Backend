@@ -15,7 +15,7 @@
 ## Luồng thay thế / lỗi
 - 1a. Mở sự kiện của Organiser khác → `403`.
 - 3a. Sự kiện không ở `Draft`/`Published` → `422 INVALID_STATE` (BR-11).
-- 3b. Ở `Published`, đổi thời gian làm phiên nằm ngoài khoảng sự kiện → `422` (BR-11, BR-18).
+- 3b. Đổi thời gian (ở `Draft` hoặc `Published`) làm phiên nằm ngoài khoảng sự kiện → `422` (BR-11, BR-18).
 - 3c. Organiser gửi `organiserId` → BE bỏ qua (chỉ Admin đổi được).
 
 ## Dữ liệu
