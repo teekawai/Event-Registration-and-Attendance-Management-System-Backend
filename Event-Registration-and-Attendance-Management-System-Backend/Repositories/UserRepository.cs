@@ -32,7 +32,7 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         await db.SaveChangesAsync(ct);
     }
 
-    public Task<PagedResult<UserListItemDto>> ListAsync(UserQuery query, CancellationToken ct)
+    public async Task<PagedResult<UserListItemDto>> ListAsync(UserQuery query, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(query);
 
@@ -49,23 +49,22 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         }
 
         // FR-AD-01 bước 2: mặc định mới tạo trước
-        return users
+        var page = await users
             .ApplySort(query.Sort, Sorts, "-createdAt")
             .ThenBy(u => u.Id)
             .Select(u => new UserListItemDto(
                 u.Id,
                 u.Email,
                 u.FullName,
-                // A1: thứ tự Admin, Organiser, Staff, Speaker, Participant; role lưu dạng chuỗi nên không sắp theo cột
-                // (SQL Server sẽ sắp theo bảng chữ cái), dùng CASE để thứ tự giống nhau trên mọi DB
-                u.Roles.Select(r => r.Role)
-                    .OrderBy(r => r == Role.Admin ? 0 : r == Role.Organiser ? 1 : r == Role.Staff ? 2 : r == Role.Speaker ? 3 : 4)
-                    .ToList(),
+                u.Roles.Select(r => r.Role).ToList(),
                 u.Phone,
                 u.Organization,
                 u.PasswordHash != null,
                 u.CreatedAt))
             .ToPagedResultAsync(query, ct);
+
+        // A1: sắp role trong bộ nhớ theo cùng thứ tự với token và /auth/me (RoleOrdering)
+        return page with { Items = [.. page.Items.Select(u => u with { Roles = u.Roles.InDisplayOrder() })] };
     }
 
     public Task<List<OrganiserOptionDto>> ListOrganiserOptionsAsync(CancellationToken ct) =>

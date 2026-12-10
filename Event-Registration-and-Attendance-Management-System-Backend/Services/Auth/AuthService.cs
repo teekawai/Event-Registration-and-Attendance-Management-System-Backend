@@ -29,8 +29,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         var existing = await users.FindForUpdateAsync(email, ct);
         if (existing is not null)
         {
-            // BR-01, FR-PA-01 3a: email duy nhất toàn hệ thống, đã là tài khoản đã kích hoạt thì 409;
-            // unique index trong DB là lưới an toàn khi 2 request tạo mới cùng lúc
+            // BR-01, FR-PA-01 3a: email duy nhất toàn hệ thống, đã là tài khoản đã kích hoạt thì 409
             if (existing.IsActivated)
             {
                 throw AppException.Conflict(AuthMessages.EmailTaken, "email");
@@ -39,6 +38,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
             return await ActivateAsync(existing, request, fullName, phone, ct);
         }
 
+        // BR-01: unique index trong DB là lưới an toàn khi 2 request tạo mới cùng email cùng lúc
         var user = new User
         {
             Email = email,
