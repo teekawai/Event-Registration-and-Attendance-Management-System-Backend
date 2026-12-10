@@ -204,7 +204,7 @@ public sealed class ReportService(IReportRepository reports, ICurrentUser curren
     private static string CsvText(string value)
     {
         // Chặn Excel coi tên nhóm là công thức (CSV injection), vì tên do Organiser nhập
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@')
+        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
         {
             value = "'" + value;
         }
