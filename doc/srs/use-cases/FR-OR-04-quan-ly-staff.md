@@ -65,6 +65,8 @@ Lỗi:
 - Email của Admin/Organiser (3a) hoặc đã gán vào sự kiện này (3b): `409 CONFLICT`, `errors.email`.
 - Sự kiện của Organiser khác: `403 FORBIDDEN`; sự kiện không tồn tại: `404 NOT_FOUND`.
 
+Gán/gỡ được ở mọi trạng thái sự kiện (kể cả `Draft`, `Completed`, `Cancelled`); use case không giới hạn. Speaker (FR-OR-05) cũng vậy.
+
 #29 `DELETE /events/5/staff/40`: `204`, không có body. Người này không phải Staff của sự kiện: `404 NOT_FOUND`.
 
 ## Tiêu chí chấp nhận
