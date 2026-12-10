@@ -10,6 +10,7 @@ using SEvent.Middleware;
 using SEvent.Models;
 using SEvent.Repositories;
 using SEvent.Services.Auth;
+using SEvent.Services.Venues;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +91,10 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Địa điểm (#11–#15)
+builder.Services.AddScoped<IVenueRepository, VenueRepository>();
+builder.Services.AddScoped<IVenueService, VenueService>();
 
 builder.Services.AddCors(options =>
 {
