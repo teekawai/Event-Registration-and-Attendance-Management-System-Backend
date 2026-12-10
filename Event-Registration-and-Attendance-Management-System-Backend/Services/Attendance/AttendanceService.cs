@@ -66,7 +66,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
 
             case RegistrationStatus.Absent:
                 // BR-30: sửa nhầm vắng khi sự kiện chưa Completed, bắt buộc ghi chú
-                EnsureNotCompleted(session, "check-in");
+                EnsureNotCompleted(session, ErrorCodes.CheckinNotAllowed, "check-in");
                 var note = requestNote?.Trim();
                 if (string.IsNullOrEmpty(note))
                 {
@@ -79,7 +79,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
 
             default:
                 // FR-ST-03 3a: chỉ trong cửa sổ từ 30 phút trước startAt đến endAt
-                EnsureNotCompleted(session, "check-in");
+                EnsureNotCompleted(session, ErrorCodes.CheckinNotAllowed, "check-in");
                 if (now < session.StartAt - CheckInOpensBefore || now > session.EndAt)
                 {
                     throw NotAllowed("Ngoài giờ check-in: chỉ check-in từ 30 phút trước giờ bắt đầu đến khi phiên kết thúc.");
@@ -96,7 +96,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
         await EnsureStaffAsync(session, ct);
 
         // BR-30: sự kiện Completed thì dữ liệu điểm danh bị khóa
-        EnsureNotCompleted(session, "chốt điểm danh");
+        EnsureNotCompleted(session, ErrorCodes.InvalidState, "chốt điểm danh");
 
         // BR-29, FR-ST-04 1a: chỉ sau giờ kết thúc phiên
         var now = time.GetUtcNow();
@@ -192,13 +192,12 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
         }
     }
 
-    private static void EnsureNotCompleted(AttendanceSessionInfo session, string action)
+    private static void EnsureNotCompleted(AttendanceSessionInfo session, string errorCode, string action)
     {
+        // BR-30: sự kiện Completed thì dữ liệu điểm danh bị khóa
         if (session.EventStatus == EventStatus.Completed)
         {
-            throw new AppException(
-                action == "check-in" ? ErrorCodes.CheckinNotAllowed : ErrorCodes.InvalidState,
-                $"Sự kiện đã kết thúc, dữ liệu điểm danh đã khóa, không {action} được.");
+            throw new AppException(errorCode, $"Sự kiện đã kết thúc, dữ liệu điểm danh đã khóa, không {action} được.");
         }
     }
 
