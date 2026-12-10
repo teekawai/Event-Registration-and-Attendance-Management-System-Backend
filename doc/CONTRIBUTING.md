@@ -59,8 +59,10 @@ Ghi quyết định dùng chung vào tài liệu liên quan (file này, `api-con
   ```bash
   dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost;Database=sevent;User Id=<user>;Password=...;TrustServerCertificate=True"
   dotnet user-secrets set "Jwt:Key" "<chuỗi ngẫu nhiên tối thiểu 32 ký tự>"
+  dotnet user-secrets set "Seed:DemoPassword" "<mật khẩu tài khoản demo, theo BR-05>"   # chỉ cần khi chạy seed
   ```
-- Trên server deploy (nền tảng chưa chốt) dùng biến môi trường: `ConnectionStrings__Default`, `Jwt__Key`, `Cors__AllowedOrigins__0`.
+- Trên server deploy (nền tảng chưa chốt) dùng biến môi trường: `ConnectionStrings__Default`, `Jwt__Key`, `Cors__AllowedOrigins__0`, `Seed__DemoPassword` (khi seed).
+- **Seed dữ liệu demo (NFR-08):** sau `dotnet ef database update`, chạy `dotnet run --project Event-Registration-and-Attendance-Management-System-Backend -- --seed`. Chỉ ghi vào DB trống (DB đã có người dùng hoặc sự kiện thì bỏ qua), xong thì thoát. Ngày sự kiện tính theo ngày chạy (4 sự kiện đã qua, 1 đã hủy, 4 sắp tới, 1 nháp). Tài khoản demo, cùng mật khẩu `Seed:DemoPassword`: `admin@example.com`, `organiser1@example.com`, `organiser2@example.com`, `staff1@example.com`, `staff2@example.com`, `speaker1@example.com`, `speaker2@example.com`, `participant01@example.com` … `participant80@example.com`. Code ở `Models/Seed/DemoSeeder.cs`.
 
 ## 3. Cấu trúc thư mục (mặc định)
 Một project Web API, chia theo lớp. Thêm project mới (class library) là quyết định **dùng chung** (mục 0.2).
