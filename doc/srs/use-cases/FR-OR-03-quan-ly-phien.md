@@ -16,6 +16,7 @@
 - 2b. Trùng giờ với phiên khác cùng địa điểm → `409 SCHEDULE_CONFLICT` (BR-19).
 - 2c. Giảm `capacity` dưới số `Confirmed + Attended` → `422` (BR-20).
 - 2d. Sự kiện không ở `Draft`/`Published` → `422 INVALID_STATE`.
+- 2e. Địa điểm không tồn tại hoặc đã xóa → `404` (Tuấn chốt 10/12, giống FR-AD-06 4a).
 - 4a. Phiên đã có lượt đăng ký (kể cả đã hủy) → `409` (BR-21).
 
 ## Dữ liệu
