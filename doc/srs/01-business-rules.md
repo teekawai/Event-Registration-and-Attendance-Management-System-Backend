@@ -47,7 +47,7 @@ Sơ đồ trạng thái sự kiện:
 Mọi chuyển trạng thái khác (ví dụ `Published → Draft`, `Completed → bất kỳ`) đều bị từ chối với `422 INVALID_STATE`.
 
 - **BR-10** Thời gian: `start_at < end_at`; `registration_deadline ≤ start_at`. Khi tạo mới, `start_at` phải ở tương lai.
-- **BR-11** Chỉ sửa thông tin sự kiện khi trạng thái là `Draft` hoặc `Published`. Ở `Published`, không được đổi `start_at`/`end_at` làm cho phiên nào nằm ngoài khoảng thời gian sự kiện (BR-18).
+- **BR-11** Chỉ sửa thông tin sự kiện khi trạng thái là `Draft` hoặc `Published`. Ở cả `Draft` và `Published`, không được đổi `start_at`/`end_at` làm cho phiên nào nằm ngoài khoảng thời gian sự kiện (BR-18; chốt 07/12).
 - **BR-12** (đã bỏ) Không còn ngưỡng tỷ lệ tham dự. Điều kiện nhận chứng nhận xem BR-34.
 - **BR-13** Chỉ xóa (cứng) sự kiện ở trạng thái `Draft`; xóa kèm các phiên và gán Staff/Speaker. Sự kiện đã công bố chỉ có thể `Cancelled`. *(đề xuất)*
 - **BR-14** Mọi lần đổi trạng thái sự kiện (kể cả lúc tạo: `null → Draft`) ghi 1 dòng vào `event_status_history` với người đổi, thời điểm, ghi chú. Đổi trạng thái và ghi lịch sử nằm trong cùng 1 transaction.

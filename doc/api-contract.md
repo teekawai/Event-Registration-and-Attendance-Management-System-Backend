@@ -125,7 +125,7 @@ Response:
 | 14 | PUT | `/venues/{id}` | Sửa địa điểm |
 | 15 | DELETE | `/venues/{id}` | Xóa mềm địa điểm |
 | **Events** ||||
-| 16 | GET | `/events` | Danh sách sự kiện, phạm vi theo role người gọi |
+| 16 | GET | `/events` | Danh sách sự kiện, phạm vi theo role người gọi: Admin mọi sự kiện; Organiser sự kiện của mình (mọi trạng thái) và sự kiện công khai của người khác; còn lại chỉ sự kiện công khai (BR-15) |
 | 17 | GET | `/events/{id}` | Chi tiết sự kiện kèm các phiên |
 | 18 | POST | `/events` | Admin tạo sự kiện `Draft` và gán Organiser |
 | 19 | PUT | `/events/{id}` | Sửa thông tin sự kiện |
