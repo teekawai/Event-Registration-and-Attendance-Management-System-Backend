@@ -8,6 +8,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
+using SEvent.Models.Seed;
 using SEvent.Repositories;
 using SEvent.Services;
 using SEvent.Services.Auth;
@@ -95,6 +96,21 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Đăng ký và danh sách chờ (#35–#40)
+builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+
+// Đánh giá (#44, #45)
+builder.Services.AddScoped<IFeedbackRepository, FeedbackRepository>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
+
+// Chứng nhận (#46–#49)
+builder.Services.AddScoped<ICertificateRepository, CertificateRepository>();
+builder.Services.AddScoped<ICertificateService, CertificateService>();
+
+// NFR-08: dữ liệu demo, chạy bằng `dotnet run -- --seed`
+builder.Services.AddScoped<DemoSeeder>();
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy
@@ -108,6 +124,14 @@ builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
 var app = builder.Build();
+
+// NFR-08: `--seed` nạp dữ liệu demo vào DB trống rồi thoát, không mở cổng HTTP
+if (args.Contains("--seed"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync(CancellationToken.None);
+    return;
+}
 
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
