@@ -33,6 +33,24 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #17 `GET /events/{id}`
 - #19 `PUT /events/{id}`
 
+### Mẫu JSON
+#19 `PUT /events/5` (Organiser chủ sự kiện, Admin). Request (`organiserId` chỉ Admin dùng, Organiser gửi lên bị bỏ qua):
+```json
+{
+  "name": "Workshop AI ứng dụng (đổi tên)",
+  "description": "Giới thiệu các ứng dụng AI trong công việc.",
+  "categoryId": 2,
+  "startAt": "2026-12-20T08:00:00+07:00",
+  "endAt": "2026-12-20T17:00:00+07:00",
+  "registrationDeadline": "2026-12-19T08:00:00+07:00"
+}
+```
+Response `200`: như #17 ([FR-PA-03](FR-PA-03-chi-tiet-su-kien.md#mẫu-json)).
+
+Lỗi:
+- Sự kiện không ở `Draft`/`Published`, hoặc giờ mới làm phiên nằm ngoài sự kiện → `422 INVALID_STATE`.
+- Sự kiện của Organiser khác → `403 FORBIDDEN`. `startAt ≥ endAt` hoặc hạn đăng ký sau `startAt` → `400 VALIDATION_FAILED`.
+
 ## Tiêu chí chấp nhận
 - [ ] Given sự kiện `RegistrationClosed`, When sửa tên, Then `422`
 - [ ] Given sự kiện của Organiser khác, When gọi `PUT`, Then `403`
