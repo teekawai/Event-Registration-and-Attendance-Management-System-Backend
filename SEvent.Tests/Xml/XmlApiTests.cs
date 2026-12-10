@@ -243,12 +243,14 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     [Fact]
     public async Task Import_ConfirmedBeyondCapacityCountingRowsAbove_Rejected()
     {
-        // Phiên 2 sức chứa 3, đã có 1 Attended: 2 dòng Confirmed đầu lấp đủ, dòng 3 vượt
+        // Phiên 2 sức chứa 3, đã có 1 Attended: còn 2 chỗ. Thứ tự C, W, C, C: chỉ dòng 4 vượt;
+        // dòng Waitlisted không được chiếm chỗ của dòng Confirmed bên dưới (BR-55)
         var e = await AddEventAsync();
         await AddRegistrationAsync(e.Session2, RegistrationStatus.Attended, e.Now.AddDays(-1));
         var rows = new[]
         {
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
+            Row(e, await AddParticipantAsync(), e.Session2, "Waitlisted"),
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
         };
@@ -256,7 +258,28 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
         var body = await AssertXmlInvalidAsync(await Import(e, Xml(e.EventId, rows)), "Business");
 
         var error = Assert.Single(body.GetProperty("xmlErrors").EnumerateArray());
-        Assert.Equal(3, error.GetProperty("row").GetInt32());
+        Assert.Equal(4, error.GetProperty("row").GetInt32());
+    }
+
+    [Fact]
+    public async Task Import_WaitlistedBeforeConfirmed_ConfirmedKeepsSeatWaitlistedStays()
+    {
+        // Còn 2 chỗ, thứ tự C, W, C: 2 dòng Confirmed lấy đủ chỗ, dòng Waitlisted giữ Waitlisted
+        var e = await AddEventAsync();
+        await AddRegistrationAsync(e.Session2, RegistrationStatus.Attended, e.Now.AddDays(-1));
+        var rows = new[]
+        {
+            Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
+            Row(e, await AddParticipantAsync(), e.Session2, "Waitlisted"),
+            Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
+        };
+
+        var response = await Import(e, Xml(e.EventId, rows));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            [RegistrationStatus.Confirmed, RegistrationStatus.Waitlisted, RegistrationStatus.Confirmed],
+            await ImportedStatusesAsync(e.Session2));
     }
 
     [Fact]
@@ -274,14 +297,21 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
         var response = await Import(e, Xml(e.EventId, emails.Select(m => Row(e, m, e.Session2, "Waitlisted"))));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            [RegistrationStatus.Confirmed, RegistrationStatus.Confirmed, RegistrationStatus.Waitlisted],
+            await ImportedStatusesAsync(e.Session2));
+    }
+
+    /// <summary>Trạng thái các lượt nhập từ XML của phiên, theo thứ tự dòng trong file.</summary>
+    private async Task<List<RegistrationStatus>> ImportedStatusesAsync(int sessionId)
+    {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var statuses = await db.Registrations
-            .Where(r => r.SessionId == e.Session2 && r.Source == RegistrationSource.XmlImport)
+        return await db.Registrations
+            .Where(r => r.SessionId == sessionId && r.Source == RegistrationSource.XmlImport)
             .OrderBy(r => r.RegisteredAt)
             .Select(r => r.Status)
             .ToListAsync();
-        Assert.Equal([RegistrationStatus.Confirmed, RegistrationStatus.Confirmed, RegistrationStatus.Waitlisted], statuses);
     }
 
     [Fact]

@@ -305,16 +305,24 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
 
             if (errors.Count == before)
             {
-                // BR-22 mục 5 (chốt 10/12): dòng Waitlisted mà phiên còn chỗ (tính cả các dòng phía trên) thì ghi Confirmed
-                var status = row.Status == RegistrationStatus.Waitlisted
-                    && session!.Taken + seatsUsed.GetValueOrDefault(session.Id) < session.Capacity
-                        ? RegistrationStatus.Confirmed
-                        : row.Status;
-                accepted.Add(row with { Status = status });
-                if (status == RegistrationStatus.Confirmed)
+                accepted.Add(row);
+                if (row.Status == RegistrationStatus.Confirmed)
                 {
                     seatsUsed[row.SessionId] = seatsUsed.GetValueOrDefault(row.SessionId) + 1;
                 }
+            }
+        }
+
+        // BR-22 mục 5 (chốt 10/12), lượt 2: sau khi trừ mọi dòng Confirmed trong file (BR-55 ở lượt 1),
+        // các dòng Waitlisted lấp chỗ còn lại theo thứ tự trong file và được ghi Confirmed.
+        // Chạy sau để dòng Waitlisted không chiếm chỗ của dòng Confirmed bên dưới.
+        var free = sessions.Values.ToDictionary(s => s.Id, s => s.Capacity - s.Taken - seatsUsed.GetValueOrDefault(s.Id));
+        for (var i = 0; i < accepted.Count; i++)
+        {
+            if (accepted[i].Status == RegistrationStatus.Waitlisted && free.GetValueOrDefault(accepted[i].SessionId) > 0)
+            {
+                free[accepted[i].SessionId]--;
+                accepted[i] = accepted[i] with { Status = RegistrationStatus.Confirmed };
             }
         }
 

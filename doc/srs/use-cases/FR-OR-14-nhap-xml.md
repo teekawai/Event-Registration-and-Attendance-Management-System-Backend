@@ -44,7 +44,7 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
   ]
 }
 ```
-Dòng `Waitlisted` mà phiên còn chỗ (tính cả các dòng `Confirmed` phía trên trong file) được ghi là `Confirmed` theo BR-22 mục 5 (chốt 10/12); hết chỗ thì giữ `Waitlisted`. Dòng `Confirmed` làm vượt sức chứa vẫn là lỗi (BR-55). Lượt nhập có `source = XmlImport`, lịch sử `null → Confirmed/Waitlisted` với người nhập và ghi chú "Nhập từ file XML". Thứ tự dòng trong file là thứ tự danh sách chờ.
+Dòng `Waitlisted` được ghi là `Confirmed` nếu phiên còn chỗ **sau khi trừ mọi dòng `Confirmed` trong file** (BR-22 mục 5, chốt 10/12); các dòng `Waitlisted` lấp chỗ còn lại theo thứ tự trong file, hết chỗ thì giữ `Waitlisted`. Dòng `Waitlisted` không bao giờ chiếm chỗ của dòng `Confirmed`. Dòng `Confirmed` làm vượt sức chứa vẫn là lỗi (BR-55). Lượt nhập có `source = XmlImport`, lịch sử `null → Confirmed/Waitlisted` với người nhập và ghi chú "Nhập từ file XML". Thứ tự dòng trong file là thứ tự danh sách chờ.
 
 Lỗi XSD (3a), không ghi gì:
 ```json
