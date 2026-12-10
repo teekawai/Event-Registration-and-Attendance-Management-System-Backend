@@ -1,0 +1,293 @@
+{
+  "info": {
+    "name": "SEvent – Users (#4–#6)",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Biến: baseUrl, adminToken và organiserToken lấy từ POST /auth/login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5111/api"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "organiserToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "#4 GET /users (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?role=Staff&q=hung&sort=-createdAt&page=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "role",
+              "value": "Staff"
+            },
+            {
+              "key": "q",
+              "value": "hung"
+            },
+            {
+              "key": "sort",
+              "value": "-createdAt"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#4 GET /users sort sai (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?sort=password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "password"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#4 GET /users Organiser gọi (403)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#5 POST /users/organisers (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/organisers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "organisers"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"events@acme.vn\",\n  \"password\": \"Acme2026x\",\n  \"fullName\": \"Nguyễn Đại Diện\",\n  \"phone\": \"+84901234567\",\n  \"organization\": \"Công ty Acme\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#5 POST /users/organisers mật khẩu không có số (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/organisers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "organisers"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"nodigit@acme.vn\",\n  \"password\": \"abcdefgh\",\n  \"fullName\": \"Nguyễn Đại Diện\",\n  \"phone\": \"+84901234567\",\n  \"organization\": \"Công ty Acme\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#5 POST /users/organisers email trùng khác hoa thường (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/organisers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "organisers"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"Events@Acme.vn\",\n  \"password\": \"Acme2026x\",\n  \"fullName\": \"Nguyễn Đại Diện\",\n  \"phone\": \"+84901234567\",\n  \"organization\": \"Công ty Acme\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#6 GET /users/organisers/options (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/organisers/options",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "organisers",
+            "options"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#6 GET /users/organisers/options Organiser gọi (403)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/organisers/options",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "organisers",
+            "options"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
