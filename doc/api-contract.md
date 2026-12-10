@@ -56,6 +56,7 @@ Mọi lỗi trả `Content-Type: application/problem+json` theo [RFC 9457](https
 - `code`: mã lỗi ổn định, FE dựa vào đây để xử lý (không dựa vào `title`/`detail`).
 - `title`, `detail`: tiếng Việt, hiển thị được cho người dùng; không chứa chi tiết kỹ thuật (NFR-05).
 - `errors`: chỉ có khi lỗi gắn với trường (thường là `400 VALIDATION_FAILED`, có thể có ở `409`); key là tên trường `camelCase`, dòng XML dùng dạng `rows[3]`. Không có thì là `null`.
+- Riêng `400 XML_INVALID` (#51, BR-52) có thêm 2 trường: `stage` (`Schema`: cú pháp/XSD/kích thước; `Business`: quy tắc nghiệp vụ BR-53…55) và `xmlErrors` (mảng `{ line, column, row, field, message }`: dòng/cột trong file, thứ tự `<registration>` bắt đầu từ 1 (`0` = cả file), tên phần tử). `errors` vẫn có, key dạng `rows[3].email` hoặc `file`. Ví dụ ở FR-OR-14.
 - `traceId`: mã để tra log khi báo lỗi.
 
 | HTTP | `code` | Khi nào |

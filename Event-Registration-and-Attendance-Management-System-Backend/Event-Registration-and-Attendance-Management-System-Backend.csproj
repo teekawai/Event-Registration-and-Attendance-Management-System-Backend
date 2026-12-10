@@ -22,4 +22,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- BR-50: XSD nhập/xuất XML, phục vụ ở #52 và dùng để kiểm tra file nhập -->
+    <EmbeddedResource Include="Xml/registrations.xsd" LogicalName="SEvent.Xml.registrations.xsd" />
+  </ItemGroup>
+
 </Project>
