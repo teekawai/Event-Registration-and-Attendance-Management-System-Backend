@@ -9,6 +9,7 @@ using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
 using SEvent.Repositories;
+using SEvent.Services;
 using SEvent.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,9 @@ builder.Services.AddAppProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IEventService, EventService>();
 
 // Chuỗi kết nối lấy từ user-secrets (local) hoặc biến môi trường ConnectionStrings__Default (deploy)
 builder.Services.AddDbContext<AppDbContext>(options => options
