@@ -32,3 +32,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-023 | — | Chưa | — | #139 | Thành viên khác review #139; kiểm tra runtime .NET trên server deploy |
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
 | AI-DAO-025 | — | Chưa | — | PR API loại sự kiện | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-026 | — | Chưa | — | PR API địa điểm | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
