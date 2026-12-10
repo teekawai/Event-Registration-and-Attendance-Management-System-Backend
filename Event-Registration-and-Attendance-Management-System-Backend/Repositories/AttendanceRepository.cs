@@ -19,16 +19,32 @@ public sealed class AttendanceRepository(AppDbContext db) : IAttendanceRepositor
     public Task<bool> IsSpeakerOfSessionAsync(int sessionId, int userId, CancellationToken ct) =>
         db.SessionSpeakers.AnyAsync(s => s.SessionId == sessionId && s.UserId == userId, ct);
 
-    public Task<Registration?> FindForCheckInAsync(int sessionId, string code, string email, CancellationToken ct) =>
-        db.Registrations
-            .Include(r => r.Participant)
+    public Task<int?> FindForCheckInAsync(int sessionId, string code, string email, CancellationToken ct) =>
+        db.Registrations.AsNoTracking()
             .Where(r => r.SessionId == sessionId && (r.Code == code || r.Participant.Email == email))
             .OrderBy(r => r.Status == RegistrationStatus.Cancelled)
             .ThenByDescending(r => r.RegisteredAt)
+            .Select(r => (int?)r.Id)
             .FirstOrDefaultAsync(ct);
 
-    public Task<List<Registration>> ListConfirmedForUpdateAsync(int sessionId, CancellationToken ct) =>
-        db.Registrations.Where(r => r.SessionId == sessionId && r.Status == RegistrationStatus.Confirmed).ToListAsync(ct);
+    public Task<Registration> LockRegistrationAsync(int registrationId, CancellationToken ct)
+    {
+        var registrations = db.Database.IsRelational()
+            // BR-28: SQL Server dùng UPDLOCK thay cho SELECT … FOR UPDATE
+            ? db.Registrations.FromSql($"SELECT * FROM registrations WITH (UPDLOCK, ROWLOCK) WHERE id = {registrationId}")
+            : db.Registrations.Where(r => r.Id == registrationId);
+        return registrations.Include(r => r.Participant).SingleAsync(ct);
+    }
+
+    public Task<List<Registration>> LockConfirmedAsync(int sessionId, CancellationToken ct)
+    {
+        var registrations = db.Database.IsRelational()
+            // BR-29: khóa các lượt Confirmed của phiên để 2 lần chốt cùng lúc không ghi lịch sử 2 lần
+            ? db.Registrations.FromSql(
+                $"SELECT * FROM registrations WITH (UPDLOCK, ROWLOCK) WHERE session_id = {sessionId} AND status = 'Confirmed'")
+            : db.Registrations.Where(r => r.SessionId == sessionId && r.Status == RegistrationStatus.Confirmed);
+        return registrations.ToListAsync(ct);
+    }
 
     public async Task<SessionCounts> CountAsync(int sessionId, CancellationToken ct) =>
         await db.Sessions.AsNoTracking()
@@ -62,4 +78,19 @@ public sealed class AttendanceRepository(AppDbContext db) : IAttendanceRepositor
             .ToListAsync(ct);
 
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+
+    public async Task<T> InTransactionAsync<T>(Func<Task<T>> work, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        if (!db.Database.IsRelational())
+        {
+            return await work();
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var result = await work();
+        await transaction.CommitAsync(ct);
+        return result;
+    }
 }

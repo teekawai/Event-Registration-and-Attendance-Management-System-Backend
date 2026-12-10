@@ -21,10 +21,31 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
 
         // BR-28: tìm theo mã đăng ký hoặc email, chỉ trong phiên đang chọn
         var keyword = request.Keyword!.Trim();
-        var registration = await attendance.FindForCheckInAsync(
+        var registrationId = await attendance.FindForCheckInAsync(
                 sessionId, keyword.ToUpperInvariant(), keyword.ToLowerInvariant(), ct)
             ?? throw AppException.NotFound("Không tìm thấy lượt đăng ký này trong phiên.");
 
+        // Khóa lượt đăng ký rồi đọc lại trạng thái: 2 lần check-in cùng lúc chạy lần lượt, lần sau thấy Attended (BR-27)
+        return await attendance.InTransactionAsync(
+            async () =>
+            {
+                var registration = await attendance.LockRegistrationAsync(registrationId, ct);
+                if (!CheckIn(session, registration, request.Note))
+                {
+                    // FR-ST-03 3c: đã check-in thì báo thời điểm cũ, không ghi lại
+                    return Result(registration, alreadyCheckedIn: true);
+                }
+
+                // Đổi trạng thái + lịch sử trong cùng transaction (BR-27)
+                await attendance.SaveChangesAsync(ct);
+                return Result(registration, alreadyCheckedIn: false);
+            },
+            ct);
+    }
+
+    /// <summary>Áp quy tắc check-in lên lượt đã khóa; <c>false</c> nếu lượt đã <c>Attended</c> từ trước (không đổi gì).</summary>
+    private bool CheckIn(AttendanceSessionInfo session, Registration registration, string? requestNote)
+    {
         // BR-28, FR-ST-03 3e: Staff không tự check-in lượt đăng ký của chính mình
         if (registration.ParticipantId == currentUser.Id)
         {
@@ -35,8 +56,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
         switch (registration.Status)
         {
             case RegistrationStatus.Attended:
-                // FR-ST-03 3c: đã check-in thì báo thời điểm cũ, không ghi lại
-                return Result(registration, alreadyCheckedIn: true);
+                return false;
 
             case RegistrationStatus.Waitlisted:
                 throw NotAllowed("Lượt đăng ký đang ở danh sách chờ, chưa được xác nhận chỗ.");
@@ -47,7 +67,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
             case RegistrationStatus.Absent:
                 // BR-30: sửa nhầm vắng khi sự kiện chưa Completed, bắt buộc ghi chú
                 EnsureNotCompleted(session, "check-in");
-                var note = request.Note?.Trim();
+                var note = requestNote?.Trim();
                 if (string.IsNullOrEmpty(note))
                 {
                     throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ.",
@@ -55,7 +75,7 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
                 }
 
                 MarkAttended(registration, note, now);
-                break;
+                return true;
 
             default:
                 // FR-ST-03 3a: chỉ trong cửa sổ từ 30 phút trước startAt đến endAt
@@ -66,12 +86,8 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
                 }
 
                 MarkAttended(registration, note: null, now);
-                break;
+                return true;
         }
-
-        // Đổi trạng thái + lịch sử trong 1 lần SaveChanges (1 transaction, BR-27)
-        await attendance.SaveChangesAsync(ct);
-        return Result(registration, alreadyCheckedIn: false);
     }
 
     public async Task<FinalizeResultDto> FinalizeAsync(int sessionId, CancellationToken ct)
@@ -89,15 +105,20 @@ public sealed class AttendanceService(IAttendanceRepository attendance, ICurrent
             throw new AppException(ErrorCodes.InvalidState, "Phiên chưa kết thúc, chưa chốt điểm danh được.");
         }
 
-        // BR-29: mọi lượt Confirmed → Absent, ghi lịch sử từng lượt; bấm lại thì không còn lượt nào (markedAbsent = 0)
-        var confirmed = await attendance.ListConfirmedForUpdateAsync(sessionId, ct);
-        foreach (var registration in confirmed)
-        {
-            ChangeStatus(registration, RegistrationStatus.Absent, note: null, now);
-        }
+        // BR-29: mọi lượt Confirmed → Absent, ghi lịch sử từng lượt; bấm lại (kể cả 2 lần cùng lúc) thì không còn lượt nào
+        return await attendance.InTransactionAsync(
+            async () =>
+            {
+                var confirmed = await attendance.LockConfirmedAsync(sessionId, ct);
+                foreach (var registration in confirmed)
+                {
+                    ChangeStatus(registration, RegistrationStatus.Absent, note: null, now);
+                }
 
-        await attendance.SaveChangesAsync(ct);
-        return new FinalizeResultDto(confirmed.Count);
+                await attendance.SaveChangesAsync(ct);
+                return new FinalizeResultDto(confirmed.Count);
+            },
+            ct);
     }
 
     public async Task<AttendanceSummaryDto> GetSummaryAsync(int sessionId, CancellationToken ct)
