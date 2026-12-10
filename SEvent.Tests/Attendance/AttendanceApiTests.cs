@@ -225,6 +225,20 @@ public class AttendanceApiTests(AttendanceApiFactory factory) : IClassFixture<At
     }
 
     [Fact]
+    public async Task Finalize_CompletedEvent_Returns422InvalidState()
+    {
+        // BR-30: sự kiện Completed thì dữ liệu điểm danh bị khóa
+        var s = await AddSessionAsync(EventStatus.Completed);
+        await AddRegistrationAsync(s.SessionId, RegistrationStatus.Confirmed);
+        factory.Clock.Now = Start.AddDays(1);
+
+        var response = await Finalize(s);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("INVALID_STATE", (await ReadJsonAsync(response)).GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Summary_90AttendedAnd7Absent_Rate09278()
     {
         var s = await AddSessionAsync(capacity: 120);
