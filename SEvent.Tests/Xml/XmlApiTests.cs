@@ -243,12 +243,12 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     [Fact]
     public async Task Import_ConfirmedBeyondCapacityCountingRowsAbove_Rejected()
     {
+        // Phiên 2 sức chứa 3, đã có 1 Attended: 2 dòng Confirmed đầu lấp đủ, dòng 3 vượt
         var e = await AddEventAsync();
         await AddRegistrationAsync(e.Session2, RegistrationStatus.Attended, e.Now.AddDays(-1));
         var rows = new[]
         {
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
-            Row(e, await AddParticipantAsync(), e.Session2, "Waitlisted"),
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
             Row(e, await AddParticipantAsync(), e.Session2, "Confirmed"),
         };
@@ -256,7 +256,32 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
         var body = await AssertXmlInvalidAsync(await Import(e, Xml(e.EventId, rows)), "Business");
 
         var error = Assert.Single(body.GetProperty("xmlErrors").EnumerateArray());
-        Assert.Equal(4, error.GetProperty("row").GetInt32());
+        Assert.Equal(3, error.GetProperty("row").GetInt32());
+    }
+
+    [Fact]
+    public async Task Import_WaitlistedWhileSeatsFree_SavedAsConfirmedUntilFull()
+    {
+        // BR-22 mục 5 (chốt 10/12): còn chỗ thì Waitlisted được ghi Confirmed, tính cả các dòng phía trên
+        var e = await AddEventAsync();
+        await AddRegistrationAsync(e.Session2, RegistrationStatus.Attended, e.Now.AddDays(-1));
+        var emails = new List<string>();
+        for (var i = 0; i < 3; i++)
+        {
+            emails.Add(await AddParticipantAsync());
+        }
+
+        var response = await Import(e, Xml(e.EventId, emails.Select(m => Row(e, m, e.Session2, "Waitlisted"))));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var statuses = await db.Registrations
+            .Where(r => r.SessionId == e.Session2 && r.Source == RegistrationSource.XmlImport)
+            .OrderBy(r => r.RegisteredAt)
+            .Select(r => r.Status)
+            .ToListAsync();
+        Assert.Equal([RegistrationStatus.Confirmed, RegistrationStatus.Confirmed, RegistrationStatus.Waitlisted], statuses);
     }
 
     [Fact]

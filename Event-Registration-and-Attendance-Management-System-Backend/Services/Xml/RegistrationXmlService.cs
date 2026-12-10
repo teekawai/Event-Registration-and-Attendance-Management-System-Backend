@@ -95,26 +95,29 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             async () =>
             {
                 // Lần 2, đã khóa phiên: số chỗ và tài khoản không đổi giữa lúc kiểm tra và lúc ghi
-                var users = await ValidateAsync(ev, rows, await xml.LockSessionsAsync(eventId, ct), emails, ct);
-                return await SaveAsync(rows, users, prepared, ct);
+                var (users, accepted) = await ValidateAsync(ev, rows, await xml.LockSessionsAsync(eventId, ct), emails, ct);
+                return await SaveAsync(accepted, users, prepared, ct);
             },
             ct);
     }
 
-    /// <summary>BR-52 bước 2: kiểm tra nghiệp vụ trên toàn file, có lỗi thì ném <c>400 XML_INVALID</c>; trả tài khoản đã có theo email.</summary>
-    private async Task<Dictionary<string, XmlUserInfo>> ValidateAsync(
+    /// <summary>
+    /// BR-52 bước 2: kiểm tra nghiệp vụ trên toàn file, có lỗi thì ném <c>400 XML_INVALID</c>;
+    /// trả tài khoản đã có theo email và các dòng sẽ ghi.
+    /// </summary>
+    private async Task<(Dictionary<string, XmlUserInfo> Users, List<ImportRow> Accepted)> ValidateAsync(
         XmlEventInfo ev, List<ImportRow> rows, List<XmlSessionInfo> sessions, List<string> emails, CancellationToken ct)
     {
         var users = (await xml.FindUsersAsync(emails, ct)).ToDictionary(u => u.Email);
         var active = await xml.ListActiveRegistrationsAsync(users.Values.Select(u => u.Id).ToList(), ct);
 
-        var errors = ValidateBusiness(ev, rows, sessions.ToDictionary(s => s.Id), users, active);
+        var (errors, accepted) = ValidateBusiness(ev, rows, sessions.ToDictionary(s => s.Id), users, active);
         if (errors.Count > 0)
         {
             throw Invalid("Business", errors);
         }
 
-        return users;
+        return (users, accepted);
     }
 
     /// <summary>Mã kích hoạt (nguyên văn + hash) cho các email chưa có tài khoản, hash song song.</summary>
@@ -202,7 +205,8 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             .ToList();
     }
 
-    private List<XmlErrorDto> ValidateBusiness(
+    /// <summary>Lỗi nghiệp vụ và các dòng hợp lệ với trạng thái sẽ ghi (Waitlisted có thể thành Confirmed).</summary>
+    private (List<XmlErrorDto> Errors, List<ImportRow> Accepted) ValidateBusiness(
         XmlEventInfo ev,
         List<ImportRow> rows,
         Dictionary<int, XmlSessionInfo> sessions,
@@ -301,15 +305,20 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
 
             if (errors.Count == before)
             {
-                accepted.Add(row);
-                if (row.Status == RegistrationStatus.Confirmed)
+                // BR-22 mục 5 (chốt 10/12): dòng Waitlisted mà phiên còn chỗ (tính cả các dòng phía trên) thì ghi Confirmed
+                var status = row.Status == RegistrationStatus.Waitlisted
+                    && session!.Taken + seatsUsed.GetValueOrDefault(session.Id) < session.Capacity
+                        ? RegistrationStatus.Confirmed
+                        : row.Status;
+                accepted.Add(row with { Status = status });
+                if (status == RegistrationStatus.Confirmed)
                 {
                     seatsUsed[row.SessionId] = seatsUsed.GetValueOrDefault(row.SessionId) + 1;
                 }
             }
         }
 
-        return errors;
+        return (errors, accepted);
     }
 
     private async Task<XmlImportResultDto> SaveAsync(
