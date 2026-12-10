@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SEvent – Categories (#7–#10)",
-    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5000/api), adminToken và participantToken lấy từ POST /auth/login, categoryId là id loại vừa tạo, usedCategoryId là id loại đang có sự kiện Published.",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5111/api), adminToken và participantToken lấy từ POST /auth/login, categoryId là id loại vừa tạo, usedCategoryId là id loại đang có sự kiện Published.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
