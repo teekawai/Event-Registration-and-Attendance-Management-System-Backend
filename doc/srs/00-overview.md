@@ -94,7 +94,7 @@ Tài liệu liên quan:
 - [`../api-contract.md`](../api-contract.md): danh sách endpoint (method, path, mô tả). **Nguồn sự thật cho API.**
 - [`../database/sevent_schema.sql`](../database/sevent_schema.sql), `../database/sevent_erd.drawio`: thiết kế CSDL.
 - [`../CONTRIBUTING.md`](../CONTRIBUTING.md): quy ước code, branch, commit, PR, CI.
-- `report-spec.md` (tuần 2): chi tiết công thức báo cáo; phần tối thiểu ở BR file mục 10.
+- [`report-spec.md`](report-spec.md): chi tiết công thức báo cáo, ví dụ tính tay, SQL đối chiếu; phần tối thiểu ở BR file mục 10.
 
 ## 7. Ma trận phân quyền *(đề xuất)*
 
