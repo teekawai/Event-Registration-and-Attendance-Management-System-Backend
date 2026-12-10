@@ -17,4 +17,7 @@ public interface IRegistrationService
     Task<RegistrationDetailDto> GetAsync(int id, CancellationToken ct);
 
     Task<IReadOnlyList<WaitlistItemDto>> ListWaitlistAsync(int sessionId, CancellationToken ct);
+
+    /// <summary>BR-20, BR-23: đẩy danh sách chờ sau khi tăng sức chứa. Gọi trong transaction đang giữ khóa phiên.</summary>
+    Task PromoteWaitlistAsync(int sessionId, CancellationToken ct);
 }

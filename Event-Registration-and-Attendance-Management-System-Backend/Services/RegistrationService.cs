@@ -175,6 +175,12 @@ public sealed class RegistrationService(
         return await registrations.ListWaitlistAsync(sessionId, ct);
     }
 
+    public async Task PromoteWaitlistAsync(int sessionId, CancellationToken ct)
+    {
+        var session = await registrations.FindSessionAsync(sessionId, ct) ?? throw SessionNotFound();
+        await PromoteWaitlistAsync(session, time.GetUtcNow(), ct);
+    }
+
     /// <summary>
     /// BR-23: đẩy người chờ sớm nhất lên <c>Confirmed</c> tới khi hết chỗ hoặc hết người chờ.
     /// Gọi trong transaction đang giữ khóa phiên.
