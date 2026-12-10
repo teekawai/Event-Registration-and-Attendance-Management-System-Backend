@@ -12,7 +12,7 @@
       <xs:sequence>
         <xs:element name="registration" type="RegistrationType" minOccurs="0" maxOccurs="unbounded" />
       </xs:sequence>
-      <xs:attribute name="eventId" type="xs:positiveInteger" use="required" />
+      <xs:attribute name="eventId" type="Id" use="required" />
       <xs:attribute name="exportedAt" type="OffsetDateTime" use="required" />
     </xs:complexType>
   </xs:element>
@@ -23,12 +23,19 @@
       <xs:element name="fullName" type="FullName" />
       <xs:element name="phone" type="Phone" minOccurs="0" />
       <xs:element name="categoryName" type="CategoryName" />
-      <xs:element name="eventId" type="xs:positiveInteger" />
-      <xs:element name="sessionId" type="xs:positiveInteger" />
+      <xs:element name="eventId" type="Id" />
+      <xs:element name="sessionId" type="Id" />
       <xs:element name="sessionStartAt" type="OffsetDateTime" />
       <xs:element name="status" type="RegistrationStatus" />
     </xs:sequence>
   </xs:complexType>
+
+  <!-- Khóa chính int của DB: 1 … 2147483647 -->
+  <xs:simpleType name="Id">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <!-- BR-01 -->
   <xs:simpleType name="Email">

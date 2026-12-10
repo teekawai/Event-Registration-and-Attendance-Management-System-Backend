@@ -114,6 +114,24 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     }
 
     [Fact]
+    public async Task Import_IdBeyondIntRange_SchemaErrorNot500()
+    {
+        var e = await AddEventAsync();
+        var rows = new[] { Row(e, await AddParticipantAsync(), e.Session1, "Confirmed", eventId: 0) };
+        var content = Xml(e.EventId, rows)
+            .Replace("<eventId>0</eventId>", "<eventId>99999999999</eventId>", StringComparison.Ordinal)
+            .Replace($"<sessionId>{e.Session1}</sessionId>", "<sessionId>99999999999</sessionId>", StringComparison.Ordinal)
+            .Replace($"eventId=\"{e.EventId}\"", "eventId=\"99999999999\"", StringComparison.Ordinal);
+
+        var body = await AssertXmlInvalidAsync(await Import(e, content), "Schema");
+
+        var fields = body.GetProperty("xmlErrors").EnumerateArray().Select(x => x.GetProperty("field").GetString()).ToList();
+        Assert.Equal(3, fields.Count);
+        Assert.Contains("eventId", fields);
+        Assert.Contains("sessionId", fields);
+    }
+
+    [Fact]
     public async Task Import_LastRowDuplicatesFirst_RejectsWholeFile()
     {
         var e = await AddEventAsync();
