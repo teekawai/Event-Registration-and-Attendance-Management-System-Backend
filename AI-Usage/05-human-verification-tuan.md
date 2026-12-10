@@ -13,3 +13,7 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-012 | Tuấn | Đọc code; chọn cấu trúc XML và trường drill-down | Đồng ý | P15, P20; PR của #86 | Đạo review; Khải đối chiếu dashboard FE |
 | AI-TUAN-013 | — | Chưa | — | PR của #86 | Tuấn đọc lại khi viết reflection |
 | AI-TUAN-014 | Tuấn | Tự đọc code phiên; yêu cầu chạy kiểm tra trước khi push | Đồng ý tạo PR | P05, P06 | Thử trên Swagger UI; tự review ở phiên mới; Đạo review |
+| AI-TUAN-015 | Tuấn | Đọc code PR của Đạo; duyệt comment; đặt quy tắc approve; yêu cầu chạy SQL Server cho #148 | Đồng ý | P02, P11; review trên #145–#149 | — |
+| AI-TUAN-016 | Tuấn | Đọc code PR; duyệt comment; đồng ý thay đổi dùng chung 201a94a | Đồng ý | P05, P06, P11; review trên #149, #152 | — |
+| AI-TUAN-017 | Tuấn | Đọc code PR; duyệt comment | Đồng ý | P09, P11; review trên #154 | — |
+| AI-TUAN-018 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |

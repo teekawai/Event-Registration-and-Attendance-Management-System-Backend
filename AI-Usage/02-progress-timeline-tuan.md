@@ -105,3 +105,45 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** nhánh `feat/82-sessions-api`, commit `c0115e7`, `62ca3e4`, `5e82b77`, `5e90dd0`, issue #82.
 - **Verification:** `dotnet format --verify-no-changes` sạch, build `-warnaserror` 0 cảnh báo, test 206/206. Compose SQL Server 2022 + seed NFR-08: 19/19 ca đúng (tăng capacity 12→14 đẩy đúng 2 người chờ qua `UPDLOCK`; 400/401/403/404/409/422 theo FR-OR-03). Coverage dòng 94.41% → 94.08% vì `SessionsController` 0% (test HTTP cần SQL Server). Chưa thử trên Swagger UI.
 - **Reflection:** —
+
+## 10/12/2026 – Tuấn (Claude Code, phiên 3)
+
+### AI-TUAN-015 · Review vòng 2 các PR của Đạo (#145–#149)
+- **Initial state:** Tuấn đã review #145–#149; Đạo đã trả lời mọi thread và push commit sửa.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P03.
+- **AI output:** đối chiếu từng commit sửa với comment cũ; nháp review lại 5 PR (gợi ý thứ tự role ở 2 chỗ #145, hỏi mở issue #146, nit comment #147, hỏi bằng chứng SQL Server #148, nên sửa cách tự chuyển Waitlisted → Confirmed #149). Chạy toàn bộ test attendance của #148 trên SQL Server 2022 kèm 2 test đồng thời.
+- **Human evaluation:** Tuấn đọc code PR (P11); đồng ý các comment; đặt quy tắc chỉ approve khi comment không yêu cầu Đạo sửa; bảo AI tự chạy SQL Server thay vì hỏi Đạo.
+- **Decision:** Modified (AI đề xuất chờ Đạo chạy SQL Server cho #148; Tuấn bảo AI chạy).
+- **Implementation:** review trên #145, #146, #147, #148 (Approve), #149 (Comment, gỡ Request changes cũ). File test SQL Server chỉ tạm, không commit.
+- **Verification:** #148 trên SQL Server: 22/22 test attendance, 2 test đồng thời qua 5/5 lần; cùng 2 test trên code trước fix (8571199) trượt 3/3. CI xanh cả 5 PR. Lỗi C, W, C, C ở #149 chỉ suy ra từ code, không chạy.
+- **Reflection:** —
+
+### AI-TUAN-016 · Review vòng 3: #149, #152, #146
+- **Initial state:** Đạo sửa #149 (d24443d), mở #152 cho gợi ý ở #145/#147, chưa trả lời câu hỏi ở #146.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P04–P07.
+- **AI output:** nháp review #149 (lưu ý không hạ BCrypt work factor cho mã kích hoạt), #152 (nit comment enum `Role`), câu nhắc #146; đọc commit dùng chung 201a94a trước khi đề xuất đồng ý.
+- **Human evaluation:** Tuấn đọc code PR (P11); hỏi AI chọn phương án nào (P05) rồi đồng ý.
+- **Decision:** Accepted.
+- **Implementation:** Approve #149 (ghi Tuấn đồng ý 201a94a theo CONTRIBUTING 0.2), Approve #152, trả lời thread #146.
+- **Verification:** chạy local như CI ở worktree riêng: #149 317/317, #152 299/299, format sạch, build 0 cảnh báo. CI xanh trước khi approve #152.
+- **Reflection:** —
+
+### AI-TUAN-017 · Review #154
+- **Initial state:** Đạo mở #154 tách `CodeGenerator` ra `Common/` (đổi phần module của Tuấn).
+- **AI action:** Claude Code, skill `/review-pr`, prompt P08–P09.
+- **AI output:** đối chiếu #153, BR-08, BR-26; grep chỗ gọi cũ; gợi ý thêm test so với bảng chữ viết thẳng.
+- **Human evaluation:** Tuấn đọc code PR (P11), đồng ý.
+- **Decision:** Accepted.
+- **Implementation:** Approve #154 kèm 1 gợi ý ở `RegistrationServiceTests.cs:151`.
+- **Verification:** chạy local 318/318, format sạch, build 0 cảnh báo; CI xanh trước khi đăng.
+- **Reflection:** —
+
+### AI-TUAN-018 · Ghi AI-Usage
+- **Initial state:** AI-TUAN-015…017 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P10–P11.
+- **AI output:** prompt log `tuan/2026-12-10-claude-code-3.md` và các dòng trong file `-tuan`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-review-dao`).
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
