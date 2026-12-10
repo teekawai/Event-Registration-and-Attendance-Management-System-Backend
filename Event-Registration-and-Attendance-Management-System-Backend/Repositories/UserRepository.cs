@@ -56,7 +56,11 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
                 u.Id,
                 u.Email,
                 u.FullName,
-                u.Roles.Select(r => r.Role).OrderBy(r => r).ToList(),
+                // A1: thứ tự Admin, Organiser, Staff, Speaker, Participant; role lưu dạng chuỗi nên không sắp theo cột
+                // (SQL Server sẽ sắp theo bảng chữ cái), dùng CASE để thứ tự giống nhau trên mọi DB
+                u.Roles.Select(r => r.Role)
+                    .OrderBy(r => r == Role.Admin ? 0 : r == Role.Organiser ? 1 : r == Role.Staff ? 2 : r == Role.Speaker ? 3 : 4)
+                    .ToList(),
                 u.Phone,
                 u.Organization,
                 u.PasswordHash != null,
