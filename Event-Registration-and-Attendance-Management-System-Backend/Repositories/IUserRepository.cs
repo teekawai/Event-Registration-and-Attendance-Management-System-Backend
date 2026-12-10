@@ -1,3 +1,5 @@
+using SEvent.Common.Paging;
+using SEvent.Dtos.Users;
 using SEvent.Entities;
 
 namespace SEvent.Repositories;
@@ -13,4 +15,10 @@ public interface IUserRepository
     Task<bool> EmailExistsAsync(string normalizedEmail, CancellationToken ct);
 
     Task AddAsync(User user, CancellationToken ct);
+
+    /// <summary>#4 FR-AD-01: tìm theo họ tên/email, lọc role, sắp xếp, phân trang (NFR-07).</summary>
+    Task<PagedResult<UserListItemDto>> ListAsync(UserQuery query, CancellationToken ct);
+
+    /// <summary>#6: mọi Organiser, sắp theo họ tên.</summary>
+    Task<List<OrganiserOptionDto>> ListOrganiserOptionsAsync(CancellationToken ct);
 }
