@@ -36,6 +36,37 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #28 `POST /events/{eventId}/staff`
 - #29 `DELETE /events/{eventId}/staff/{userId}`
 
+#27 `GET /events/5/staff` (Organiser chủ sự kiện, Admin): mảng, sắp theo `fullName`, không phân trang.
+```json
+[
+  { "userId": 21, "email": "hung.tran@example.com", "fullName": "Trần Hùng", "phone": "0901234567", "organization": null, "isActivated": true },
+  { "userId": 40, "email": "lan.pham@example.com", "fullName": "Phạm Lan", "phone": null, "organization": "CLB Tình nguyện", "isActivated": false }
+]
+```
+
+#28 `POST /events/5/staff`, email đã là tài khoản cá nhân (bước 3; `fullName`, `phone`, `organization` bị bỏ qua):
+```json
+{ "email": "hung.tran@example.com" }
+```
+`201 Created`:
+```json
+{ "userId": 21, "email": "hung.tran@example.com", "fullName": "Trần Hùng", "phone": "0901234567", "organization": null, "isActivated": true, "accountCreated": false, "activationCode": null }
+```
+Email chưa có tài khoản (bước 4):
+```json
+{ "email": "lan.pham@example.com", "fullName": "Phạm Lan", "phone": null, "organization": "CLB Tình nguyện" }
+```
+`201 Created`, `activationCode` trả **một lần** (BR-08); `accountCreated = true`:
+```json
+{ "userId": 40, "email": "lan.pham@example.com", "fullName": "Phạm Lan", "phone": null, "organization": "CLB Tình nguyện", "isActivated": false, "accountCreated": true, "activationCode": "K7QM2XPA" }
+```
+Lỗi:
+- Thiếu họ tên khi email chưa có tài khoản (4a): `400 VALIDATION_FAILED`, `errors.fullName`.
+- Email của Admin/Organiser (3a) hoặc đã gán vào sự kiện này (3b): `409 CONFLICT`, `errors.email`.
+- Sự kiện của Organiser khác: `403 FORBIDDEN`; sự kiện không tồn tại: `404 NOT_FOUND`.
+
+#29 `DELETE /events/5/staff/40`: `204`, không có body. Người này không phải Staff của sự kiện: `404 NOT_FOUND`.
+
 ## Tiêu chí chấp nhận
 - [ ] Given email của một Participant đã kích hoạt, When thêm làm Staff, Then được gán, tài khoản có role `Participant` + `Staff`, vẫn đăng ký phiên được
 - [ ] Given Staff đã được Organiser A gán, When Organiser B thêm cùng email vào sự kiện của B, Then được gán (BR-07)
