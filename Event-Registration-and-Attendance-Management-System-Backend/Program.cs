@@ -17,6 +17,7 @@ using SEvent.Services.Categories;
 using SEvent.Services.Staffing;
 using SEvent.Services.Users;
 using SEvent.Services.Venues;
+using SEvent.Services.Xml;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -111,6 +112,10 @@ builder.Services.AddScoped<IStaffingService, StaffingService>();
 // Điểm danh (#33, #41–#43)
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+
+// Nhập/xuất XML (#50–#52)
+builder.Services.AddScoped<IXmlRepository, XmlRepository>();
+builder.Services.AddScoped<IRegistrationXmlService, RegistrationXmlService>();
 
 // Đăng ký và danh sách chờ (#35–#40)
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();

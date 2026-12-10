@@ -36,6 +36,9 @@ public class AppException : Exception
     /// <summary>Lỗi gắn với trường, key là tên trường camelCase.</summary>
     public IDictionary<string, string[]>? Errors { get; }
 
+    /// <summary>Trường bổ sung của ProblemDetails ngoài <c>code</c>/<c>errors</c> (ví dụ <c>stage</c> khi nhập XML, FR-OR-14).</summary>
+    public IReadOnlyDictionary<string, object?>? Extra { get; init; }
+
     public static AppException NotFound(string message) => new(ErrorCodes.NotFound, message);
 
     public static AppException Forbidden(string message = "Bạn không có quyền thực hiện thao tác này.") =>

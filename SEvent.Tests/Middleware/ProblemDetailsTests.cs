@@ -24,6 +24,16 @@ public class ProblemDetailsTests(ProbeApiFactory factory) : IClassFixture<ProbeA
     }
 
     [Fact]
+    public async Task AppException_WithExtra_AddsExtraFields()
+    {
+        var response = await _client.GetAsync("/api/test-probe/app-exception-extra");
+
+        var body = await ReadProblemAsync(response, HttpStatusCode.BadRequest);
+        Assert.Equal("XML_INVALID", body.GetProperty("code").GetString());
+        Assert.Equal("Schema", body.GetProperty("stage").GetString());
+    }
+
+    [Fact]
     public async Task UnhandledException_Any_Returns500WithoutTechnicalDetails()
     {
         var response = await _client.GetAsync("/api/test-probe/unhandled");
