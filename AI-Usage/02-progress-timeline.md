@@ -256,3 +256,13 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** commit `d972251`, `377b1d2`, `a8abedb`, nhánh `feat/89-categories-api`.
 - **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.2% (main 90.8%), các lớp mới 100%. AI tự phát hiện: analyzer chặn `ToLower()` (CA1304/CA1311/CA1862) → giữ `ToLower()` (EF dịch sang `LOWER()`) và `SuppressMessage` kèm lý do; helper test cắt chuỗi sai độ dài làm 5 test lỗi → sửa helper. Không chạy trên SQL Server.
 - **Reflection:** —
+
+### AI-DAO-026 · API địa điểm (FR-AD-05)
+- **Initial state:** phần 1 của #89 (loại sự kiện) đã mở PR; địa điểm chưa làm.
+- **AI action:** Claude Code, prompt P04 (tiếp tục).
+- **AI output:** controller/service/repository/DTO cho #11–#15; 15 test tích hợp; JSON mẫu trong FR-AD-05; `doc/postman/sevent-venues.postman_collection.json`.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: `q` tìm trên tên + địa chỉ, lọc `minCapacity`, sắp xếp `name`/`capacity`/`createdAt`; FR-AD-05 2b chỉ xét phiên chưa bắt đầu của sự kiện chưa `Cancelled` (giống BR-19).
+- **Implementation:** nhánh `feat/89-venues-api` (3 commit `feat`/`test`/`docs`).
+- **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.5%, các lớp mới 100% dòng (`VenueService` 88.8% nhánh: chưa có test tăng sức chứa). Không chạy trên SQL Server.
+- **Reflection:** —

@@ -1,0 +1,361 @@
+{
+  "info": {
+    "name": "SEvent – Venues (#11–#15)",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5000/api), adminToken, organiserToken, participantToken lấy từ POST /auth/login; venueId là id địa điểm vừa tạo; usedVenueId là id địa điểm có phiên chưa kết thúc (capacity phiên lớn hơn 10).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "organiserToken",
+      "value": ""
+    },
+    {
+      "key": "participantToken",
+      "value": ""
+    },
+    {
+      "key": "venueId",
+      "value": "1"
+    },
+    {
+      "key": "usedVenueId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "#11 GET /venues – Organiser tìm + lọc (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{organiserToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues?q=hội trường&minCapacity=100&sort=-capacity&page=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "hội trường"
+            },
+            {
+              "key": "minCapacity",
+              "value": "100"
+            },
+            {
+              "key": "sort",
+              "value": "-capacity"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#11 GET /venues – Participant (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{participantToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ]
+        }
+      }
+    },
+    {
+      "name": "#11 GET /venues – sort sai trường (400)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues?sort=address",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "address"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#12 GET /venues/{id} – Admin (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/{{venueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "{{venueId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "#12 GET /venues/{id} – không tồn tại (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "#13 POST /venues – Admin (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hội trường A\",\n  \"address\": \"1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội\",\n  \"capacity\": 300\n}"
+        }
+      }
+    },
+    {
+      "name": "#13 POST /venues – capacity 0 (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Phòng 0 chỗ\",\n  \"address\": \"1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội\",\n  \"capacity\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "#13 POST /venues – tên trùng khác hoa thường (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"hội trường a\",\n  \"address\": \"1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội\",\n  \"capacity\": 300\n}"
+        }
+      }
+    },
+    {
+      "name": "#14 PUT /venues/{id} – Admin (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/{{venueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "{{venueId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hội trường A\",\n  \"address\": \"1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội\",\n  \"capacity\": 350\n}"
+        }
+      }
+    },
+    {
+      "name": "#14 PUT /venues/{id} – giảm dưới capacity phiên sắp tới (409)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/{{usedVenueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "{{usedVenueId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Địa điểm đang dùng\",\n  \"address\": \"1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội\",\n  \"capacity\": 10\n}"
+        }
+      }
+    },
+    {
+      "name": "#15 DELETE /venues/{id} – đang dùng (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/{{usedVenueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "{{usedVenueId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "#15 DELETE /venues/{id} – Admin (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/venues/{{venueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "venues",
+            "{{venueId}}"
+          ]
+        }
+      }
+    }
+  ]
+}
