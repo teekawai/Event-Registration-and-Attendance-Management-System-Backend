@@ -24,12 +24,21 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         }
 
         var email = NormalizeEmail(request.Email!);
+        var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+
+        var existing = await users.FindForUpdateAsync(email, ct);
+        if (existing is not null)
+        {
+            // BR-01, FR-PA-01 3a: email đã là tài khoản đã kích hoạt
+            if (existing.IsActivated)
+            {
+                throw AppException.Conflict(AuthMessages.EmailTaken, "email");
+            }
+
+            return await ActivateAsync(existing, request, fullName, phone, ct);
+        }
 
         // BR-01: email duy nhất toàn hệ thống; unique index trong DB là lưới an toàn khi 2 request cùng lúc
-        if (await users.EmailExistsAsync(email, ct))
-        {
-            throw AppException.Conflict(AuthMessages.EmailTaken, "email");
-        }
 
         var user = new User
         {
@@ -37,7 +46,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
             // BR-05: lưu bằng BCrypt
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             FullName = fullName,
-            Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+            Phone = phone,
             CreatedAt = time.GetUtcNow(),
         };
         // FR-PA-01: tự đăng ký luôn là Participant
@@ -88,6 +97,30 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
     }
 
     // BR-01: email không phân biệt hoa thường, lưu và so sánh dạng chữ thường
+    /// <summary>
+    /// A4, BR-08, FR-PA-01 bước 3: kích hoạt tài khoản do Organiser/nhập XML tạo sẵn bằng đúng mã; đặt mật khẩu, xóa mã
+    /// (dùng 1 lần), cập nhật họ tên/SĐT theo form, giữ nguyên role, lượt đăng ký và phân công.
+    /// </summary>
+    private async Task<AuthResponse> ActivateAsync(User user, RegisterRequest request, string fullName, string? phone, CancellationToken ct)
+    {
+        // FR-PA-01 3b: thiếu hoặc sai mã → 400 ở activationCode, tài khoản giữ nguyên chưa kích hoạt
+        var code = request.ActivationCode?.Trim().ToUpperInvariant();
+        if (string.IsNullOrEmpty(code) || user.ActivationCodeHash is null || !BCrypt.Net.BCrypt.Verify(code, user.ActivationCodeHash))
+        {
+            throw new AppException(ErrorCodes.ValidationFailed, AuthMessages.ActivationCodeInvalid,
+                new Dictionary<string, string[]> { ["activationCode"] = [AuthMessages.ActivationCodeInvalid] });
+        }
+
+        // BR-05: lưu bằng BCrypt
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        user.ActivationCodeHash = null;
+        user.FullName = fullName;
+        user.Phone = phone;
+        await users.SaveChangesAsync(ct);
+
+        return Issue(user);
+    }
+
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     private AuthResponse Issue(User user)

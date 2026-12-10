@@ -20,4 +20,9 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
     }
+
+    public Task<User?> FindForUpdateAsync(string normalizedEmail, CancellationToken ct) =>
+        db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
+
+    public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }
