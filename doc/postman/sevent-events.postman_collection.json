@@ -1,0 +1,529 @@
+{
+  "info": {
+    "name": "SEvent – Events (#16–#22)",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Đặt biến baseUrl (vd http://localhost:5000/api), các token lấy từ POST /auth/login, eventId, draftEventId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "organiserToken",
+      "value": ""
+    },
+    {
+      "key": "participantToken",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": "1"
+    },
+    {
+      "key": "draftEventId",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "#16 GET /events – khách (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events?q=workshop&sort=startAt&page=1&pageSize=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "workshop"
+            },
+            {
+              "key": "sort",
+              "value": "startAt"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "#16 GET /events – sort sai (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events?sort=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "abc"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "#17 GET /events/{id} – công khai (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "#17 GET /events/{id} – không tồn tại (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "999999"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "#18 POST /events – Admin (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workshop AI ứng dụng\",\n  \"description\": \"Giới thiệu các ứng dụng AI trong công việc.\",\n  \"categoryId\": 2,\n  \"organiserId\": 3,\n  \"startAt\": \"2026-12-20T08:00:00+07:00\",\n  \"endAt\": \"2026-12-20T16:00:00+07:00\",\n  \"registrationDeadline\": \"2026-12-19T08:00:00+07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#18 POST /events – startAt quá khứ (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workshop AI ứng dụng\",\n  \"description\": \"Giới thiệu các ứng dụng AI trong công việc.\",\n  \"categoryId\": 2,\n  \"organiserId\": 3,\n  \"startAt\": \"2020-01-01T08:00:00+07:00\",\n  \"endAt\": \"2020-01-01T16:00:00+07:00\",\n  \"registrationDeadline\": \"2019-12-31T08:00:00+07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#18 POST /events – Organiser (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workshop AI ứng dụng\",\n  \"description\": \"Giới thiệu các ứng dụng AI trong công việc.\",\n  \"categoryId\": 2,\n  \"organiserId\": 3,\n  \"startAt\": \"2026-12-20T08:00:00+07:00\",\n  \"endAt\": \"2026-12-20T16:00:00+07:00\",\n  \"registrationDeadline\": \"2026-12-19T08:00:00+07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#19 PUT /events/{id} – Organiser chủ (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workshop AI ứng dụng (đổi tên)\",\n  \"description\": \"Giới thiệu các ứng dụng AI trong công việc.\",\n  \"categoryId\": 2,\n  \"startAt\": \"2026-12-20T08:00:00+07:00\",\n  \"endAt\": \"2026-12-20T16:00:00+07:00\",\n  \"registrationDeadline\": \"2026-12-19T08:00:00+07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#19 PUT /events/{id} – chưa đăng nhập (401)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Workshop AI ứng dụng (đổi tên)\",\n  \"description\": \"Giới thiệu các ứng dụng AI trong công việc.\",\n  \"categoryId\": 2,\n  \"startAt\": \"2026-12-20T08:00:00+07:00\",\n  \"endAt\": \"2026-12-20T16:00:00+07:00\",\n  \"registrationDeadline\": \"2026-12-19T08:00:00+07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#21 POST /events/{id}/status – công bố (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}",
+            "status"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"toStatus\": \"Published\"\n}"
+        },
+        "description": "Cần sự kiện Draft có ít nhất 1 phiên."
+      }
+    },
+    {
+      "name": "#21 POST /events/{id}/status – hủy thiếu note (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}",
+            "status"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"toStatus\": \"Cancelled\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#21 POST /events/{id}/status – sai sơ đồ (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}",
+            "status"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"toStatus\": \"Draft\"\n}"
+        }
+      }
+    },
+    {
+      "name": "#22 GET /events/{id}/status-history (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}/status-history",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}",
+            "status-history"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{organiserToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#22 GET /events/{id}/status-history – Participant (403)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}/status-history",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}",
+            "status-history"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{participantToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#20 DELETE /events/{id} – Draft (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{draftEventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{draftEventId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "#20 DELETE /events/{id} – đã công bố (422)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
