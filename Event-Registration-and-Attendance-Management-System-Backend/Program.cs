@@ -138,6 +138,10 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod());
 });
 
+// Báo cáo (#53–#56)
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
+
 var app = builder.Build();
 
 // NFR-08: `--seed` nạp dữ liệu demo vào DB trống rồi thoát, không mở cổng HTTP
