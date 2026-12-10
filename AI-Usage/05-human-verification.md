@@ -31,3 +31,6 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-022 | Đạo | Đọc bản nháp review và đồng ý đăng Approve | Đồng ý | Review trên #127, #132, #134–#137 | Đạo tự đọc lại code PR; Tuấn giải conflict `Program.cs` cho #134–#137 và merge |
 | AI-DAO-023 | — | Chưa | — | #139 | Thành viên khác review #139; kiểm tra runtime .NET trên server deploy |
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
+| AI-DAO-027 | Đạo | Đọc nháp review, chọn kết luận | Đồng ý, đổi #144 sang Approve | Review trên #143, #144 | — |
+| AI-DAO-028 | Đạo | Chọn cách đếm `eventCount` | Bỏ `Draft` và `Cancelled` | Thread #141 | Tuấn review lại #141, #142; Đạo bổ sung ảnh Swagger |
+| AI-DAO-029 | — | Chưa | — | PR API người dùng | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |

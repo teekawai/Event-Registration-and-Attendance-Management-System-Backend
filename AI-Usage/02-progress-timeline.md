@@ -246,3 +246,33 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR #139 (commit riêng `docs(ai)`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+### AI-DAO-027 · Review #143, #144 của Tuấn
+- **Initial state:** #143 (API báo cáo #53–#56) và #144 (đưa nội dung #132 lên `main`) chưa có review.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01.
+- **AI output:** nháp review #143: 2 ý nên sửa (AI-Usage ghi vào file chung thay vì file `-tuan`; thiếu ảnh Swagger/Postman), 2 gợi ý (CSV injection thiếu `\t`/`\r`; chưa có test loại đã xóa mềm vẫn được tính). #144: 2 nit (`baseUrl` cổng 5000, tiêu đề commit có `(#132)`).
+- **Human evaluation:** Đạo đọc nháp, đổi kết luận #144 sang Approve.
+- **Decision:** Modified.
+- **Implementation:** review trên #143 (Comment) và #144 (Approve).
+- **Verification:** #143 gộp với `main` e6d53b7: format sạch, build `-warnaserror` 0 lỗi, 205/205 test. #144: so diff với #132 trùng khớp, gộp `main` không conflict. Không chạy trên SQL Server.
+- **Reflection:** —
+
+### AI-DAO-028 · Sửa #141, #142 theo review của Tuấn
+- **Initial state:** Tuấn review Comment trên #141, #142: `eventCount` đếm cả `Draft` trên endpoint Public; FR-AD-05 2b bỏ sót phiên đang diễn ra; test dùng `DateTimeOffset.UtcNow`; P05 trùng P04 trong prompt log; thiếu ảnh Swagger; thứ tự merge.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P01–P02.
+- **AI output:** merge `main` vào 2 nhánh (giải conflict `Program.cs`); `VenuesApiFactory` với `FixedTimeProvider`; đổi điều kiện sang `EndAt > now` + test mới + cập nhật FR-AD-05; `eventCount` chỉ đếm `Published`/`RegistrationClosed`/`Completed` (BR-15) + cập nhật FR-AD-04; sửa ID P04, bỏ P05; trả lời 5 thread và 2 comment tổng hợp.
+- **Human evaluation:** Đạo chọn phương án bỏ cả `Draft` và `Cancelled` khỏi `eventCount`.
+- **Decision:** Accepted.
+- **Implementation:** #141 commit `a12951f`, `ae332a8`; #142 commit `8615c3c`, `607b996`, `5173ac5`.
+- **Verification:** test `Update_ReduceBelowOngoingSessionCapacity_Returns409` đỏ trên code cũ, xanh sau khi sửa; #141 194/194, #142 195/195 test; format/build sạch. Ảnh Swagger chưa có (máy không có SQL Server).
+- **Reflection:** —
+
+### AI-DAO-029 · API người dùng (FR-AD-01, FR-AD-02)
+- **Initial state:** issue #88 chưa làm; endpoint #4–#6 đã có trong contract nhưng chưa có code.
+- **AI action:** Claude Code, prompt P03, skill `/create-pr`.
+- **AI output:** `UsersController`, `UserService`, mở rộng `UserRepository`, DTO; 14 test tích hợp; JSON mẫu trong FR-AD-01, FR-AD-02; `doc/postman/sevent-users.postman_collection.json`.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: #6 chỉ Admin, trả `id`, `fullName`, `organization`; #5 trả `201` với `Location: /api/users` và body cùng dạng dòng của #4.
+- **Implementation:** nhánh `feat/88-users-api`, commit `feat`/`test`/`docs`.
+- **Verification:** format sạch; build `-warnaserror` 0 lỗi; 193/193 test; line coverage 94.4% (`UsersController`, `UserRepository` 100%; `UserService` 86.6%). Không chạy trên SQL Server.
+- **Reflection:** —
