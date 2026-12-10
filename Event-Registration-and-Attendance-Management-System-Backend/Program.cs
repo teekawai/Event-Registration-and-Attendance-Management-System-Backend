@@ -13,6 +13,7 @@ using SEvent.Repositories;
 using SEvent.Services;
 using SEvent.Services.Auth;
 using SEvent.Services.Categories;
+using SEvent.Services.Staffing;
 using SEvent.Services.Users;
 using SEvent.Services.Venues;
 
@@ -101,6 +102,10 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Người dùng (#4–#6)
 builder.Services.AddScoped<IUserService, UserService>();
+
+// Staff và Speaker (#27–#32, #34)
+builder.Services.AddScoped<IStaffingRepository, StaffingRepository>();
+builder.Services.AddScoped<IStaffingService, StaffingService>();
 
 // Đăng ký và danh sách chờ (#35–#40)
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();

@@ -31,6 +31,20 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #31 `POST /sessions/{sessionId}/speakers`
 - #32 `DELETE /sessions/{sessionId}/speakers/{userId}`
 
+#30 `GET /sessions/12/speakers` (Organiser chủ sự kiện, Admin): mảng cùng dạng #27 (FR-OR-04), sắp theo `fullName`.
+
+#31 `POST /sessions/12/speakers`: body và response giống #28 (FR-OR-04).
+```json
+{ "email": "minh.le@example.com", "fullName": "Lê Minh", "organization": "FPT Software" }
+```
+`201 Created`:
+```json
+{ "userId": 52, "email": "minh.le@example.com", "fullName": "Lê Minh", "phone": null, "organization": "FPT Software", "isActivated": false, "accountCreated": true, "activationCode": "R3HD8WNZ" }
+```
+Lỗi giống #28: thiếu họ tên `400` (2c); email Admin/Organiser hoặc đã gán vào phiên này `409` (2a, 2b); phiên của Organiser khác `403`; phiên không tồn tại `404`.
+
+#32 `DELETE /sessions/12/speakers/52`: `204`. Không phải Speaker của phiên: `404`.
+
 ## Tiêu chí chấp nhận
 - [ ] Given gán Speaker vào phiên, Then trang chi tiết sự kiện công khai hiện tên + đơn vị của Speaker ở phiên đó
 - [ ] Given Speaker đã nói ở sự kiện của Organiser khác, When gán vào phiên của mình, Then được gán (BR-07)
