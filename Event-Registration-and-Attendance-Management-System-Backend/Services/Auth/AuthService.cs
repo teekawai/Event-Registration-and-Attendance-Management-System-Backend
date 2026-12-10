@@ -29,7 +29,8 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         var existing = await users.FindForUpdateAsync(email, ct);
         if (existing is not null)
         {
-            // BR-01, FR-PA-01 3a: email đã là tài khoản đã kích hoạt
+            // BR-01, FR-PA-01 3a: email duy nhất toàn hệ thống, đã là tài khoản đã kích hoạt thì 409;
+            // unique index trong DB là lưới an toàn khi 2 request tạo mới cùng lúc
             if (existing.IsActivated)
             {
                 throw AppException.Conflict(AuthMessages.EmailTaken, "email");
@@ -37,8 +38,6 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
 
             return await ActivateAsync(existing, request, fullName, phone, ct);
         }
-
-        // BR-01: email duy nhất toàn hệ thống; unique index trong DB là lưới an toàn khi 2 request cùng lúc
 
         var user = new User
         {
@@ -96,7 +95,6 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         return new MeResponse(user.Id, user.Email, user.FullName, user.Phone, user.Organization, user.SortedRoles());
     }
 
-    // BR-01: email không phân biệt hoa thường, lưu và so sánh dạng chữ thường
     /// <summary>
     /// A4, BR-08, FR-PA-01 bước 3: kích hoạt tài khoản do Organiser/nhập XML tạo sẵn bằng đúng mã; đặt mật khẩu, xóa mã
     /// (dùng 1 lần), cập nhật họ tên/SĐT theo form, giữ nguyên role, lượt đăng ký và phân công.
@@ -121,6 +119,7 @@ public sealed class AuthService(IUserRepository users, ITokenService tokens, ICu
         return Issue(user);
     }
 
+    // BR-01: email không phân biệt hoa thường, lưu và so sánh dạng chữ thường
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     private AuthResponse Issue(User user)
