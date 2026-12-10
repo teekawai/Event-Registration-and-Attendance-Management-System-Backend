@@ -29,6 +29,29 @@
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #4 `GET /users`
 
+#4 `GET /users?role=Staff&q=hung&sort=-createdAt&page=1&pageSize=10` (Admin). Phân trang theo [api-contract.md mục 1.5](../../api-contract.md#15-phân-trang-sắp-xếp-tìm-kiếm-nfr-07). `q` tìm gần đúng trong `fullName` và `email`; `role` lọc tài khoản có role đó; `sort` theo `fullName`, `email`, `createdAt` (mặc định `-createdAt`). `roles` sắp theo thứ tự Admin, Organiser, Staff, Speaker, Participant; `isActivated = false` là tài khoản chưa kích hoạt (A4).
+```json
+{
+  "items": [
+    {
+      "id": 21,
+      "email": "hung.tran@example.com",
+      "fullName": "Trần Hùng",
+      "roles": ["Staff", "Participant"],
+      "phone": "0901234567",
+      "organization": null,
+      "isActivated": true,
+      "createdAt": "2026-12-08T03:15:00Z"
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 1,
+  "totalPages": 1
+}
+```
+`sort` không hỗ trợ (3a): `400 VALIDATION_FAILED`, `errors.sort`. Không phải Admin: `403 FORBIDDEN`.
+
 ## Tiêu chí chấp nhận
 - [ ] Given có 137 người dùng, When mở trang, Then thấy 10 dòng và 14 trang
 - [ ] Given lọc role = Staff và q = "hung", Then chỉ thấy Staff có tên/email chứa "hung"

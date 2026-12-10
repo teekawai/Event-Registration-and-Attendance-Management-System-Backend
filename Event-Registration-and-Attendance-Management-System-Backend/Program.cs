@@ -11,8 +11,11 @@ using SEvent.Models;
 using SEvent.Models.Seed;
 using SEvent.Repositories;
 using SEvent.Services;
+using SEvent.Services.Attendance;
 using SEvent.Services.Auth;
 using SEvent.Services.Categories;
+using SEvent.Services.Staffing;
+using SEvent.Services.Users;
 using SEvent.Services.Venues;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -100,6 +103,17 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Người dùng (#4–#6)
+builder.Services.AddScoped<IUserService, UserService>();
+
+// Staff và Speaker (#27–#32, #34)
+builder.Services.AddScoped<IStaffingRepository, StaffingRepository>();
+builder.Services.AddScoped<IStaffingService, StaffingService>();
+
+// Điểm danh (#33, #41–#43)
+builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+
 // Đăng ký và danh sách chờ (#35–#40)
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
@@ -130,6 +144,10 @@ builder.Services.AddCors(options =>
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
+
+// Báo cáo (#53–#56)
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 var app = builder.Build();
 

@@ -33,3 +33,15 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
 | AI-DAO-025 | — | Chưa | — | PR API loại sự kiện | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
 | AI-DAO-026 | — | Chưa | — | PR API địa điểm | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-027 | Đạo | Đọc nháp review, chọn kết luận | Đồng ý, đổi #144 sang Approve | Review trên #143, #144 | — |
+| AI-DAO-028 | Đạo | Chọn cách đếm `eventCount` | Bỏ `Draft` và `Cancelled` | Thread #141 | Tuấn review lại #141, #142; Đạo bổ sung ảnh Swagger |
+| AI-DAO-029 | — | Chưa | — | PR API người dùng | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-030 | — | Chưa | — | PR #146 | Đạo đọc code; Tuấn review; thử trên Swagger/Postman |
+| AI-DAO-031 | — | Chưa | — | PR #147 | Đạo đọc code; Tuấn review |
+| AI-DAO-032 | Đạo | Chốt dạng `attendanceRate` | 0–1 như báo cáo | Câu trả lời P04 | Tuấn review #148; báo Hiển đổi hiển thị |
+| AI-DAO-033 | — | Chưa | — | PR #149 | Tuấn review (gồm thay đổi dùng chung); chạy nhập thử trên SQL Server |
+| AI-DAO-034 | — | Chưa | — | Merge commit trên 5 nhánh | Đạo đọc lại phần giải conflict |
+| AI-DAO-035 | Đạo; Tuấn | Đạo chốt 2 quy tắc (P07). Tuấn review lại, chạy #148 trên SQL Server 2022 | Approve #145–#148; #149 còn chờ | Review trên #145–#149 | Tuấn review lại #149 |
+| AI-DAO-036 | Đạo | Đọc review, yêu cầu chuyển câu hỏi #150 thành thread, tự Approve #143 | #143 merged | Review trên #143, #150, #151 | Tuấn trả lời thread #150 |
+| AI-DAO-037 | — | Chưa | — | PR #152, #154 | Tuấn review (#154 đổi phần dùng chung) |
+| AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |

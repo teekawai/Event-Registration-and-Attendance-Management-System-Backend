@@ -33,6 +33,17 @@
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #1 `POST /auth/register`
 
+#1 kích hoạt tài khoản chưa kích hoạt (bước 3, A4): body như đăng ký mới, thêm `activationCode` (không phân biệt hoa thường).
+```json
+{ "fullName": "Phạm Lan", "email": "lan.pham@example.com", "password": "Lan2026xx", "phone": "0912345678", "activationCode": "K7QM2XPA" }
+```
+`201 Created`, cùng dạng response đăng ký mới; `roles` giữ nguyên role đã có (ví dụ `["Staff", "Participant"]`). Mã đã dùng bị xóa, gọi lại bằng mã đó → `409` (email đã kích hoạt).
+
+Thiếu hoặc sai mã (3b):
+```json
+{ "status": 400, "code": "VALIDATION_FAILED", "title": "Email này đã được nhà tổ chức tạo sẵn tài khoản: cần nhập đúng mã kích hoạt 8 ký tự.", "errors": { "activationCode": ["Email này đã được nhà tổ chức tạo sẵn tài khoản: cần nhập đúng mã kích hoạt 8 ký tự."] } }
+```
+
 ## Tiêu chí chấp nhận
 - [ ] Given request có thêm `role: Admin`, When đăng ký, Then tài khoản vẫn là Participant
 - [ ] Given đăng ký thành công, Then đã ở trạng thái đăng nhập, không cần đăng nhập lại
