@@ -40,3 +40,8 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-031 | — | Chưa | — | PR #147 | Đạo đọc code; Tuấn review |
 | AI-DAO-032 | Đạo | Chốt dạng `attendanceRate` | 0–1 như báo cáo | Câu trả lời P04 | Tuấn review #148; báo Hiển đổi hiển thị |
 | AI-DAO-033 | — | Chưa | — | PR #149 | Tuấn review (gồm thay đổi dùng chung); chạy nhập thử trên SQL Server |
+| AI-DAO-034 | — | Chưa | — | Merge commit trên 5 nhánh | Đạo đọc lại phần giải conflict |
+| AI-DAO-035 | Đạo; Tuấn | Đạo chốt 2 quy tắc (P07). Tuấn review lại, chạy #148 trên SQL Server 2022 | Approve #145–#148; #149 còn chờ | Review trên #145–#149 | Tuấn review lại #149 |
+| AI-DAO-036 | Đạo | Đọc review, yêu cầu chuyển câu hỏi #150 thành thread, tự Approve #143 | #143 merged | Review trên #143, #150, #151 | Tuấn trả lời thread #150 |
+| AI-DAO-037 | — | Chưa | — | PR #152, #154 | Tuấn review (#154 đổi phần dùng chung) |
+| AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |

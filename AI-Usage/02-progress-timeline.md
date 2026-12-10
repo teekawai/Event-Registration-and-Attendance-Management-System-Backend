@@ -336,3 +336,53 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR #149 (`feat/92-xml-import-export`).
 - **Verification:** 195/195 test; coverage 94.7%; test XXE dùng file tạm thật, nội dung không lộ ra response. Không chạy SQL Server (UPDLOCK, transaction).
 - **Reflection:** —
+
+### AI-DAO-034 · Đưa `main` vào #145–#149
+- **Initial state:** #141, #142 vừa merge; #145–#149 có conflict với `main`.
+- **AI action:** Claude Code, prompt P05.
+- **AI output:** merge `main` vào 5 nhánh; giải conflict `Program.cs` (đăng ký DI) và 5 file AI-Usage, giữ cả 2 phía; `dotnet format` sắp lại `using`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** merge commit trên `feat/88-users-api`, `feat/90-staff-speakers-api`, `feat/121-account-activation`, `feat/91-attendance-api`, `feat/92-xml-import-export`.
+- **Verification:** mỗi nhánh format sạch, build 0 lỗi, test pass; CI 5 PR xanh.
+- **Reflection:** —
+
+### AI-DAO-035 · Sửa #145–#149 theo review vòng 2, merge #145–#148
+- **Initial state:** Tuấn review #145–#149: #149 Request changes (`int.Parse` tràn → 500); các PR khác có ý nên sửa/câu hỏi.
+- **AI action:** Claude Code, prompt P06–P07, skill `/fix-pr`; hỏi Đạo 2 quy tắc chưa có trong tài liệu.
+- **AI output:** #145 sắp `roles` bằng `CASE`; #146 `registrationCount` chỉ đếm lượt có chỗ, ghi FR-SP-01, FR-OR-04; #147 dời comment; #148 khóa `UPDLOCK` trong transaction cho check-in/chốt, truyền mã lỗi, test `Completed`; #149 XSD kiểu `Id`, hash ngoài transaction, kiểm tra trùng mã 1 query, Waitlisted → Confirmed khi còn chỗ, rồi sửa thành 2 lượt.
+- **Human evaluation:** Đạo chốt: tự chuyển Confirmed (#149), chỉ đếm lượt có chỗ (#146). Tuấn approve #145–#148; Tuấn chạy thử #148 trên SQL Server 2022 (10 check-in song song → 1 lịch sử). Tuấn phát hiện lỗi chiếm chỗ ở bản đầu của việc tự chuyển Confirmed.
+- **Decision:** Modified (#149 đổi sang 2 lượt theo review của Tuấn).
+- **Implementation:** merge #145 `4f76929`, #146 `41b245d`, #147 `fee7913`, #148 `fb0de5f`; #149 commit `52d2125`, `12bbd19`, `528ef6e`, `1f632d4`, sửa 2 lượt sau đó.
+- **Verification:** test id vượt `int` đỏ trên XSD cũ, xanh sau khi sửa; nhập 200 email mới 37,7 s → 1,9 s (máy 20 CPU, InMemory); #149 317/317 test.
+- **Reflection:** —
+
+### AI-DAO-036 · Review #143, #150, #151 của Tuấn
+- **Initial state:** Tuấn cập nhật #143 sau review AI-DAO-027, mở #150 (API phiên) và #151 (Postman cổng 5111).
+- **AI action:** Claude Code, skill `/review-pr`, prompt P06, P08–P10.
+- **AI output:** #143: xác nhận 4 ý đã sửa, 1 nit (`ProducesResponseType<FileContentResult>`), vòng 2 xác nhận đã sửa. #150: nên sửa tạo phiên song song trùng giờ (BR-19), nit content type, câu hỏi đổi giờ phiên đã có người đăng ký; vòng 2 xác nhận đã sửa. #151: nit cổng 8080; vòng 2 nên sửa `sevent-venues` còn cổng 5000.
+- **Human evaluation:** Đạo yêu cầu review #143; hỏi lại câu hỏi ở #150 có nhầm PR không; yêu cầu chuyển câu hỏi thành thread ở `UpdateAsync`. Đạo tự bấm Approve #143.
+- **Decision:** Modified (câu hỏi #150 chuyển từ thân review sang thread theo yêu cầu của Đạo).
+- **Implementation:** review trên #143, #150, #151; thread #150 `discussion_r4875076880`.
+- **Verification:** gộp từng PR với `main`: format sạch, build 0 lỗi, 238/238 test. Câu SQL `UPDLOCK` chỉ xem bằng `ToQueryString()`, không chạy SQL Server.
+- **Reflection:** —
+
+### AI-DAO-037 · Xử lý gợi ý còn mở của Tuấn (#152, #154)
+- **Initial state:** #145–#147 đã merge, còn 3 gợi ý/câu hỏi của Tuấn chưa làm.
+- **AI action:** Claude Code, prompt P11.
+- **AI output:** #152: `RoleOrdering.InDisplayOrder()` dùng chung cho token, `/auth/me`, #4 (bỏ `CASE`), dời comment BR-01, sửa summary `CategoryDto`; issue #153 và #154: `Common/Codes/CodeGenerator` dùng chung cho mã đăng ký, mã kích hoạt, seed.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ Tuấn review; #154 đổi phần dùng chung).
+- **Implementation:** PR #152 (`refactor/88-review-followups`), PR #154 (`refactor/153-code-generator`), issue #153.
+- **Verification:** #152 299/299 test, #154 298/298 test, CI xanh.
+- **Reflection:** —
+
+### AI-DAO-038 · Ghi AI-Usage
+- **Initial state:** AI-DAO-034…037 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P12.
+- **AI output:** dòng P05–P12 và các mục của AI-DAO-034…038.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
