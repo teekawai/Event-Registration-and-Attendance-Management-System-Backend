@@ -1,0 +1,131 @@
+name: CD
+
+# Tự deploy lên VPS sau mỗi lần CI xanh trên main (#96, doc/deploy.md mục 5).
+# 1. build: build image API, migrator, FE và đẩy lên GHCR (tag = commit SHA và latest).
+# 2. deploy: SSH vào VPS, checkout đúng commit, pull image, `docker compose up`.
+# Chưa cấu hình VPS (biến VPS_HOST rỗng) thì chỉ build image, bỏ qua deploy.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  # Repo FE gọi khi merge main của FE để build lại image FE và deploy
+  repository_dispatch:
+    types: [fe-updated]
+
+permissions:
+  contents: read
+
+# Không chạy 2 lần deploy song song; lần mới chờ lần cũ xong
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  # Tên image trên GHCR phải viết thường
+  IMAGE_PREFIX: ghcr.io/teekawai/sevent
+  FE_GIT_URL: https://github.com/teekawai/Event-Registration-and-Attendance-Management-System-Frontend.git
+
+jobs:
+  build:
+    # workflow_run: chỉ khi CI xanh và do push vào main (không phải PR); chạy tay cũng chỉ từ main
+    if: >-
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') ||
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - id: sha
+        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-api:${{ steps.sha.outputs.sha }}
+            ${{ env.IMAGE_PREFIX }}-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build migrator
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-migrator:${{ steps.sha.outputs.sha }}
+            ${{ env.IMAGE_PREFIX }}-migrator:latest
+          # Cùng stage build với API nên dùng chung cache
+          cache-from: type=gha,scope=api
+
+      - name: Build FE (main của repo FE)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.FE_GIT_URL }}#main
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-fe:${{ steps.sha.outputs.sha }}
+            ${{ env.IMAGE_PREFIX }}-fe:latest
+          cache-from: type=gha,scope=fe
+          cache-to: type=gha,mode=max,scope=fe
+
+  deploy:
+    needs: build
+    if: ${{ vars.VPS_HOST != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # Khóa host cố định (ssh-keyscan lúc dựng VPS), không tin host lạ
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          TARGET: ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
+          APP_DIR: ${{ vars.VPS_APP_DIR || 'sevent' }}
+          SHA: ${{ needs.build.outputs.sha }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Token GHCR đi qua stdin, không nằm trong dòng lệnh (không lộ ở `ps` trên VPS); hết hạn khi job xong
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | ssh "$TARGET" \
+            "cd '$APP_DIR' && git fetch -q origin && git checkout -q --detach '$SHA' && ./deploy/deploy.sh '$SHA' '$GHCR_USER'"
+
