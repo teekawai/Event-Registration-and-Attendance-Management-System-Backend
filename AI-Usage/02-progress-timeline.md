@@ -418,3 +418,13 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** branch `ci/96-cd-deploy` xếp chồng trên `chore/94-vps-compose` (#159), Refs #96, #97.
 - **Verification:** `yaml.safe_load` được, `docker compose config` hợp lệ (image GHCR), `bash -n`. Chưa chạy workflow, chưa có VPS; actionlint bị chặn cài.
 - **Reflection:** —
+
+### AI-DAO-045 · Sao lưu DB và kiểm tra trước khi nộp (#98)
+- **Initial state:** #159, #160 có deploy và CD; chưa có sao lưu DB, chưa có checklist demo trên URL thật.
+- **AI action:** Claude Code, prompt P08.
+- **AI output:** `deploy/backup-db.sh` (`BACKUP ... WITH CHECKSUM`, `RESTORE VERIFYONLY`, chép ra `backups/`, giữ 14 bản), `deploy/restore-db.sh` (xác nhận bằng tên DB, dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init`), `db-init.sql` thêm `ALTER USER ... WITH LOGIN` cho DB khôi phục từ server khác, `backups/` vào `.gitignore`/`.dockerignore`, `deploy.md` mục 7 (cron, chép bản sao về máy khác) và mục 8 (checklist M3 theo kịch bản end-to-end). AI tự phát hiện thêm: image SQL Server mặc định là bản Developer, không được dùng cho môi trường thật → `MSSQL_PID=Express` trong #159.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `chore/98-db-backup` xếp chồng trên `ci/96-cd-deploy` (#160); commit `MSSQL_PID` trên `chore/94-vps-compose` (#159).
+- **Verification:** `bash -n`, `docker compose config` có `MSSQL_PID: Express`. Chưa chạy sao lưu/khôi phục thật.
+- **Reflection:** —
