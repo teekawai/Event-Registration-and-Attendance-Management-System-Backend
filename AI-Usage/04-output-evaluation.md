@@ -45,3 +45,6 @@
 | AI-DAO-036 | Review 3 PR của Tuấn | Phát hiện tạo phiên song song trùng giờ (#150) | Vòng 1 #151 kiểm tra trên `main` cũ nên bỏ sót `sevent-venues` cổng 5000 (AI tự phát hiện ở vòng 2); câu hỏi #150 để trong thân review nên Tuấn bỏ sót (Đạo phát hiện); script thử lại đọc nhầm thông báo lỗi 503 thành dữ liệu (AI tự phát hiện, đã kiểm tra không trùng thread) | Không chạy SQL Server khi review |
 | AI-DAO-037 | Gợi ý còn mở (#152, #154) | Không đổi hành vi, có test cho thứ tự role | — | #149 còn gọi `RegistrationService.GenerateCode()`, PR merge sau phải sửa |
 | AI-DAO-038 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-DAO-039 | Review lại #151 | Kiểm tra trên cây gộp với `main` mới nên phủ cả collection mới (`sevent-sessions`) | — | — |
+| AI-DAO-040 | Postman Auth + environment | Phủ đủ #1–#3a, có ca lỗi cho mỗi endpoint; token dùng chung qua environment | — | Chưa chạy trên API thật; script lưu token cần chọn environment, nếu không chỉ lưu trong collection Auth; `otherStaffToken` = staff2 dựa vào cách seed chia sự kiện theo `i % 2` |
+| AI-DAO-041 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge |

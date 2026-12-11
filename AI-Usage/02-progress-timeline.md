@@ -386,3 +386,35 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-039 · Review lại #151 của Tuấn
+- **Initial state:** #151 (Postman cổng 5111) đã review 4 vòng, không còn điểm phải sửa; `main` có thêm #150, #152, #154, #156.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P02.
+- **AI output:** gộp thử `pr-151` với `main` (`git merge-tree`): không conflict, 12 collection (kể cả `sevent-sessions` mới) dùng `baseUrl` 5111, JSON hợp lệ, không còn `localhost:5000`; 1 nit: cổng `docker compose` là `${API_PORT:-8080}`.
+- **Human evaluation:** Đạo chọn Approve thay vì Comment.
+- **Decision:** Accepted.
+- **Implementation:** review Approve trên #151 (kèm nit ở `sevent-categories.postman_collection.json:4`).
+- **Verification:** CI #151 xanh; kiểm tra trên cây gộp với `main`.
+- **Reflection:** —
+
+### AI-DAO-040 · Postman đủ endpoint (#99)
+- **Initial state:** 12 collection phủ #4–#56; chưa có Auth; mỗi collection tự giữ biến token rỗng, phải dán token tay.
+- **AI action:** Claude Code, prompt P02.
+- **AI output:** `sevent-auth` (#1 đăng ký, kích hoạt tài khoản tạo sẵn; #2 đăng nhập 7 role seed demo, script lưu token vào environment; #3; #3a), `sevent-local.postman_environment.json` (baseUrl, demoPassword rỗng, token), `doc/postman/README.md` (bảng collection ↔ endpoint, cách chạy), link từ `doc/README.md`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `docs/99-postman-auth`, Refs #99.
+- **Verification:** JSON hợp lệ; mã lỗi kỳ vọng đối chiếu với `AuthService` và test tích hợp Auth có sẵn; `dotnet format`, build `-warnaserror`, 345/345 test. Chưa chạy collection trên API thật.
+- **Reflection:** —
+
+### AI-DAO-041 · Ghi AI-Usage
+- **Initial state:** AI-DAO-039, 040 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P02.
+- **AI output:** prompt log 11/12 và các mục AI-DAO-039…041.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** commit `docs(ai)` trong PR #99.
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
