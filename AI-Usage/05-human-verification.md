@@ -47,3 +47,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
 | AI-DAO-042 | — | Chưa | — | PR `/health` | Tuấn review (`Program.cs` dùng chung) |
 | AI-DAO-043 | Đạo | Chọn nền tảng VPS + compose | — | PR compose | `up` trên VPS thật, kiểm tra `/health`, Swagger, HTTPS; báo nhóm và team FE về nền tảng, `SEVENT_API_URL` |
+| AI-DAO-044 | — | Chưa | — | PR CD | Cấu hình biến/secret, chạy CD lần đầu sau khi merge, xem log 3 job |

@@ -47,3 +47,4 @@
 | AI-DAO-038 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
 | AI-DAO-042 | `/health` | Không cần package mới; test cả ca mất DB | — | Ca mất DB dựa vào cổng 1 trên loopback bị từ chối ngay; máy CI chặn khác thì test chậm tới `Connect Timeout=2` |
 | AI-DAO-043 | Compose cho VPS | API không dùng `sa`, DB/API không mở cổng, secret chỉ ở `.env` | — | Chưa chạy thật: `db-init.sql` (biến sqlcmd từ môi trường), Caddy HTTPS, build FE từ git URL; FE chưa đọc `SEVENT_API_URL` và đang dùng mock auth; quyết định nền tảng cần cả nhóm biết (`plan.md` mục Chưa chốt) |
+| AI-DAO-044 | CD + kiểm tra sau deploy | Không build trên VPS; không có secret dài hạn cho GHCR (dùng `GITHUB_TOKEN` của job); chưa có VPS thì chỉ build | — | Chưa chạy lần nào: quyền GHCR của package FE build từ repo khác, `workflow_run` chỉ kích hoạt khi file đã ở `main`; repo FE chưa có workflow gọi `fe-updated` |

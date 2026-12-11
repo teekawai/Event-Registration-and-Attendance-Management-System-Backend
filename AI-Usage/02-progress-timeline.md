@@ -408,3 +408,13 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** branch `chore/94-vps-compose`, Refs #94.
 - **Verification:** `docker compose -f compose.yaml -f compose.prod.yaml config` hợp lệ, DB và API không mở cổng. Chưa `up` thật, chưa chạy `db-init.sql` trên SQL Server, chưa thử HTTPS.
 - **Reflection:** —
+
+### AI-DAO-044 · CD và kiểm tra sau deploy (#96, #97)
+- **Initial state:** #159 có compose cho VPS, deploy tay; chưa có CD, chưa tự kiểm tra sau deploy.
+- **AI action:** Claude Code, prompt P07.
+- **AI output:** `.github/workflows/cd.yml`: sau CI xanh trên `main` build `sevent-api`, `sevent-migrator`, `sevent-fe` lên GHCR (tag SHA + `latest`); nếu có `VPS_HOST` thì SSH (known_hosts cố định, token GHCR qua stdin) chạy `deploy/deploy.sh` (pull, `up -d --no-build`); job `check` gọi `/health` (chờ 2 phút), Swagger, FE. Chọn build trên Actions thay vì trên VPS vì VPS 2 GB RAM đang chạy SQL Server. Trigger `repository_dispatch` `fe-updated` cho repo FE.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `ci/96-cd-deploy` xếp chồng trên `chore/94-vps-compose` (#159), Refs #96, #97.
+- **Verification:** `yaml.safe_load` được, `docker compose config` hợp lệ (image GHCR), `bash -n`. Chưa chạy workflow, chưa có VPS; actionlint bị chặn cài.
+- **Reflection:** —
