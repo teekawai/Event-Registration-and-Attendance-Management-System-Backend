@@ -15,6 +15,7 @@ Internet ──443──▶ caddy ─┬─ /api/*, /swagger, /openapi/*, /healt
 | `deploy/db-init.sql` | Tạo login `sevent_app` chỉ có `db_datareader` + `db_datawriter`; API không dùng `sa` |
 | `.env.prod.example` | Mẫu biến môi trường; trên VPS copy thành `.env` |
 | `deploy/deploy.sh` | CD gọi qua SSH: pull image theo commit, `up -d` |
+| `deploy/backup-db.sh`, `deploy/restore-db.sh` | Sao lưu, khôi phục DB (mục 7) |
 | `.github/workflows/cd.yml` | CD: build image lên GHCR, deploy, kiểm tra sau deploy |
 
 ## 1. Chuẩn bị VPS
@@ -104,4 +105,38 @@ docker image prune -f
 | Không có HTTPS | DNS chưa trỏ đúng IP, cổng 80/443 bị chặn; `docker compose ... logs caddy` |
 | SQL Server tự tắt | VPS thiếu RAM (< 2 GB) |
 
-Sao lưu DB trước khi nộp: #98.
+## 7. Sao lưu và khôi phục DB (#98)
+
+`deploy/backup-db.sh` (chạy trên VPS, trong thư mục repo): `BACKUP DATABASE ... WITH CHECKSUM`, kiểm tra bằng `RESTORE VERIFYONLY`, chép file ra `backups/` (đã nằm trong `.gitignore`, `.dockerignore`), giữ 14 bản mới nhất (`KEEP=<n>` để đổi).
+
+```bash
+./deploy/backup-db.sh
+# Hằng ngày lúc 02:00 UTC (crontab -e của user deploy):
+0 2 * * * cd ~/sevent && ./deploy/backup-db.sh >> ~/sevent-backup.log 2>&1
+```
+
+Bản sao lưu nằm trên cùng VPS thì mất VPS là mất luôn: trước mỗi mốc (M2, nộp bài) và sau khi seed, chép 1 bản về máy khác:
+
+```bash
+scp '<VPS_USER>@<VPS_HOST>:sevent/backups/sevent-*.bak' ./    # chạy trên máy cá nhân
+```
+
+File `.bak` chứa toàn bộ dữ liệu (email, hash mật khẩu): không commit, không đưa lên chỗ công khai.
+
+Khôi phục (ghi đè toàn bộ DB, script hỏi xác nhận bằng tên DB): dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init` để gắn login `sevent_app` với user trong DB (cần khi khôi phục sang VPS khác), chạy lại `api`.
+
+```bash
+./deploy/restore-db.sh backups/sevent-20261220-020000Z.bak
+```
+
+Thử khôi phục ít nhất 1 lần trước khi nộp (vd trên máy local bằng `compose.yaml` + `compose.prod.yaml`, `SITE_ADDRESS=:80`), không đợi tới lúc cần.
+
+## 8. Kiểm tra trước khi nộp (M3)
+
+Cả nhóm cùng chạy trên URL thật, không dùng localhost (NFR-02):
+
+- [ ] Workflow CD lần cuối xanh cả 3 job; `/health` trả `Healthy`; Swagger mở được và có nút Authorize (NFR-03).
+- [ ] Đăng nhập được bằng tài khoản demo của cả 5 role (NFR-08).
+- [ ] Kịch bản demo end-to-end (`srs/00-overview.md` mục 8): Participant đăng ký phiên trên FE → Organiser thấy dashboard tăng 1 → nhập 1 file XML lỗi (bị từ chối, DB không đổi) rồi 1 file hợp lệ (dashboard tăng tương ứng).
+- [ ] Quy tắc biên: phiên `capacity = 2`, người thứ 3 vào danh sách chờ, người thứ 2 hủy thì người thứ 3 tự lên `Confirmed` (BR-22, BR-23).
+- [ ] Đã sao lưu sau khi demo xong và chép 1 bản về máy khác (mục 7).
