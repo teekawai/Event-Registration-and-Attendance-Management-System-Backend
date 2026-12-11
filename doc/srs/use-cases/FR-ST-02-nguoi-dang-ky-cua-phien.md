@@ -27,5 +27,8 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #38 `GET /sessions/{sessionId}/registrations`
 - #43 `GET /sessions/{sessionId}/attendance/summary`
 
+### Mẫu JSON
+#38 như [FR-OR-06](FR-OR-06-danh-sach-dang-ky.md#mẫu-json), #43 như [FR-ST-05](FR-ST-05-ket-qua-diem-danh.md#api).
+
 ## Tiêu chí chấp nhận
 - [ ] Given phiên có lượt `Waitlisted`, Then Staff không thấy lượt đó trong danh sách mặc định
