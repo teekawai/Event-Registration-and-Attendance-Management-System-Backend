@@ -1,0 +1,74 @@
+# Bản deploy trên VPS: thêm vào compose.yaml (SQL Server + migration + API) các phần chỉ cần khi chạy thật.
+#   cp .env.prod.example .env   # rồi đặt giá trị thật, KHÔNG commit .env
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# Caddy cấp HTTPS và gom FE + API vào 1 domain: /api, /swagger, /openapi, /health → API; còn lại → FE.
+# Hướng dẫn đầy đủ: doc/deploy.md
+
+services:
+  db:
+    restart: unless-stopped
+    environment:
+      # Bản Developer (mặc định của image) không được dùng cho môi trường thật; Express miễn phí, giới hạn 10 GB/DB
+      MSSQL_PID: Express
+    # Không mở cổng SQL Server ra Internet
+    ports: !reset []
+
+  # Tạo login sevent_app chỉ có quyền đọc/ghi DB, chạy sau migration, chạy lại an toàn (đổi mật khẩu nếu login đã có)
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "db,1433", "-U", "sa", "-C", "-b", "-i", "/db-init.sql"]
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD}
+      # sqlcmd đọc biến môi trường làm biến $(...) trong script
+      DB_NAME: ${DB_NAME:-sevent}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Đặt APP_DB_PASSWORD trong .env}
+    volumes:
+      - ./deploy/db-init.sql:/db-init.sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # API không dùng sa: chỉ sevent_app (db_datareader + db_datawriter)
+      ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sevent_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
+    # Chỉ đi qua Caddy
+    ports: !reset []
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  fe:
+    build:
+      # Build thẳng từ repo FE (public), không cần clone tay; đổi FE_REF để deploy branch/tag khác
+      context: ${FE_GIT_URL:-https://github.com/teekawai/Event-Registration-and-Attendance-Management-System-Frontend.git}#${FE_REF:-main}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      # Địa chỉ API trong mạng nội bộ của compose, cho code chạy phía server của FE (SSR)
+      SEVENT_API_URL: http://api:8080/api
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Đặt SITE_ADDRESS trong .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+      - fe
+
+volumes:
+  caddy-data:
+  caddy-config:

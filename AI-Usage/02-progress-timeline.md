@@ -386,3 +386,25 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11/12/2026 – Đạo (Claude Code), phần #94
+
+### AI-DAO-042 · Endpoint `/health` (#94)
+- **Initial state:** `plan.md` cần gọi `/health` sau deploy nhưng API chưa có.
+- **AI action:** Claude Code, prompt P04–P05.
+- **AI output:** `Common/Health/DatabaseHealthCheck.cs` (`CanConnectAsync`, không lộ chi tiết lỗi), `MapHealthChecks("/health")` Public, 2 test, ghi chú trong `api-contract.md` (ngoài `/api`, không có số `#`).
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `feat/94-health-endpoint`, Refs #94; sửa `Program.cs` (dùng chung) nên cần Tuấn approve.
+- **Verification:** `dotnet format`, build `-warnaserror`, 347/347 test, coverage dòng 95.5%.
+- **Reflection:** —
+
+### AI-DAO-043 · Compose cho VPS và hướng dẫn deploy (#94)
+- **Initial state:** `compose.yaml` (#120) chạy SQL Server + migration + API cho local; chưa có FE, HTTPS, nền tảng chưa chốt; API dùng `sa`.
+- **AI action:** Claude Code, prompt P04–P05; hỏi Đạo chọn nền tảng (VPS + compose, Azure, Render/Railway + SQL ngoài) và đã có hạ tầng chưa.
+- **AI output:** `compose.prod.yaml`, `deploy/Caddyfile` (định tuyến `/api`, `/swagger`, `/openapi`, `/health` → API, còn lại → FE), `deploy/db-init.sql` (login `sevent_app` chỉ `db_datareader` + `db_datawriter`), `.env.prod.example`, `doc/deploy.md`; cập nhật `plan.md`, NFR-02, CONTRIBUTING, CLAUDE.md. Đề xuất biến `SEVENT_API_URL` cho FE (FE chưa đọc).
+- **Human evaluation:** Đạo chọn VPS + compose, chưa có VPS nên làm phần cấu hình trước.
+- **Decision:** Accepted.
+- **Implementation:** branch `chore/94-vps-compose`, Refs #94.
+- **Verification:** `docker compose -f compose.yaml -f compose.prod.yaml config` hợp lệ, DB và API không mở cổng. Chưa `up` thật, chưa chạy `db-init.sql` trên SQL Server, chưa thử HTTPS.
+- **Reflection:** —

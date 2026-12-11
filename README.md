@@ -24,3 +24,7 @@ dotnet run --project Event-Registration-and-Attendance-Management-System-Backend
 ```
 
 Muốn chỉ chạy SQL Server trong Docker: `docker compose up db` (cổng `DB_PORT`, mặc định 1433).
+
+## Deploy
+
+VPS chạy `docker compose -f compose.yaml -f compose.prod.yaml` (thêm FE, Caddy HTTPS, login DB riêng cho API): [`doc/deploy.md`](doc/deploy.md).
