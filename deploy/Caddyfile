@@ -1,0 +1,14 @@
+# SITE_ADDRESS là domain (vd sevent.example.com hoặc 203.0.113.10.sslip.io): Caddy tự xin chứng chỉ HTTPS.
+# Đặt SITE_ADDRESS=:80 để chạy thử chỉ HTTP (local, chưa có domain).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	@api path /api/* /swagger /swagger/* /openapi/* /health
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy fe:3000
+	}
+}
