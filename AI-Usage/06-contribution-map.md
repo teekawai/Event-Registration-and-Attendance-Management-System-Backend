@@ -23,3 +23,4 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | API điểm danh (#33, #41–#43) | Đạo | Viết controller/service/repository, test, tài liệu | Chờ Tuấn review | #148 · AI-DAO-032 |
 | Nhập/xuất XML, XSD (#50–#52) | Đạo | Viết XSD, service, test XXE, tài liệu | Chờ Tuấn review | #149 · AI-DAO-033 |
 | Dọn code sau review (thứ tự role, sinh mã dùng chung) | Đạo | Viết refactor + test | Chờ Tuấn review | #152, #154 · AI-DAO-037 |
+| Postman: Auth, environment chung, hướng dẫn chạy (#1–#3a) | Đạo | Viết collection, environment, README | Chờ Tuấn review | #99 · AI-DAO-040 |
