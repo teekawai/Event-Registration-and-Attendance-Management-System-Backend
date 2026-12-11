@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Reports;
 using SEvent.Entities;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Reports;
 
 /// <summary>Báo cáo và dashboard (FR-AD-08, FR-AD-09, FR-OR-16, FR-OR-17).</summary>
 public interface IReportService

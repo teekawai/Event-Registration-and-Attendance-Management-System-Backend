@@ -5,7 +5,7 @@ using SEvent.Dtos.Certificates;
 using SEvent.Entities;
 using SEvent.Repositories;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Certificates;
 
 public sealed class CertificateService(
     ICertificateRepository certificates, ICurrentUser currentUser, TimeProvider time) : ICertificateService

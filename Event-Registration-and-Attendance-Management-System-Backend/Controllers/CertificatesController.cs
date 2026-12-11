@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SEvent.Common.Auth;
 using SEvent.Dtos.Certificates;
-using SEvent.Services;
+using SEvent.Services.Certificates;
 
 namespace SEvent.Controllers;
 

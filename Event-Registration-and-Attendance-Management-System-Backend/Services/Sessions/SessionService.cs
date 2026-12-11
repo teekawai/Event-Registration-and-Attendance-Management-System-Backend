@@ -4,8 +4,10 @@ using SEvent.Dtos.Events;
 using SEvent.Dtos.Sessions;
 using SEvent.Entities;
 using SEvent.Repositories;
+using SEvent.Services.Events;
+using SEvent.Services.Registrations;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Sessions;
 
 public sealed class SessionService(
     ISessionRepository sessions,

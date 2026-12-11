@@ -4,7 +4,7 @@ using SEvent.Dtos.Feedbacks;
 using SEvent.Entities;
 using SEvent.Repositories;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Feedbacks;
 
 public sealed class FeedbackService(IFeedbackRepository feedbacks, ICurrentUser currentUser, TimeProvider time) : IFeedbackService
 {

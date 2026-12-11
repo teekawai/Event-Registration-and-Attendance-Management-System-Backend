@@ -1,7 +1,7 @@
 using SEvent.Common.Paging;
 using SEvent.Dtos.Events;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Events;
 
 public interface IEventService
 {

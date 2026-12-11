@@ -1,7 +1,7 @@
 using SEvent.Dtos.Events;
 using SEvent.Dtos.Sessions;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Sessions;
 
 /// <summary>Quản lý phiên (FR-OR-03).</summary>
 public interface ISessionService
