@@ -15,6 +15,9 @@ GO
 
 IF USER_ID(N'sevent_app') IS NULL
     CREATE USER [sevent_app] FOR LOGIN [sevent_app];
+ELSE
+    -- DB khôi phục từ bản sao lưu ở server khác: gắn lại user với login hiện tại (SID khác)
+    ALTER USER [sevent_app] WITH LOGIN = [sevent_app];
 ALTER ROLE db_datareader ADD MEMBER [sevent_app];
 ALTER ROLE db_datawriter ADD MEMBER [sevent_app];
 GO

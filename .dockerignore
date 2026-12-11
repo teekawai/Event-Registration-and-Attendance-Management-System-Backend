@@ -12,3 +12,4 @@ SEvent.Tests/
 .env
 **/*.user
 **/appsettings.*.local.json
+backups/
