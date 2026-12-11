@@ -7,6 +7,9 @@
 services:
   db:
     restart: unless-stopped
+    environment:
+      # Bản Developer (mặc định của image) không được dùng cho môi trường thật; Express miễn phí, giới hạn 10 GB/DB
+      MSSQL_PID: Express
     # Không mở cổng SQL Server ra Internet
     ports: !reset []
 
