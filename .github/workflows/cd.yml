@@ -3,7 +3,8 @@ name: CD
 # Tự deploy lên VPS sau mỗi lần CI xanh trên main (#96, doc/deploy.md mục 5).
 # 1. build: build image API, migrator, FE và đẩy lên GHCR (tag = commit SHA và latest).
 # 2. deploy: SSH vào VPS, checkout đúng commit, pull image, `docker compose up`.
-# Chưa cấu hình VPS (biến VPS_HOST rỗng) thì chỉ build image, bỏ qua deploy.
+# 3. check: gọi /health và Swagger trên URL thật (#97).
+# Chưa cấu hình VPS (biến VPS_HOST rỗng) thì chỉ build image, bỏ qua deploy và check.
 
 on:
   workflow_run:
@@ -129,3 +130,28 @@ jobs:
           printf '%s\n' "$GHCR_TOKEN" | ssh "$TARGET" \
             "cd '$APP_DIR' && git fetch -q origin && git checkout -q --detach '$SHA' && ./deploy/deploy.sh '$SHA' '$GHCR_USER'"
 
+  check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: /health và Swagger trên URL thật (#97)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          # API vừa khởi động lại: thử tối đa 2 phút
+          for i in $(seq 1 24); do
+            if body=$(curl -fsS --max-time 5 "$SITE_URL/health") && [ "$body" = "Healthy" ]; then
+              echo "/health: $body"
+              break
+            fi
+            if [ "$i" = 24 ]; then echo "::error::/health không trả Healthy sau 2 phút"; exit 1; fi
+            sleep 5
+          done
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$SITE_URL/swagger/index.html")
+          echo "Swagger: $code"
+          [ "$code" = 200 ] || { echo "::error::Swagger trả $code"; exit 1; }
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$SITE_URL/")
+          echo "FE: $code"
+          [ "$code" = 200 ] || { echo "::error::FE trả $code"; exit 1; }
+          echo "Deploy OK: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

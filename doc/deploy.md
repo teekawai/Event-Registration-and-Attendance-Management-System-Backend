@@ -15,7 +15,7 @@ Internet ──443──▶ caddy ─┬─ /api/*, /swagger, /openapi/*, /healt
 | `deploy/db-init.sql` | Tạo login `sevent_app` chỉ có `db_datareader` + `db_datawriter`; API không dùng `sa` |
 | `.env.prod.example` | Mẫu biến môi trường; trên VPS copy thành `.env` |
 | `deploy/deploy.sh` | CD gọi qua SSH: pull image theo commit, `up -d` |
-| `.github/workflows/cd.yml` | CD: build image lên GHCR, deploy |
+| `.github/workflows/cd.yml` | CD: build image lên GHCR, deploy, kiểm tra sau deploy |
 
 ## 1. Chuẩn bị VPS
 
@@ -65,8 +65,9 @@ Sau đó mở `https://<SITE_ADDRESS>` (FE) và đăng nhập bằng tài khoả
 
 1. **build**: build image `sevent-api`, `sevent-migrator` (từ repo này) và `sevent-fe` (từ `main` của repo FE), đẩy lên `ghcr.io/teekawai/` với tag = commit SHA và `latest`. VPS không phải build, đỡ tốn RAM.
 2. **deploy**: SSH vào VPS, `git checkout` đúng commit, chạy `deploy/deploy.sh <sha>`: đăng nhập GHCR bằng token tạm của workflow, `pull`, `up -d` (chạy lại `migrate` → `db-init` → `api`, `fe`, `caddy`).
+3. **check** (#97): gọi `/health` (chờ tối đa 2 phút), Swagger và trang chủ FE trên `SITE_URL`; lỗi thì workflow đỏ.
 
-Khi biến `VPS_HOST` chưa có thì workflow chỉ build image, bỏ qua deploy.
+Khi biến `VPS_HOST` chưa có thì workflow chỉ build image, bỏ qua deploy và check.
 
 Cấu hình một lần, trong repo Backend → Settings:
 
