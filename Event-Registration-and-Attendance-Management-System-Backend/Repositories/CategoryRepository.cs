@@ -13,17 +13,21 @@ public sealed class CategoryRepository(AppDbContext db) : ICategoryRepository
     private static readonly EventStatus[] PublicStatuses =
         [EventStatus.Published, EventStatus.RegistrationClosed, EventStatus.Completed];
 
-    private IQueryable<CategoryDto> Dtos(Expression<Func<Category, bool>> filter) =>
+    private IQueryable<Category> Active(Expression<Func<Category, bool>> filter) =>
         db.Categories.AsNoTracking()
             .Where(c => !c.IsDeleted)
-            .Where(filter)
-            .Select(c => new CategoryDto(c.Id, c.Name, c.Description, db.Events.Count(e => e.CategoryId == c.Id && PublicStatuses.Contains(e.Status))));
+            .Where(filter);
+
+    // Select vào record (constructor theo vị trí) phải là bước cuối: EF Core không dịch được Where/OrderBy trên thuộc tính
+    // của DTO dựng bằng constructor sang SQL (provider InMemory của test thì vẫn chạy).
+    private IQueryable<CategoryDto> ToDtos(IQueryable<Category> categories) =>
+        categories.Select(c => new CategoryDto(c.Id, c.Name, c.Description, db.Events.Count(e => e.CategoryId == c.Id && PublicStatuses.Contains(e.Status))));
 
     public async Task<IReadOnlyList<CategoryDto>> ListAsync(CancellationToken ct) =>
-        await Dtos(_ => true).OrderBy(c => c.Name).ToListAsync(ct);
+        await ToDtos(Active(_ => true).OrderBy(c => c.Name)).ToListAsync(ct);
 
     public Task<CategoryDto?> GetDtoAsync(int id, CancellationToken ct) =>
-        Dtos(c => c.Id == id).FirstOrDefaultAsync(ct);
+        ToDtos(Active(c => c.Id == id)).FirstOrDefaultAsync(ct);
 
     public Task<Category?> FindAsync(int id, CancellationToken ct) =>
         db.Categories.FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted, ct);
