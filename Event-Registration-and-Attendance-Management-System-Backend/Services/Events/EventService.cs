@@ -5,7 +5,7 @@ using SEvent.Dtos.Events;
 using SEvent.Entities;
 using SEvent.Repositories;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Events;
 
 public sealed class EventService(IEventRepository events, ICurrentUser currentUser, TimeProvider time) : IEventService
 {

@@ -1,6 +1,6 @@
 using SEvent.Dtos.Feedbacks;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Feedbacks;
 
 public interface IFeedbackService
 {

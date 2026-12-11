@@ -5,7 +5,7 @@ using SEvent.Dtos.Certificates;
 using SEvent.Entities;
 using SEvent.Models;
 using SEvent.Repositories;
-using SEvent.Services;
+using SEvent.Services.Certificates;
 using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.Certificates;

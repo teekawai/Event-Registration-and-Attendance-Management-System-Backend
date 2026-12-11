@@ -115,7 +115,7 @@ gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file.json>
   "event": "COMMENT",
   "body": "Tóm tắt review + kết luận",
   "comments": [
-    { "path": "Event-Registration-and-Attendance-Management-System-Backend/Services/RegistrationService.cs", "line": 42, "side": "RIGHT", "body": "BR-23: ..." }
+    { "path": "Event-Registration-and-Attendance-Management-System-Backend/Services/Registrations/RegistrationService.cs", "line": 42, "side": "RIGHT", "body": "BR-23: ..." }
   ]
 }
 ```

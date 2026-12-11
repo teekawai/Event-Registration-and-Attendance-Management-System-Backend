@@ -5,7 +5,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Reports;
 using SEvent.Entities;
-using SEvent.Services;
+using SEvent.Services.Reports;
 
 namespace SEvent.Controllers;
 

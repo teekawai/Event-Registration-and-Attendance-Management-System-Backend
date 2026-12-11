@@ -70,7 +70,7 @@ Một project Web API, chia theo lớp. Thêm project mới (class library) là 
 ```
 Event-Registration-and-Attendance-Management-System-Backend/
 ├── Controllers/        # Nhận request, gọi service, trả response. Không chứa logic nghiệp vụ.
-├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 cặp IXxxService + XxxService.
+├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 thư mục con (Events/, Registrations/...) chứa cặp IXxxService + XxxService.
 ├── Repositories/      # Truy vấn DB qua AppDbContext. Mỗi nhóm chức năng 1 cặp IXxxRepository + XxxRepository.
 ├── Models/
 │   ├── AppDbContext.cs

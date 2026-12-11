@@ -1,7 +1,7 @@
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Registrations;
 
 /// <summary>Đăng ký phiên, hủy, danh sách chờ (FR-PA-04..06, FR-OR-06..08).</summary>
 public interface IRegistrationService

@@ -6,7 +6,7 @@ using SEvent.Dtos.Registrations;
 using SEvent.Entities;
 using SEvent.Repositories;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Registrations;
 
 public sealed class RegistrationService(
     IRegistrationRepository registrations, ICurrentUser currentUser, TimeProvider time) : IRegistrationService

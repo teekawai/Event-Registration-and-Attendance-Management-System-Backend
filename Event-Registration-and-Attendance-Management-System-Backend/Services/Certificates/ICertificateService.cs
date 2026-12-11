@@ -1,6 +1,6 @@
 using SEvent.Dtos.Certificates;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Certificates;
 
 public interface ICertificateService
 {

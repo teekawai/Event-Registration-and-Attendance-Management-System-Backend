@@ -9,7 +9,7 @@ using SEvent.Dtos.Reports;
 using SEvent.Entities;
 using SEvent.Repositories;
 
-namespace SEvent.Services;
+namespace SEvent.Services.Reports;
 
 public sealed class ReportService(IReportRepository reports, ICurrentUser currentUser, TimeProvider time) : IReportService
 {
