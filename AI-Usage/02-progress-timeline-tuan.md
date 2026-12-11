@@ -147,3 +147,25 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-review-dao`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-019 · Review 6 PR deploy của Đạo
+- **Initial state:** Đạo mở #157 (Postman Auth), #158 (`/health`), #159 (compose VPS), #160 (CD), #162 (sửa `/api/categories` 500 trên SQL Server), #163 (backup/restore DB); chưa ai review. Chưa có VPS, CD chưa chạy.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P04.
+- **AI output:** tóm tắt việc từng PR và nơi deploy; đọc diff, grep các repository khác (chỉ `CategoryRepository` `Select` trước `OrderBy`), nháp comment: #162 câu hỏi về test InMemory; #158 câu hỏi healthcheck container + nit; #159 FE chưa đọc `SEVENT_API_URL`, thiếu `UseForwardedHeaders`, hỏi ai thuê VPS; #160 tag image FE dùng SHA backend; #163 `restore-db.sh` kẹt `SINGLE_USER` khi `RESTORE` lỗi; #157 thiếu ảnh Postman trên API thật + nit `refreshToken`.
+- **Human evaluation:** Tuấn đọc code các PR (P05), đồng ý đăng toàn bộ comment (P04).
+- **Decision:** Accepted.
+- **Implementation:** 6 review `COMMENT` trên #157, #158, #159, #160, #162, #163; không approve, không merge.
+- **Verification:** CI (`build`, `pr-lint`) xanh trên cả 6 PR. Không chạy build/test local, không chạy thử compose/CD.
+- **Reflection:** —
+
+### AI-TUAN-020 · Ghi AI-Usage
+- **Initial state:** AI-TUAN-019 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P05.
+- **AI output:** prompt log `tuan/2026-12-11-claude-code.md` và các dòng trong file `-tuan`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-review-dao-deploy`).
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —

@@ -17,3 +17,5 @@ Phần của Tuấn, tách khỏi [`04-output-evaluation.md`](04-output-evaluati
 | AI-TUAN-016 | Review #149, #152, #146 | Đọc commit dùng chung 201a94a trước khi đề xuất đồng ý; chỉ ra rủi ro hạ work factor cho mã kích hoạt 2^40 | — | `Extra` có thể ghi đè key chuẩn (chỉ là gợi ý) |
 | AI-TUAN-017 | Review #154 | Grep không còn chỗ gọi cũ; chạy local | — | Test mã vẫn so với chính `CodeGenerator` tới khi Đạo thêm test |
 | AI-TUAN-018 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-TUAN-019 | Review #157–#160, #162, #163 | Comment có `file:line`, lý do và đề xuất sửa; grep xác nhận lỗi `Select` trước `OrderBy` chỉ có ở `CategoryRepository` | — | Không chạy local nên lỗi chỉ lộ khi chạy thật (compose, CD, restore) chưa được kiểm; AI-Usage của Đạo chỉ lướt |
+| AI-TUAN-020 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |

@@ -17,3 +17,5 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-016 | Tuấn | Đọc code PR; duyệt comment; đồng ý thay đổi dùng chung 201a94a | Đồng ý | P05, P06, P11; review trên #149, #152 | — |
 | AI-TUAN-017 | Tuấn | Đọc code PR; duyệt comment | Đồng ý | P09, P11; review trên #154 | — |
 | AI-TUAN-018 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
+| AI-TUAN-019 | Tuấn | Đọc code PR; duyệt comment trước khi đăng | Đồng ý | P04, P05; review trên #157–#160, #162, #163 | Chạy thử deploy khi có VPS |
+| AI-TUAN-020 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
