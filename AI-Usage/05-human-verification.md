@@ -49,3 +49,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-043 | Đạo | Chọn nền tảng VPS + compose | — | PR compose | `up` trên VPS thật, kiểm tra `/health`, Swagger, HTTPS; báo nhóm và team FE về nền tảng, `SEVENT_API_URL` |
 | AI-DAO-044 | — | Chưa | — | PR CD | Cấu hình biến/secret, chạy CD lần đầu sau khi merge, xem log 3 job |
 | AI-DAO-045 | — | Chưa | — | PR #98 | Chạy sao lưu + khôi phục thử (local hoặc VPS) trước khi nộp |
+| AI-DAO-046 | Đạo | Bật Docker daemon; xem kết quả test | Đồng ý tạo issue #161 và push | Issue #161, PR sửa lỗi | Tuấn review bản sửa (`CategoryRepository` của Đạo) |

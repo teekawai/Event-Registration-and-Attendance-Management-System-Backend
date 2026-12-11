@@ -428,3 +428,13 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** branch `chore/98-db-backup` xếp chồng trên `ci/96-cd-deploy` (#160); commit `MSSQL_PID` trên `chore/94-vps-compose` (#159).
 - **Verification:** `bash -n`, `docker compose config` có `MSSQL_PID: Express`. Chưa chạy sao lưu/khôi phục thật.
 - **Reflection:** —
+
+### AI-DAO-046 · Chạy thử deploy trên Docker local, sửa `/categories` (#161)
+- **Initial state:** #158–#160 và #98 chưa chạy thật; Đạo nhắc máy có Docker (daemon đang tắt, Đạo tự bật).
+- **AI action:** Claude Code, prompt P09–P11.
+- **AI output:** chạy `compose.yaml` + `compose.prod.yaml` (`SITE_ADDRESS=:80`, `.env` mật khẩu ngẫu nhiên); seed qua `sevent_app`; script gọi 37 GET với 5 role và các thao tác ghi; phát hiện `GET /api/categories` 500 (`Select` vào record rồi mới `OrderBy`, EF Core không dịch được; test InMemory không bắt được); sửa `CategoryRepository` (sắp xếp trước khi `Select`), thêm 2 test dùng provider SQL Server; tạo issue #161.
+- **Human evaluation:** Đạo nhắc máy có Docker, bật daemon, đồng ý tạo issue và push.
+- **Decision:** Accepted.
+- **Implementation:** branch `fix/161-category-list-sqlserver`; mô tả #158–#160 và PR #98 cập nhật kết quả chạy thật.
+- **Verification:** compose: đúng thứ tự, SQL Server Express, chỉ mở 80/443; `sevent_app` bị từ chối `CREATE TABLE`; `/health` 200/503/200 khi tắt bật DB; redeploy theo `IMAGE_TAG`; sao lưu/khôi phục giữ đủ dữ liệu; sau khi sửa 0 lỗi 5xx; test mới đỏ với code cũ, 347/347 xanh. Chưa thử: HTTPS của Caddy (cần domain), đăng nhập GHCR trong `deploy.sh`, workflow CD trên GitHub.
+- **Reflection:** —
