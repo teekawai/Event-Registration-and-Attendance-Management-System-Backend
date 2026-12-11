@@ -196,7 +196,7 @@ Tuần 1 xong hàng rào và đăng nhập được trên bản deploy, tuần 2
 
 ## CI/CD và deploy
 
-Đạo chịu trách nhiệm chính. Tech stack đã chốt 06/12: ASP.NET Core Web API, SQL Server, React (TypeScript). Nền tảng deploy cho API, FE và SQL Server **chưa chốt**; thầy chỉ yêu cầu cả hai tầng chạy trên URL thật, không phải localhost.
+Đạo chịu trách nhiệm chính. Tech stack đã chốt 06/12: ASP.NET Core Web API, SQL Server, React (TypeScript). Thầy yêu cầu cả hai tầng chạy trên URL thật, không phải localhost. Nền tảng deploy chốt 11/12 (Đạo, #94): 1 VPS Linux chạy `docker compose` (SQL Server + API + FE, Caddy làm HTTPS), hướng dẫn ở `deploy.md`.
 
 | Bước | Khi nào chạy | Nội dung | Người làm | Xong trước |
 | --- | --- | --- | --- | --- |
@@ -219,7 +219,7 @@ Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì s�
 - [x] (H2, hạn 07/12) Format lỗi, phân trang, enum, ngày giờ chung cho mọi API: chốt ở `api-contract.md` mục 1
 - [ ] Ai giữ nhóm use case nào trong mỗi cặp (đã chốt chia theo tầng)
 - [ ] Ngày M1, M2, M3
-- [ ] Nền tảng deploy cho API, FE và SQL Server
+- [x] Nền tảng deploy cho API, FE và SQL Server: VPS + `docker compose` (11/12, #94, `deploy.md`)
 - [ ] (H6) Ai viết JSON mẫu: FE tự viết nháp rồi BE duyệt, hay BE viết
 - [ ] Seed dữ liệu: để sau, chưa chốt thời điểm
 
