@@ -438,3 +438,13 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** branch `fix/161-category-list-sqlserver`; mô tả #158–#160 và PR #98 cập nhật kết quả chạy thật.
 - **Verification:** compose: đúng thứ tự, SQL Server Express, chỉ mở 80/443; `sevent_app` bị từ chối `CREATE TABLE`; `/health` 200/503/200 khi tắt bật DB; redeploy theo `IMAGE_TAG`; sao lưu/khôi phục giữ đủ dữ liệu; sau khi sửa 0 lỗi 5xx; test mới đỏ với code cũ, 347/347 xanh. Chưa thử: HTTPS của Caddy (cần domain), đăng nhập GHCR trong `deploy.sh`, workflow CD trên GitHub.
 - **Reflection:** —
+
+### AI-DAO-047 · Rà và đóng #121
+- **Initial state:** #121 còn mở, checklist trống, dù các PR liên quan đã merge.
+- **AI action:** Claude Code, prompt P12.
+- **AI output:** đối chiếu 5 hướng sửa và 4 chỗ đang cấn với `main` (A1/`user_roles`, bỏ `managed_by_id`, `password_hash` NULL, mã kích hoạt BR-08/BR-54, Staff không tự check-in, claim `role` mảng, Swagger mọi môi trường); đánh dấu checklist kèm số PR, comment bảng đối chiếu, đóng issue.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** issue #121 (sửa mô tả, comment, đóng). Không đổi code.
+- **Verification:** `grep` entity, `sevent_schema.sql`, `api-contract.md`, service; Swagger ở `Production` (AI-DAO-046).
+- **Reflection:** —

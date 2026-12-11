@@ -50,3 +50,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-044 | — | Chưa | — | PR CD | Cấu hình biến/secret, chạy CD lần đầu sau khi merge, xem log 3 job |
 | AI-DAO-045 | — | Chưa | — | PR #98 | Chạy sao lưu + khôi phục thử (local hoặc VPS) trước khi nộp |
 | AI-DAO-046 | Đạo | Bật Docker daemon; xem kết quả test | Đồng ý tạo issue #161 và push | Issue #161, PR sửa lỗi | Tuấn review bản sửa (`CategoryRepository` của Đạo) |
+| AI-DAO-047 | — | Chưa | — | Comment đóng #121 | Đạo/Tuấn đọc lại comment, mở lại nếu thiếu |
