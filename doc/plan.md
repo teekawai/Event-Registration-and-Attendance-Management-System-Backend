@@ -23,7 +23,7 @@ Chia theo tầng (Tuấn chốt 06/12): cặp BE là Tuấn + Đạo, cặp FE l
 **Việc chung của cặp**
 
 - Quy ước API chung (H2): format lỗi, phân trang, enum, ngày giờ
-- JSON mẫu cho endpoint (H6, ai viết **chưa chốt**)
+- JSON mẫu cho endpoint (H6, BE viết trong cùng PR với API)
 
 **Tuấn**
 
@@ -220,7 +220,7 @@ Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì s�
 - [ ] Ai giữ nhóm use case nào trong mỗi cặp (đã chốt chia theo tầng)
 - [ ] Ngày M1, M2, M3
 - [ ] Nền tảng deploy cho API, FE và SQL Server
-- [ ] (H6) Ai viết JSON mẫu: FE tự viết nháp rồi BE duyệt, hay BE viết
+- [x] (H6) Ai viết JSON mẫu: BE viết, ghi ở mục "Mẫu JSON" của use case trong cùng PR với API (thực tế từ 07/12: #141–#150; #81)
 - [ ] Seed dữ liệu: để sau, chưa chốt thời điểm
 
 Đã chốt ngày 06/12 (Tuấn): đăng nhập bằng JWT stateless có refresh token; email duy nhất toàn hệ thống, một email một vai trò; Organiser tạo tài khoản Staff/Speaker bằng email do Organiser tự nhập, dùng lại được cho nhiều sự kiện; liên hệ qua Organiser, không có thông tin liên hệ theo sự kiện; chứng nhận cấp cho người có tham gia sự kiện; chia việc theo tầng; bản phân công gốc nằm trong repo; FE dùng React TypeScript; không phân cặp review chéo. Tạm thời không chia lại tải.
