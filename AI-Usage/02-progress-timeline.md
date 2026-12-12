@@ -386,3 +386,65 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11/12/2026 – Đạo (Claude Code), phần #94
+
+### AI-DAO-042 · Endpoint `/health` (#94)
+- **Initial state:** `plan.md` cần gọi `/health` sau deploy nhưng API chưa có.
+- **AI action:** Claude Code, prompt P04–P05.
+- **AI output:** `Common/Health/DatabaseHealthCheck.cs` (`CanConnectAsync`, không lộ chi tiết lỗi), `MapHealthChecks("/health")` Public, 2 test, ghi chú trong `api-contract.md` (ngoài `/api`, không có số `#`).
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `feat/94-health-endpoint`, Refs #94; sửa `Program.cs` (dùng chung) nên cần Tuấn approve.
+- **Verification:** `dotnet format`, build `-warnaserror`, 347/347 test, coverage dòng 95.5%.
+- **Reflection:** —
+
+### AI-DAO-043 · Compose cho VPS và hướng dẫn deploy (#94)
+- **Initial state:** `compose.yaml` (#120) chạy SQL Server + migration + API cho local; chưa có FE, HTTPS, nền tảng chưa chốt; API dùng `sa`.
+- **AI action:** Claude Code, prompt P04–P05; hỏi Đạo chọn nền tảng (VPS + compose, Azure, Render/Railway + SQL ngoài) và đã có hạ tầng chưa.
+- **AI output:** `compose.prod.yaml`, `deploy/Caddyfile` (định tuyến `/api`, `/swagger`, `/openapi`, `/health` → API, còn lại → FE), `deploy/db-init.sql` (login `sevent_app` chỉ `db_datareader` + `db_datawriter`), `.env.prod.example`, `doc/deploy.md`; cập nhật `plan.md`, NFR-02, CONTRIBUTING, CLAUDE.md. Đề xuất biến `SEVENT_API_URL` cho FE (FE chưa đọc).
+- **Human evaluation:** Đạo chọn VPS + compose, chưa có VPS nên làm phần cấu hình trước.
+- **Decision:** Accepted.
+- **Implementation:** branch `chore/94-vps-compose`, Refs #94.
+- **Verification:** `docker compose -f compose.yaml -f compose.prod.yaml config` hợp lệ, DB và API không mở cổng. Chưa `up` thật, chưa chạy `db-init.sql` trên SQL Server, chưa thử HTTPS.
+- **Reflection:** —
+
+### AI-DAO-044 · CD và kiểm tra sau deploy (#96, #97)
+- **Initial state:** #159 có compose cho VPS, deploy tay; chưa có CD, chưa tự kiểm tra sau deploy.
+- **AI action:** Claude Code, prompt P07.
+- **AI output:** `.github/workflows/cd.yml`: sau CI xanh trên `main` build `sevent-api`, `sevent-migrator`, `sevent-fe` lên GHCR (tag SHA + `latest`); nếu có `VPS_HOST` thì SSH (known_hosts cố định, token GHCR qua stdin) chạy `deploy/deploy.sh` (pull, `up -d --no-build`); job `check` gọi `/health` (chờ 2 phút), Swagger, FE. Chọn build trên Actions thay vì trên VPS vì VPS 2 GB RAM đang chạy SQL Server. Trigger `repository_dispatch` `fe-updated` cho repo FE.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `ci/96-cd-deploy` xếp chồng trên `chore/94-vps-compose` (#159), Refs #96, #97.
+- **Verification:** `yaml.safe_load` được, `docker compose config` hợp lệ (image GHCR), `bash -n`. Chưa chạy workflow, chưa có VPS; actionlint bị chặn cài.
+- **Reflection:** —
+
+### AI-DAO-045 · Sao lưu DB và kiểm tra trước khi nộp (#98)
+- **Initial state:** #159, #160 có deploy và CD; chưa có sao lưu DB, chưa có checklist demo trên URL thật.
+- **AI action:** Claude Code, prompt P08.
+- **AI output:** `deploy/backup-db.sh` (`BACKUP ... WITH CHECKSUM`, `RESTORE VERIFYONLY`, chép ra `backups/`, giữ 14 bản), `deploy/restore-db.sh` (xác nhận bằng tên DB, dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init`), `db-init.sql` thêm `ALTER USER ... WITH LOGIN` cho DB khôi phục từ server khác, `backups/` vào `.gitignore`/`.dockerignore`, `deploy.md` mục 7 (cron, chép bản sao về máy khác) và mục 8 (checklist M3 theo kịch bản end-to-end). AI tự phát hiện thêm: image SQL Server mặc định là bản Developer, không được dùng cho môi trường thật → `MSSQL_PID=Express` trong #159.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `chore/98-db-backup` xếp chồng trên `ci/96-cd-deploy` (#160); commit `MSSQL_PID` trên `chore/94-vps-compose` (#159).
+- **Verification:** `bash -n`, `docker compose config` có `MSSQL_PID: Express`. Chưa chạy sao lưu/khôi phục thật.
+- **Reflection:** —
+
+### AI-DAO-046 · Chạy thử deploy trên Docker local, sửa `/categories` (#161)
+- **Initial state:** #158–#160 và #98 chưa chạy thật; Đạo nhắc máy có Docker (daemon đang tắt, Đạo tự bật).
+- **AI action:** Claude Code, prompt P09–P11.
+- **AI output:** chạy `compose.yaml` + `compose.prod.yaml` (`SITE_ADDRESS=:80`, `.env` mật khẩu ngẫu nhiên); seed qua `sevent_app`; script gọi 37 GET với 5 role và các thao tác ghi; phát hiện `GET /api/categories` 500 (`Select` vào record rồi mới `OrderBy`, EF Core không dịch được; test InMemory không bắt được); sửa `CategoryRepository` (sắp xếp trước khi `Select`), thêm 2 test dùng provider SQL Server; tạo issue #161.
+- **Human evaluation:** Đạo nhắc máy có Docker, bật daemon, đồng ý tạo issue và push.
+- **Decision:** Accepted.
+- **Implementation:** branch `fix/161-category-list-sqlserver`; mô tả #158–#160 và PR #98 cập nhật kết quả chạy thật.
+- **Verification:** compose: đúng thứ tự, SQL Server Express, chỉ mở 80/443; `sevent_app` bị từ chối `CREATE TABLE`; `/health` 200/503/200 khi tắt bật DB; redeploy theo `IMAGE_TAG`; sao lưu/khôi phục giữ đủ dữ liệu; sau khi sửa 0 lỗi 5xx; test mới đỏ với code cũ, 347/347 xanh. Chưa thử: HTTPS của Caddy (cần domain), đăng nhập GHCR trong `deploy.sh`, workflow CD trên GitHub.
+- **Reflection:** —
+
+### AI-DAO-047 · Rà và đóng #121
+- **Initial state:** #121 còn mở, checklist trống, dù các PR liên quan đã merge.
+- **AI action:** Claude Code, prompt P12.
+- **AI output:** đối chiếu 5 hướng sửa và 4 chỗ đang cấn với `main` (A1/`user_roles`, bỏ `managed_by_id`, `password_hash` NULL, mã kích hoạt BR-08/BR-54, Staff không tự check-in, claim `role` mảng, Swagger mọi môi trường); đánh dấu checklist kèm số PR, comment bảng đối chiếu, đóng issue.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** issue #121 (sửa mô tả, comment, đóng). Không đổi code.
+- **Verification:** `grep` entity, `sevent_schema.sql`, `api-contract.md`, service; Swagger ở `Production` (AI-DAO-046).
+- **Reflection:** —

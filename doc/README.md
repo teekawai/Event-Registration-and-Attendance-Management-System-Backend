@@ -8,6 +8,7 @@ Thứ tự nên đọc khi mới vào dự án:
 4. [`api-contract.md`](api-contract.md) – danh sách endpoint (method, path, mô tả ngắn).
 5. [`database/`](database/) – `sevent_schema.sql` và ERD (`sevent_erd.drawio`).
 6. [`CONTRIBUTING.md`](CONTRIBUTING.md) – quy ước code, git, PR, test, ghi nhận AI.
+   - [`deploy.md`](deploy.md) – deploy lên VPS bằng `docker compose`, kiểm tra sau deploy.
 7. [`plan.md`](plan.md) – mốc thời gian, ai làm use case nào, hàng rào chung, CI/CD, peer feedback.
 
 ```
@@ -21,6 +22,7 @@ doc/
 ├── api-contract.md
 ├── database/
 ├── CONTRIBUTING.md
+├── deploy.md               ← deploy lên VPS
 └── plan.md               ← kế hoạch 3 tuần và phân công
 ```
 
