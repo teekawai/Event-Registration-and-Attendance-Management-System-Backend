@@ -220,7 +220,7 @@ Những điểm dưới đây cần cả nhóm quyết; ai quyết xong thì s�
 - [ ] Ai giữ nhóm use case nào trong mỗi cặp (đã chốt chia theo tầng)
 - [ ] Ngày M1, M2, M3
 - [ ] Nền tảng deploy cho API, FE và SQL Server
-- [x] (H6) Ai viết JSON mẫu: BE viết, ghi ở mục "Mẫu JSON" của use case trong cùng PR với API (thực tế từ 07/12: #141–#150; #81)
+- [x] (H6) Ai viết JSON mẫu: BE viết, ghi ở mục "Mẫu JSON" của use case trong cùng PR với API (thực tế từ 07/12: #141–#150; #81). Chốt: Đạo đề xuất, cặp FE đồng ý; ghi nhận 13/12
 - [ ] Seed dữ liệu: để sau, chưa chốt thời điểm
 
 Đã chốt ngày 06/12 (Tuấn): đăng nhập bằng JWT stateless có refresh token; email duy nhất toàn hệ thống, một email một vai trò; Organiser tạo tài khoản Staff/Speaker bằng email do Organiser tự nhập, dùng lại được cho nhiều sự kiện; liên hệ qua Organiser, không có thông tin liên hệ theo sự kiện; chứng nhận cấp cho người có tham gia sự kiện; chia việc theo tầng; bản phân công gốc nằm trong repo; FE dùng React TypeScript; không phân cặp review chéo. Tạm thời không chia lại tải.
