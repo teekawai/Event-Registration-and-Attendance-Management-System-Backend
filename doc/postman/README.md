@@ -23,7 +23,7 @@ Mỗi nhóm endpoint trong `doc/api-contract.md` mục 2 có một collection, m
 1. Chạy API trên DB đã seed demo (NFR-08): `dotnet run --project Event-Registration-and-Attendance-Management-System-Backend -- --seed`, xem `CLAUDE.md` mục Lệnh.
 2. Import mọi file `*.postman_collection.json` và `sevent-local.postman_environment.json`, chọn environment **SEvent – local**.
 3. Trong environment, đặt `demoPassword` là giá trị `Seed:DemoPassword` lúc seed (chỉ lưu ở Current value, không commit). Đổi `baseUrl` nếu cần: `http://localhost:5111/api` khi chạy `dotnet run`, `http://localhost:<API_PORT>/api` (mặc định 8080) khi chạy `docker compose`, URL deploy khi demo.
-4. Chạy các request `#2 POST /auth/login` trong `sevent-auth`: mỗi request lưu access token của một role (`adminToken`, `organiserToken`, `otherOrganiserToken`, `staffToken`, `otherStaffToken`, `speakerToken`, `participantToken`) và `refreshToken` vào environment.
+4. Chạy các request `#2 POST /auth/login` trong `sevent-auth`: mỗi request lưu access token của một role (`adminToken`, `organiserToken`, `otherOrganiserToken`, `staffToken`, `otherStaffToken`, `speakerToken`, `participantToken`) vào environment; riêng request Participant lưu thêm `refreshToken` cho #3a.
 5. Chạy các collection khác. Biến trong environment được ưu tiên hơn biến của collection, nên token vừa lưu được dùng luôn. Các id (`eventId`, `sessionId`, `registrationId`…) vẫn là biến của từng collection: sửa theo dữ liệu đang có, mô tả mỗi collection ghi biến nào lấy từ đâu.
 
 Access token hết hạn theo BR-03: chạy lại request đăng nhập, hoặc `#3a POST /auth/refresh`.

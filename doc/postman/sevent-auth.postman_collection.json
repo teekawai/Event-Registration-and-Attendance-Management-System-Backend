@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SEvent – Auth (#1–#3a)",
-    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Chạy trước các collection khác: các request #2 đăng nhập bằng tài khoản seed demo (NFR-08) và lưu adminToken, organiserToken, otherOrganiserToken, staffToken, otherStaffToken, speakerToken, participantToken, refreshToken vào environment đang chọn (import `sevent-local.postman_environment.json`, xem `doc/postman/README.md`). Biến: baseUrl (vd http://localhost:5111/api khi chạy `dotnet run`), demoPassword là giá trị `Seed:DemoPassword` lúc seed (không commit). #1 kích hoạt tài khoản tạo sẵn (FR-PA-01, BR-08): pendingEmail và activationCode lấy từ response của #28 POST /events/{id}/staff với email mới. #3a dùng refreshToken của lần đăng nhập gần nhất, nên chạy ngay sau #2 Participant.",
+    "description": "Mỗi endpoint có ít nhất 1 request thành công và 1 request lỗi (CONTRIBUTING). Chạy trước các collection khác: các request #2 đăng nhập bằng tài khoản seed demo (NFR-08) và lưu adminToken, organiserToken, otherOrganiserToken, staffToken, otherStaffToken, speakerToken, participantToken và refreshToken (của Participant) vào environment đang chọn (import `sevent-local.postman_environment.json`, xem `doc/postman/README.md`). Biến: baseUrl (vd http://localhost:5111/api khi chạy `dotnet run`), demoPassword là giá trị `Seed:DemoPassword` lúc seed (không commit). #1 kích hoạt tài khoản tạo sẵn (FR-PA-01, BR-08): pendingEmail và activationCode lấy từ response của #28 POST /events/{id}/staff với email mới. #3a dùng refreshToken của #2 Participant (chỉ request này lưu refreshToken).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -249,7 +249,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('adminToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
@@ -294,7 +293,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('organiserToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
@@ -339,7 +337,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('otherOrganiserToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
@@ -384,7 +381,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('staffToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
@@ -429,7 +425,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('otherStaffToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
@@ -474,7 +469,6 @@
               "  const body = pm.response.json();",
               "  const store = pm.environment.name ? pm.environment : pm.collectionVariables;",
               "  store.set('speakerToken', body.accessToken);",
-              "  store.set('refreshToken', body.refreshToken);",
               "}"
             ]
           }
