@@ -53,3 +53,5 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-050 | Đạo | Chọn hướng cho 2 câu hỏi, yêu cầu phân tích thêm, duyệt push | Đồng ý | Thread trên 6 PR, FE#25, #171 | Tuấn kiểm tra lại các thread; chạy thử restore trên VPS/local |
 | AI-DAO-051 | Đạo | Đọc nháp review | Yêu cầu Approve cả 2 | Review trên #168, #169 | — |
 | AI-DAO-052 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-053 | Đạo | Xác nhận cặp FE đã đồng ý H6 | Đồng ý merge | Thread đã resolve trên #170; commit squash ef9a7a1 | Bổ sung tên người FE chốt, ngày chốt hoặc link tin nhắn; Tuấn xem câu trả lời ở thread |
+| AI-DAO-054 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
