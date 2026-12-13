@@ -2,7 +2,7 @@
 #   cp .env.prod.example .env   # rồi đặt giá trị thật, KHÔNG commit .env
 #   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 # Caddy cấp HTTPS và gom FE + API vào 1 domain: /api, /swagger, /openapi, /health → API; còn lại → FE.
-# Image: CD (#96) build sẵn trên GitHub Actions, đẩy lên GHCR, VPS chỉ pull (IMAGE_TAG = commit SHA).
+# Image: CD (#96) build sẵn trên GitHub Actions, đẩy lên GHCR, VPS chỉ pull (IMAGE_TAG = SHA commit backend, FE_IMAGE_TAG = SHA commit FE).
 # Deploy tay thì `up --build` build tại chỗ và gắn cùng tên image.
 # Hướng dẫn đầy đủ: doc/deploy.md
 
@@ -47,7 +47,7 @@ services:
         condition: service_completed_successfully
 
   fe:
-    image: ghcr.io/teekawai/sevent-fe:${IMAGE_TAG:-latest}
+    image: ghcr.io/teekawai/sevent-fe:${FE_IMAGE_TAG:-latest}
     build:
       # Build thẳng từ repo FE (public), không cần clone tay; đổi FE_REF để deploy branch/tag khác
       context: ${FE_GIT_URL:-https://github.com/teekawai/Event-Registration-and-Attendance-Management-System-Frontend.git}#${FE_REF:-main}

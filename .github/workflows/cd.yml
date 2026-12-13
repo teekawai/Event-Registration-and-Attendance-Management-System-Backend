@@ -1,7 +1,8 @@
 name: CD
 
 # Tự deploy lên VPS sau mỗi lần CI xanh trên main (#96, doc/deploy.md mục 5).
-# 1. build: build image API, migrator, FE và đẩy lên GHCR (tag = commit SHA và latest).
+# 1. build: build image API, migrator (tag = SHA commit backend) và FE (tag = SHA commit FE), đẩy lên GHCR, kèm latest.
+#    Mỗi tag ứng với đúng 1 commit nên quay lại bản cũ được bằng tag.
 # 2. deploy: SSH vào VPS, checkout đúng commit, pull image, `docker compose up`.
 # 3. check: gọi /health và Swagger trên URL thật (#97).
 # Chưa cấu hình VPS (biến VPS_HOST rỗng) thì chỉ build image, bỏ qua deploy và check.
@@ -44,9 +45,17 @@ jobs:
       packages: write
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
+      fe_sha: ${{ steps.fe.outputs.sha }}
     steps:
       - id: sha
         run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      # Chốt SHA của main FE lúc này rồi build đúng commit đó, để tag FE không lệch nếu FE merge giữa chừng
+      - id: fe
+        run: |
+          fe_sha=$(git ls-remote "$FE_GIT_URL" refs/heads/main | cut -f1)
+          [ -n "$fe_sha" ] || { echo "::error::Không lấy được SHA main của repo FE"; exit 1; }
+          echo "sha=$fe_sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
@@ -60,7 +69,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # fe-updated: backend không đổi, image API/migrator của SHA này đã có từ lần CD trước thì không build lại
+      # (build lại sẽ ghi đè tag cũ bằng nội dung khác)
+      - id: api
+        if: github.event_name == 'repository_dispatch'
+        env:
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          if docker manifest inspect "$IMAGE_PREFIX-api:$SHA" >/dev/null 2>&1 &&
+             docker manifest inspect "$IMAGE_PREFIX-migrator:$SHA" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build API
+        if: steps.api.outputs.exists != 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -73,6 +95,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=api
 
       - name: Build migrator
+        if: steps.api.outputs.exists != 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -87,13 +110,17 @@ jobs:
       - name: Build FE (main của repo FE)
         uses: docker/build-push-action@v6
         with:
-          context: ${{ env.FE_GIT_URL }}#main
+          context: ${{ env.FE_GIT_URL }}#${{ steps.fe.outputs.sha }}
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}-fe:${{ steps.sha.outputs.sha }}
+            ${{ env.IMAGE_PREFIX }}-fe:${{ steps.fe.outputs.sha }}
             ${{ env.IMAGE_PREFIX }}-fe:latest
           cache-from: type=gha,scope=fe
           cache-to: type=gha,mode=max,scope=fe
+
+      - name: Ghi tag để quay lại bản cũ
+        run: |
+          echo "Tag API/migrator: \`${{ steps.sha.outputs.sha }}\`, tag FE: \`${{ steps.fe.outputs.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: build
@@ -123,12 +150,13 @@ jobs:
           TARGET: ${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}
           APP_DIR: ${{ vars.VPS_APP_DIR || 'sevent' }}
           SHA: ${{ needs.build.outputs.sha }}
+          FE_SHA: ${{ needs.build.outputs.fe_sha }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # Token GHCR đi qua stdin, không nằm trong dòng lệnh (không lộ ở `ps` trên VPS); hết hạn khi job xong
         run: |
           printf '%s\n' "$GHCR_TOKEN" | ssh "$TARGET" \
-            "cd '$APP_DIR' && git fetch -q origin && git checkout -q --detach '$SHA' && ./deploy/deploy.sh '$SHA' '$GHCR_USER'"
+            "cd '$APP_DIR' && git fetch -q origin && git checkout -q --detach '$SHA' && ./deploy/deploy.sh '$SHA' '$GHCR_USER' '$FE_SHA'"
 
   check:
     needs: deploy

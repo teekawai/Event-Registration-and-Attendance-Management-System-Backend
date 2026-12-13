@@ -63,8 +63,8 @@ Sau đó mở `https://<SITE_ADDRESS>` (FE) và đăng nhập bằng tài khoả
 
 `.github/workflows/cd.yml` chạy sau mỗi lần CI xanh trên `main`:
 
-1. **build**: build image `sevent-api`, `sevent-migrator` (từ repo này) và `sevent-fe` (từ `main` của repo FE), đẩy lên `ghcr.io/teekawai/` với tag = commit SHA và `latest`. VPS không phải build, đỡ tốn RAM.
-2. **deploy**: SSH vào VPS, `git checkout` đúng commit, chạy `deploy/deploy.sh <sha>`: đăng nhập GHCR bằng token tạm của workflow, `pull`, `up -d` (chạy lại `migrate` → `db-init` → `api`, `fe`, `caddy`).
+1. **build**: build image `sevent-api`, `sevent-migrator` (từ repo này, tag = SHA commit backend) và `sevent-fe` (từ `main` của repo FE, tag = SHA commit FE), đẩy lên `ghcr.io/teekawai/`, kèm tag `latest`. Hai tag được ghi ở tóm tắt của workflow. Khi chạy do `fe-updated`, image API/migrator của commit đó đã có thì không build lại. VPS không phải build, đỡ tốn RAM.
+2. **deploy**: SSH vào VPS, `git checkout` đúng commit, chạy `deploy/deploy.sh <sha> <user> <fe-sha>`: đăng nhập GHCR bằng token tạm của workflow, `pull`, `up -d` (chạy lại `migrate` → `db-init` → `api`, `fe`, `caddy`).
 3. **check** (#97): gọi `/health` (chờ tối đa 2 phút), Swagger và trang chủ FE trên `SITE_URL`; lỗi thì workflow đỏ.
 
 Khi biến `VPS_HOST` chưa có thì workflow chỉ build image, bỏ qua deploy và check.
@@ -93,6 +93,8 @@ docker image prune -f
 ```
 
 `migrate` và `db-init` chạy lại mỗi lần `up`: migration mới được áp, migration đã áp thì bỏ qua.
+
+Quay lại bản cũ: lấy 2 tag ở tóm tắt của lần CD tốt gần nhất, trên VPS `git checkout --detach <sha>` rồi `echo <token GHCR> | ./deploy/deploy.sh <sha> <user> <fe-sha>`. Migration không tự gỡ: bản cũ phải chạy được với schema mới, nếu không thì phải khôi phục DB từ bản sao lưu.
 
 ## 6. Xử lý sự cố
 
