@@ -27,7 +27,7 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-TUAN-006 | Tuấn | Chọn 3 phương án cho điểm chưa rõ; đọc `report-spec.md` và bảng tính tay; duyệt mô tả PR | Đồng ý | P02, P03; PR của issue #101 | Khải (FE) xác nhận các điểm *(đề xuất)*; đối chiếu với API khi làm #86 |
 | AI-TUAN-007 | — | Chưa | — | P01–P02 | Tuấn gửi nơi footer xuất hiện để xác định nguyên nhân |
 | AI-TUAN-008 | Tuấn | Đọc hết code thay đổi của 5 PR; chọn cách xử lý từng mục (P04, P06); yêu cầu chạy test và compose trước khi push | Đồng ý push | P04–P10; #127, #132, #135, #136, #137 | Đạo review lại 7 PR và resolve thread |
-| AI-TUAN-009 | Tuấn | Đọc lại các dòng AI-Usage (P06, 13/12) | Đồng ý | PR này | — |
+| AI-TUAN-009 | Tuấn | Đọc lại các dòng AI-Usage (13/12) | Đồng ý | PR này | — |
 | AI-DAO-022 | Đạo | Đọc bản nháp review và đồng ý đăng Approve | Đồng ý | Review trên #127, #132, #134–#137 | Đạo tự đọc lại code PR; Tuấn giải conflict `Program.cs` cho #134–#137 và merge |
 | AI-DAO-023 | — | Chưa | — | #139 | Thành viên khác review #139; kiểm tra runtime .NET trên server deploy |
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |

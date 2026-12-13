@@ -28,5 +28,3 @@ Phần của Tuấn, tách khỏi [`04-output-evaluation.md`](04-output-evaluati
 | AI-TUAN-027 | Xử lý review #168, #169 | Diff ngoài rename chỉ `using`/`namespace`; 349/349 test | Lần ghi file đầu đổi xuống dòng LF → CRLF (AI tự phát hiện qua `git diff --stat`, sửa trước khi commit) | PR #169 lớn hơn phạm vi #166, chờ Đạo review lại |
 | AI-TUAN-028 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
 | AI-TUAN-029 | `/fix-pr` #168, #169 | Đúng: 2 PR đã approve, CI xanh, các thread đã có trả lời; 3 commit `main` mới chỉ đổi docs | — | Không kiểm tra từng file trong 8 commit #168 thua `main` |
-| AI-TUAN-030 | Đối chiếu `AI-Usage/` với yêu cầu | Đủ 7 file; chỉ ra reflection trống, Hiển/Khải 0 ID | Câu "quét không thấy gì" nói quá phạm vi thật (6 mẫu, chỉ `main`); Tuấn hỏi lại (P03) thì AI nêu rõ giới hạn. Số dòng "Chưa" lần đầu báo 34, đúng là 30 (AI tự phát hiện khi liệt kê, P04) | Dữ liệu cá nhân dạng khác (số điện thoại, MSSV, tên) chưa quét |
-| AI-TUAN-031 | Cập nhật human verification | Chỉ sửa dòng của Tuấn, giữ nguyên dòng của Đạo theo P06; AI-TUAN-007 giữ "Chưa" vì việc chờ không phải đọc code | — | — |
