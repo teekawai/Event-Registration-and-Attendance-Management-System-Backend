@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SEvent.Common.Auth;
+using SEvent.Common.Health;
 using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
@@ -159,6 +160,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
+// Kiểm tra sau deploy: GET /health (API + kết nối DB)
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
 var app = builder.Build();
 
 // NFR-08: `--seed` nạp dữ liệu demo vào DB trống rồi thoát, không mở cổng HTTP
@@ -192,5 +196,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();

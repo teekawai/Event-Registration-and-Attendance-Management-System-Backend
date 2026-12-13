@@ -45,3 +45,11 @@
 | AI-DAO-036 | Review 3 PR của Tuấn | Phát hiện tạo phiên song song trùng giờ (#150) | Vòng 1 #151 kiểm tra trên `main` cũ nên bỏ sót `sevent-venues` cổng 5000 (AI tự phát hiện ở vòng 2); câu hỏi #150 để trong thân review nên Tuấn bỏ sót (Đạo phát hiện); script thử lại đọc nhầm thông báo lỗi 503 thành dữ liệu (AI tự phát hiện, đã kiểm tra không trùng thread) | Không chạy SQL Server khi review |
 | AI-DAO-037 | Gợi ý còn mở (#152, #154) | Không đổi hành vi, có test cho thứ tự role | — | #149 còn gọi `RegistrationService.GenerateCode()`, PR merge sau phải sửa |
 | AI-DAO-038 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-DAO-039 | Review lại #151 | Kiểm tra trên cây gộp với `main` mới nên phủ cả collection mới (`sevent-sessions`) | — | — |
+| AI-DAO-040 | Postman Auth + environment | Phủ đủ #1–#3a, có ca lỗi cho mỗi endpoint; token dùng chung qua environment | — | Chưa chạy trên API thật; script lưu token cần chọn environment, nếu không chỉ lưu trong collection Auth; `otherStaffToken` = staff2 dựa vào cách seed chia sự kiện theo `i % 2` |
+| AI-DAO-041 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge |
+| AI-DAO-048 | JSON mẫu #2, #3 | Mã lỗi, thông báo, thứ tự `roles` khớp code | Ghi chú BR-04 ở FR-CM-05 bị đẩy xuống dưới mẫu (AI tự phát hiện 13/12) | Chưa chạy thật trên Swagger |
+| AI-DAO-049 | Mở PR #170 | Rebase sạch, CI xanh | — | — |
+| AI-DAO-050 | Sửa 6 PR | Mỗi thread 1 commit đúng phạm vi; #158 kiểm chứng bằng chạy thử thay vì đoán | Bản đầu của trap #163 không chạy khi lỗi trong hàm `sql` vì thiếu `set -E` (AI tự phát hiện khi mô phỏng); đề xuất ban đầu cho #158 (bỏ câu mô tả) không đúng vì câu đó có vào log (phát hiện khi Đạo yêu cầu phân tích thêm) | `restore-db.sh` chưa chạy trên SQL Server thật; `cd.yml` chưa chạy trên GitHub; build context Git theo SHA chưa thử |
+| AI-DAO-051 | Review #168, #169 | Có kiểm tra conflict với nhánh đang mở | Tin nhắn trước khi đăng ghi "đã kiểm tra CI" khi chưa chạy (AI tự phát hiện, đính chính và kiểm tra thật trước khi đăng); lúc đầu ghi nhầm #168/#169 là của Khải (AI tự sửa) | — |
+| AI-DAO-052 | Ghi AI-Usage | ID không trùng sau khi quét mọi nhánh | Mục ban đầu trong #170 trùng ID (AI tự phát hiện) | AI-DAO-048 thiếu prompt gốc |
