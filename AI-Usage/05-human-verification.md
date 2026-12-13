@@ -45,3 +45,8 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-036 | Đạo | Đọc review, yêu cầu chuyển câu hỏi #150 thành thread, tự Approve #143 | #143 merged | Review trên #143, #150, #151 | Tuấn trả lời thread #150 |
 | AI-DAO-037 | — | Chưa | — | PR #152, #154 | Tuấn review (#154 đổi phần dùng chung) |
 | AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-048 | — | Chưa | — | PR #170 | Tuấn review #170 |
+| AI-DAO-049 | Đạo | Đọc tiêu đề, mô tả, commit trước khi push | Đồng ý push | PR #170 | — |
+| AI-DAO-050 | Đạo | Chọn hướng cho 2 câu hỏi, yêu cầu phân tích thêm, duyệt push | Đồng ý | Thread trên 6 PR, FE#25, #171 | Tuấn kiểm tra lại các thread; chạy thử restore trên VPS/local |
+| AI-DAO-051 | Đạo | Đọc nháp review | Yêu cầu Approve cả 2 | Review trên #168, #169 | — |
+| AI-DAO-052 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |

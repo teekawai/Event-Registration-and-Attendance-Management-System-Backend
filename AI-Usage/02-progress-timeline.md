@@ -386,3 +386,55 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 13/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-048 · JSON mẫu cho đăng nhập và người dùng hiện tại (#81, làm 11/12)
+- **Initial state:** H6 chưa chốt ai viết JSON mẫu; FR-CM-01, FR-CM-05 chưa có mẫu.
+- **AI action:** Claude Code, phiên 11/12 (prompt chưa ghi).
+- **AI output:** mục "Mẫu JSON" trong FR-CM-01 (#2) và FR-CM-05 (#3); dòng trỏ mẫu ở FR-AD-09, FR-OR-16, FR-OR-17, FR-SP-02, FR-ST-02; `plan.md` ghi H6: BE viết mẫu trong cùng PR với API.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review #170).
+- **Implementation:** PR #170 (`docs/81-json-samples`).
+- **Verification:** phiên 13/12 AI đối chiếu mã lỗi, thông báo, link với code: khớp; còn 13 use case chưa có mẫu nên #170 chỉ `Refs #81`.
+- **Reflection:** —
+
+### AI-DAO-049 · Mở PR #170
+- **Initial state:** 3 commit chưa push, `main` có thêm 2 commit.
+- **AI action:** Claude Code, `/create-pr`, prompt P01–P02.
+- **AI output:** rebase, đưa ghi chú BR-04 ở FR-CM-05 về mục API (gộp vào commit `docs(auth)` khi chưa push), mô tả PR.
+- **Human evaluation:** Đạo đọc tiêu đề, mô tả, danh sách commit rồi đồng ý push.
+- **Decision:** Accepted.
+- **Implementation:** PR #170.
+- **Verification:** format, build `-warnaserror` 0 lỗi, 345/345 test; CI xanh.
+- **Reflection:** —
+
+### AI-DAO-050 · Sửa PR theo review vòng này của Tuấn
+- **Initial state:** 7 thread chưa xử lý trên #157, #158, #159, #160, #162, #163; 6 nhánh chậm `main` 2 commit; #159 ← #160 ← #163 xếp chồng.
+- **AI action:** Claude Code, `/fix-pr`, prompt P03–P06.
+- **AI output:** #157 chỉ đăng nhập Participant lưu `refreshToken` (559abdb); #158 sửa docstring/comment, giữ câu mô tả vì đã chạy thử thấy nó vào log `HealthCheckEnd` (5f1f154); #160 tag FE bằng SHA FE, build đúng SHA, `FE_IMAGE_TAG`, bỏ qua build API khi `fe-updated` nếu image đã có, cách quay lại bản cũ (be42b42); #163 VERIFYONLY trước khi dừng api, `trap ERR` + `set -E` (8e962b6); FE#25, #171 cho 2 câu hỏi; trả lời 7 thread.
+- **Human evaluation:** Đạo chọn mở 2 issue, yêu cầu phân tích thêm trước khi sửa, chọn làm đủ theo phân tích, duyệt push. Chưa tự đọc lại diff.
+- **Decision:** Modified (đề xuất #158 đổi sau khi Đạo yêu cầu phân tích thêm).
+- **Implementation:** commit trên 6 nhánh; issue FE#25, #171.
+- **Verification:** CI local 6 nhánh (format, build `-warnaserror`, 345–347 test); `docker compose config` ra đúng tag; mô phỏng `restore-db.sh` lỗi ở VERIFYONLY/RESTORE/db-init; CI GitHub xanh. Chưa chạy `restore-db.sh` trên SQL Server thật, chưa chạy workflow CD.
+- **Reflection:** —
+
+### AI-DAO-051 · Review #168, #169
+- **Initial state:** 2 PR dọn cấu trúc của Tuấn chưa có review; #169 đổi phần dùng chung, cần Đạo approve.
+- **AI action:** Claude Code, `/review-pr`, prompt P06–P07.
+- **AI output:** #168: nit thêm test chặn route ngoài `/api`; #169: nên sửa CONTRIBUTING dòng 106 (namespace), hỏi `Repositories/` phẳng; cả 2 hỏi AI-Usage.
+- **Human evaluation:** Đạo đọc nháp, yêu cầu Approve cả 2.
+- **Decision:** Accepted.
+- **Implementation:** review Approve trên #168, #169.
+- **Verification:** worktree gộp `main`: format, build, 345/345 test; `merge-tree` #169 với 4 nhánh đang mở không conflict.
+- **Reflection:** —
+
+### AI-DAO-052 · Ghi AI-Usage
+- **Initial state:** mục của #170 lúc đầu dùng AI-DAO-039/040, trùng ID với các nhánh khác (đã dùng tới 047).
+- **AI action:** Claude Code, `/ai-usage`, prompt P07.
+- **AI output:** gỡ mục khỏi #170 (87ec78e), ghi lại AI-DAO-048…052 trong PR chỉ `AI-Usage/`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** nhánh `docs/103-ai-usage-dao-1213`.
+- **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
