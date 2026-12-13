@@ -470,3 +470,23 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** nhánh `docs/103-ai-usage-dao-1213`.
 - **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+### AI-DAO-053 · Xử lý thread H6 và merge #170
+- **Initial state:** #170 CI xanh, mergeable; Tuấn review "Commented", 1 thread ở `doc/plan.md:223` hỏi cặp FE đã đồng ý H6 chưa, nếu có thì ghi người chốt và ngày.
+- **AI action:** Claude Code, prompt P08–P09.
+- **AI output:** hỏi Đạo thay vì tự đoán; thêm "Chốt: Đạo đề xuất, cặp FE đồng ý; ghi nhận 13/12" vào dòng H6; trả lời và resolve thread; Squash and merge #170, xóa nhánh.
+- **Human evaluation:** Đạo xác nhận cặp FE đã đồng ý và yêu cầu merge. Chưa cung cấp tên người FE, ngày chốt thật.
+- **Decision:** Accepted.
+- **Implementation:** commit `docs(plan): record who settled H6 and when` (3d2b40d) trên `docs/81-json-samples`; #170 merge thành ef9a7a1.
+- **Verification:** CI `build`, `pr-lint` xanh trên commit mới trước khi merge. Không chạy CI local (chỉ sửa 1 dòng tài liệu).
+- **Reflection:** —
+
+### AI-DAO-054 · Ghi AI-Usage
+- **Initial state:** AI-DAO-053 chưa được ghi.
+- **AI action:** Claude Code, `/ai-usage`, prompt P10.
+- **AI output:** mục AI-DAO-053, 054 trong PR chỉ `AI-Usage/`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** nhánh `docs/81-ai-usage-dao-1213-merge-170`.
+- **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
