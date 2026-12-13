@@ -177,3 +177,5 @@ Response:
 | 56 | GET | `/reports/export` | Xuất bảng tổng hợp ra CSV hoặc XML |
 
 Đăng xuất không có endpoint: FE xóa access token và refresh token (BR-03).
+
+Kiểm tra vận hành, nằm ngoài `/api` và không có số `#` vì không thuộc use case nào: `GET {API_URL}/health`, Public, trả `200` với body `Healthy` khi API kết nối được DB, `503` với body `Unhealthy` khi không kết nối được. Dùng để kiểm tra sau deploy và cho healthcheck của container; FE không gọi.
