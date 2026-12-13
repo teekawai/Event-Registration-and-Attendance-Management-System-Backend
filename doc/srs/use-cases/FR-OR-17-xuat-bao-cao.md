@@ -28,5 +28,8 @@
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #56 `GET /reports/export`
 
+### Mẫu JSON
+Định dạng file và lỗi như [FR-AD-09](FR-AD-09-xuat-bao-cao.md#mẫu-json); Organiser gửi thêm `eventId`.
+
 ## Tiêu chí chấp nhận
 - [ ] Given Organiser xuất CSV, Then file chỉ chứa phiên của sự kiện đang xem
