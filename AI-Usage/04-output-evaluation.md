@@ -47,3 +47,8 @@
 | AI-DAO-038 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
 | AI-DAO-042 | `/health` | Không cần package mới; test cả ca mất DB | — | Ca mất DB dựa vào cổng 1 trên loopback bị từ chối ngay; máy CI chặn khác thì test chậm tới `Connect Timeout=2` |
 | AI-DAO-043 | Compose cho VPS | API không dùng `sa`, DB/API không mở cổng, secret chỉ ở `.env` | — | Chưa chạy thật: `db-init.sql` (biến sqlcmd từ môi trường), Caddy HTTPS, build FE từ git URL; FE chưa đọc `SEVENT_API_URL` và đang dùng mock auth; quyết định nền tảng cần cả nhóm biết (`plan.md` mục Chưa chốt) |
+| AI-DAO-048 | JSON mẫu #2, #3 | Mã lỗi, thông báo, thứ tự `roles` khớp code | Ghi chú BR-04 ở FR-CM-05 bị đẩy xuống dưới mẫu (AI tự phát hiện 13/12) | Chưa chạy thật trên Swagger |
+| AI-DAO-049 | Mở PR #170 | Rebase sạch, CI xanh | — | — |
+| AI-DAO-050 | Sửa 6 PR | Mỗi thread 1 commit đúng phạm vi; #158 kiểm chứng bằng chạy thử thay vì đoán | Bản đầu của trap #163 không chạy khi lỗi trong hàm `sql` vì thiếu `set -E` (AI tự phát hiện khi mô phỏng); đề xuất ban đầu cho #158 (bỏ câu mô tả) không đúng vì câu đó có vào log (phát hiện khi Đạo yêu cầu phân tích thêm) | `restore-db.sh` chưa chạy trên SQL Server thật; `cd.yml` chưa chạy trên GitHub; build context Git theo SHA chưa thử |
+| AI-DAO-051 | Review #168, #169 | Có kiểm tra conflict với nhánh đang mở | Tin nhắn trước khi đăng ghi "đã kiểm tra CI" khi chưa chạy (AI tự phát hiện, đính chính và kiểm tra thật trước khi đăng); lúc đầu ghi nhầm #168/#169 là của Khải (AI tự sửa) | — |
+| AI-DAO-052 | Ghi AI-Usage | ID không trùng sau khi quét mọi nhánh | Mục ban đầu trong #170 trùng ID (AI tự phát hiện) | AI-DAO-048 thiếu prompt gốc |

@@ -47,3 +47,8 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
 | AI-DAO-042 | — | Chưa | — | PR `/health` | Tuấn review (`Program.cs` dùng chung) |
 | AI-DAO-043 | Đạo | Chọn nền tảng VPS + compose | — | PR compose | `up` trên VPS thật, kiểm tra `/health`, Swagger, HTTPS; báo nhóm và team FE về nền tảng, `SEVENT_API_URL` |
+| AI-DAO-048 | — | Chưa | — | PR #170 | Tuấn review #170 |
+| AI-DAO-049 | Đạo | Đọc tiêu đề, mô tả, commit trước khi push | Đồng ý push | PR #170 | — |
+| AI-DAO-050 | Đạo | Chọn hướng cho 2 câu hỏi, yêu cầu phân tích thêm, duyệt push | Đồng ý | Thread trên 6 PR, FE#25, #171 | Tuấn kiểm tra lại các thread; chạy thử restore trên VPS/local |
+| AI-DAO-051 | Đạo | Đọc nháp review | Yêu cầu Approve cả 2 | Review trên #168, #169 | — |
+| AI-DAO-052 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
