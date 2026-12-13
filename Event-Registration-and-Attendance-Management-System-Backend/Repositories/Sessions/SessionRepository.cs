@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Entities;
 using SEvent.Models;
+using SEvent.Repositories.Registrations;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Sessions;
 
 public sealed class SessionRepository(AppDbContext db) : ISessionRepository
 {

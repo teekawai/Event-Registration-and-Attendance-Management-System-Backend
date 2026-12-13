@@ -3,7 +3,7 @@ using SEvent.Dtos.Xml;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Xml;
 
 public sealed class XmlRepository(AppDbContext db) : IXmlRepository
 {

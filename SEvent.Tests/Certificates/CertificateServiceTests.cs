@@ -4,7 +4,7 @@ using SEvent.Common.Errors;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Repositories;
+using SEvent.Repositories.Certificates;
 using SEvent.Services.Certificates;
 using SEvent.Tests.Infrastructure;
 

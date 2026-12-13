@@ -3,7 +3,7 @@ using SEvent.Common.Errors;
 using SEvent.Dtos.Feedbacks;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Repositories;
+using SEvent.Repositories.Feedbacks;
 using SEvent.Services.Feedbacks;
 using SEvent.Tests.Infrastructure;
 

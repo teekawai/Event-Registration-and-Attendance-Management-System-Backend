@@ -1,7 +1,7 @@
 using SEvent.Dtos.Xml;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Xml;
 
 /// <summary>Truy vấn cho nhập/xuất XML (FR-OR-13, FR-OR-14).</summary>
 public interface IXmlRepository

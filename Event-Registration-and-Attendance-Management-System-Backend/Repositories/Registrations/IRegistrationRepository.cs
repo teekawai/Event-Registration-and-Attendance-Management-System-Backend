@@ -3,7 +3,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Registrations;
 
 /// <summary>Truy vấn lượt đăng ký, danh sách chờ (FR-PA-04..06, FR-OR-06..08).</summary>
 public interface IRegistrationRepository

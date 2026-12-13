@@ -3,7 +3,8 @@ using SEvent.Common.Errors;
 using SEvent.Dtos.Events;
 using SEvent.Dtos.Sessions;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Events;
+using SEvent.Repositories.Sessions;
 using SEvent.Services.Events;
 using SEvent.Services.Registrations;
 

@@ -4,7 +4,7 @@ using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Registrations;
 
 namespace SEvent.Services.Registrations;
 

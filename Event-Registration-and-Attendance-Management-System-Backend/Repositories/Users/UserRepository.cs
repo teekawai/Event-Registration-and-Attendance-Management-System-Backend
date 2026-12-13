@@ -5,7 +5,7 @@ using SEvent.Dtos.Users;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Users;
 
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {

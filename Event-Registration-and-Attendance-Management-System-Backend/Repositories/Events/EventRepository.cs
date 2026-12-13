@@ -5,7 +5,7 @@ using SEvent.Dtos.Events;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Events;
 
 public sealed class EventRepository(AppDbContext db) : IEventRepository
 {

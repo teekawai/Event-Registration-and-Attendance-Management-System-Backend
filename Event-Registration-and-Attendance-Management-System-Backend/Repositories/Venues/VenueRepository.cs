@@ -6,7 +6,7 @@ using SEvent.Dtos.Venues;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Venues;
 
 public sealed class VenueRepository(AppDbContext db) : IVenueRepository
 {

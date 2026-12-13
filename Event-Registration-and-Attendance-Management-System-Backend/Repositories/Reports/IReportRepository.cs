@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Reports;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Reports;
 
 /// <summary>Truy vấn báo cáo #53–#56 (report-spec.md). Chỉ đọc.</summary>
 public interface IReportRepository

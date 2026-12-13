@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Feedbacks;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Feedbacks;
 
 /// <summary>Lượt đăng ký kèm thông tin cần để xét gửi đánh giá (BR-31).</summary>
 public sealed record FeedbackTarget(int RegistrationId, int SessionId, int ParticipantId, RegistrationStatus Status, EventStatus EventStatus, bool HasFeedback);

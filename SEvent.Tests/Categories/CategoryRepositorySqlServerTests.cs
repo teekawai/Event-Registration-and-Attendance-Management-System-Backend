@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SEvent.Models;
-using SEvent.Repositories;
+using SEvent.Repositories.Categories;
 
 namespace SEvent.Tests.Categories;
 

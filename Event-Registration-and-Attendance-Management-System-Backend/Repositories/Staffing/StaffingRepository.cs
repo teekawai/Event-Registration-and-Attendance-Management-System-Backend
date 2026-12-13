@@ -3,7 +3,7 @@ using SEvent.Dtos.Staffing;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Staffing;
 
 public sealed class StaffingRepository(AppDbContext db) : IStaffingRepository
 {

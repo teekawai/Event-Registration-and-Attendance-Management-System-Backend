@@ -3,7 +3,7 @@ using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Events;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Events;
 
 namespace SEvent.Services.Events;
 

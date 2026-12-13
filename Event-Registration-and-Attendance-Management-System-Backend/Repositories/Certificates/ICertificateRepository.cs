@@ -3,7 +3,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Certificates;
 
 /// <summary>Sự kiện tối thiểu để kiểm tra quyền và trạng thái.</summary>
 public sealed record CertificateEventInfo(int Id, int OrganiserId, EventStatus Status);

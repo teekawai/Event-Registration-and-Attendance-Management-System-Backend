@@ -3,7 +3,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Certificates;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Certificates;
 
 namespace SEvent.Services.Certificates;
 

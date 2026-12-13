@@ -1,7 +1,7 @@
 using SEvent.Dtos.Staffing;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Staffing;
 
 /// <summary>Truy vấn cho gán Staff vào sự kiện và Speaker vào phiên (FR-OR-04, FR-OR-05, FR-SP-01).</summary>
 public interface IStaffingRepository

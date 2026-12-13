@@ -6,7 +6,7 @@ using SEvent.Dtos.Registrations;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Registrations;
 
 public sealed class RegistrationRepository(AppDbContext db) : IRegistrationRepository
 {

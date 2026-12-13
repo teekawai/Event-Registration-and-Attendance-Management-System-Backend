@@ -5,7 +5,7 @@ using SEvent.Dtos.Categories;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Categories;
 
 public sealed class CategoryRepository(AppDbContext db) : ICategoryRepository
 {

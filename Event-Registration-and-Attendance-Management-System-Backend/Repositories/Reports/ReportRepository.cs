@@ -5,7 +5,7 @@ using SEvent.Dtos.Reports;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Reports;
 
 public sealed class ReportRepository(AppDbContext db) : IReportRepository
 {

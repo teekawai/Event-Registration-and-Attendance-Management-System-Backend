@@ -6,7 +6,7 @@ using SEvent.Dtos.Certificates;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Certificates;
 
 public sealed class CertificateRepository(AppDbContext db) : ICertificateRepository
 {

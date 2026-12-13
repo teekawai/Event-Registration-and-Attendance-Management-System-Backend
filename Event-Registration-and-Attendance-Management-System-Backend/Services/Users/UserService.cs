@@ -3,7 +3,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Auth;
 using SEvent.Dtos.Users;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Users;
 
 namespace SEvent.Services.Users;
 

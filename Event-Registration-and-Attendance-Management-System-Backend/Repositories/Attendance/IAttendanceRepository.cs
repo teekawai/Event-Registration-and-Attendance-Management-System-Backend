@@ -1,7 +1,7 @@
 using SEvent.Dtos.Attendance;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Attendance;
 
 /// <summary>Truy vấn điểm danh (FR-ST-01…05).</summary>
 public interface IAttendanceRepository

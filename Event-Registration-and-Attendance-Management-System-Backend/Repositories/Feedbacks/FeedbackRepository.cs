@@ -5,7 +5,7 @@ using SEvent.Dtos.Feedbacks;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Feedbacks;
 
 public sealed class FeedbackRepository(AppDbContext db) : IFeedbackRepository
 {

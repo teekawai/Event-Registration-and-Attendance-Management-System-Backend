@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Users;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Users;
 
 public interface IUserRepository
 {

@@ -3,7 +3,7 @@ using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Staffing;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Staffing;
 
 namespace SEvent.Services.Staffing;
 

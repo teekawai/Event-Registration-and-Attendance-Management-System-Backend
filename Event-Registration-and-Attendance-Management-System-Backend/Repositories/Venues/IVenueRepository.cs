@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Venues;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Venues;
 
 public interface IVenueRepository
 {

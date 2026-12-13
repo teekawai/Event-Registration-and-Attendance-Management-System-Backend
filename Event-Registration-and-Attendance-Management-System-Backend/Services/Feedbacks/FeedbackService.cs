@@ -2,7 +2,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Feedbacks;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Feedbacks;
 
 namespace SEvent.Services.Feedbacks;
 

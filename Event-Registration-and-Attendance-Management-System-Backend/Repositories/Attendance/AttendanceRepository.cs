@@ -3,7 +3,7 @@ using SEvent.Dtos.Attendance;
 using SEvent.Entities;
 using SEvent.Models;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Attendance;
 
 public sealed class AttendanceRepository(AppDbContext db) : IAttendanceRepository
 {

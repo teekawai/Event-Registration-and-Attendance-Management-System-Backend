@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Storage;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Sessions;
 
 /// <summary>Truy vấn phiên cho FR-OR-03 (#24–#26).</summary>
 public interface ISessionRepository

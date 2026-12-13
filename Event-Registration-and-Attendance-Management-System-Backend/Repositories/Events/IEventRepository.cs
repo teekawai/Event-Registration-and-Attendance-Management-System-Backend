@@ -2,7 +2,7 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Events;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Events;
 
 public interface IEventRepository
 {

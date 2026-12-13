@@ -7,7 +7,7 @@ using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Reports;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Reports;
 
 namespace SEvent.Services.Reports;
 

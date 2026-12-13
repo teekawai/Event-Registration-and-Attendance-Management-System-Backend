@@ -1,7 +1,7 @@
 using SEvent.Dtos.Categories;
 using SEvent.Entities;
 
-namespace SEvent.Repositories;
+namespace SEvent.Repositories.Categories;
 
 public interface ICategoryRepository
 {
