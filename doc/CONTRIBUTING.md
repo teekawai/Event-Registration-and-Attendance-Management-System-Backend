@@ -103,7 +103,7 @@ doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, dat
 - Role, trạng thái dùng `enum` C# lưu dạng chuỗi (`HasConversion<string>()`), không viết chuỗi rời rạc `"Confirmed"` trong code.
 - Thời gian: kiểu `DateTimeOffset` UTC, lấy qua `TimeProvider` inject để test được BR liên quan thời gian; không dùng `DateTime.Now`.
 - Comment tiếng Việt hoặc tiếng Anh đều được, chỉ viết khi giải thích **tại sao**. Chỗ cài đặt một BR thì ghi mã: `// BR-23: tự động đẩy danh sách chờ`.
-- Namespace gốc `SEvent` (`SEvent.Services`, `SEvent.Controllers`…), file-scoped namespace.
+- Namespace theo thư mục, gốc `SEvent` (`SEvent.Services.Events`, `SEvent.Repositories.Events`, `SEvent.Controllers`…), file-scoped namespace.
 - Lint: `.editorconfig` + .NET analyzer (`Directory.Build.props`, `AnalysisLevel=latest-recommended`). CI build với `-warnaserror` nên mọi cảnh báo đều làm đỏ CI. Tắt rule thì ghi lý do trong `.editorconfig`.
 - Chạy `dotnet format` trước khi commit.
 
