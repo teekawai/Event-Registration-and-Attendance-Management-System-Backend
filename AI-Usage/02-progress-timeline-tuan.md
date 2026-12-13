@@ -253,3 +253,33 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-structure`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+### AI-TUAN-029 · `/fix-pr` cho các PR của Tuấn
+- **Initial state:** #168, #169 đã được Đạo approve, còn 2 thread chưa resolve.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P01.
+- **AI output:** Báo không còn việc phải sửa: CI xanh, merge được, thread đã có trả lời, chờ Đạo resolve; 3 commit mới trên `main` chỉ đổi docs.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** Không đổi code, không push.
+- **Verification:** `gh pr checks`, `gh pr view` (mergeable `CLEAN`).
+- **Reflection:** —
+
+### AI-TUAN-030 · Đối chiếu AI-Usage với yêu cầu của thầy
+- **Initial state:** Tuấn dán yêu cầu của thầy về AI-Usage (P02).
+- **AI action:** Claude Code, prompt P02–P05.
+- **AI output:** Bảng đối chiếu 7 thành phần; thiếu reflection cả 4 người, Hiển/Khải chưa có mục nào, 30 dòng human verification còn "Chưa" (liệt kê file:dòng); tra GitHub các review của Tuấn trên PR của Đạo.
+- **Human evaluation:** Tuấn hỏi lại phạm vi quét dữ liệu nhạy cảm (P03); AI nêu rõ chỉ quét 6 mẫu trong `AI-Usage/` trên `main`.
+- **Decision:** Accepted.
+- **Implementation:** —
+- **Verification:** Chưa quét rộng hơn.
+- **Reflection:** —
+
+### AI-TUAN-031 · Cập nhật human verification
+- **Initial state:** Các dòng của Tuấn ở `05-*` còn "Chưa" vì quên cập nhật sau các PR trước.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P06.
+- **AI output:** Cập nhật AI-TUAN-005, 009, 013, 018, 020, 021, 026, 028; giữ nguyên dòng của Đạo; ghi AI-TUAN-029…031.
+- **Human evaluation:** Tuấn xác nhận đã đọc code và các dòng AI-Usage (P06).
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/`.
+- **Verification:** `grep` dữ liệu nhạy cảm; CI.
+- **Reflection:** —
