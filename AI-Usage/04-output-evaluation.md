@@ -45,3 +45,5 @@
 | AI-DAO-036 | Review 3 PR của Tuấn | Phát hiện tạo phiên song song trùng giờ (#150) | Vòng 1 #151 kiểm tra trên `main` cũ nên bỏ sót `sevent-venues` cổng 5000 (AI tự phát hiện ở vòng 2); câu hỏi #150 để trong thân review nên Tuấn bỏ sót (Đạo phát hiện); script thử lại đọc nhầm thông báo lỗi 503 thành dữ liệu (AI tự phát hiện, đã kiểm tra không trùng thread) | Không chạy SQL Server khi review |
 | AI-DAO-037 | Gợi ý còn mở (#152, #154) | Không đổi hành vi, có test cho thứ tự role | — | #149 còn gọi `RegistrationService.GenerateCode()`, PR merge sau phải sửa |
 | AI-DAO-038 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-DAO-039 | JSON mẫu #2, #3 | Mã lỗi, thông báo tiếng Việt và thứ tự `roles` khớp code | Ghi chú BR-04 ở FR-CM-05 bị đẩy xuống dưới mẫu JSON (AI tự phát hiện ở phiên 13/12) | Mẫu `user` của #2 chỉ trỏ tới `api-contract.md` 1.2, chưa chạy thật trên Swagger |
+| AI-DAO-040 | Mở PR cho issue #81 | Rebase sạch, CI local xanh | — | — |

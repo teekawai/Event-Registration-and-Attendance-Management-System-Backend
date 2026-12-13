@@ -386,3 +386,25 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11–13/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-039 · JSON mẫu cho đăng nhập và người dùng hiện tại (#81)
+- **Initial state:** H6 chưa chốt ai viết JSON mẫu; FR-CM-01, FR-CM-05 chưa có mẫu; vài use case dùng chung endpoint chưa trỏ tới mẫu.
+- **AI action:** Claude Code, phiên 11/12 (prompt chưa ghi).
+- **AI output:** mục "Mẫu JSON" trong FR-CM-01 (#2) và FR-CM-05 (#3); dòng trỏ mẫu trong FR-AD-09, FR-OR-16, FR-OR-17, FR-SP-02, FR-ST-02; `plan.md` ghi H6: BE viết mẫu trong cùng PR với API.
+- **Human evaluation:** Chưa.
+- **Decision:** Deferred (chờ review PR).
+- **Implementation:** nhánh `docs/81-json-samples`, commit `43d476f`, `3026a6f`, `b526cae`; issue #81.
+- **Verification:** phiên 13/12 AI đối chiếu mã lỗi, thông báo và link với code/tài liệu: khớp; đưa ghi chú BR-04 ở FR-CM-05 về mục API.
+- **Reflection:** —
+
+### AI-DAO-040 · Mở PR cho issue #81
+- **Initial state:** 3 commit chưa push, chưa có PR, `main` đã có thêm 2 commit.
+- **AI action:** Claude Code, `/create-pr`, prompt P01.
+- **AI output:** rebase lên `main`, sửa vị trí ghi chú BR-04 (gộp vào commit `docs(auth)`), mô tả PR, mục AI-Usage này.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR từ `docs/81-json-samples`.
+- **Verification:** format, build `-c Release -warnaserror` 0 lỗi, 345/345 test.
+- **Reflection:** —
