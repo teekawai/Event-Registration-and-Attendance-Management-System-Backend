@@ -125,7 +125,7 @@ scp '<VPS_USER>@<VPS_HOST>:sevent/backups/sevent-*.bak' ./    # chạy trên má
 
 File `.bak` chứa toàn bộ dữ liệu (email, hash mật khẩu): không commit, không đưa lên chỗ công khai.
 
-Khôi phục (ghi đè toàn bộ DB, script hỏi xác nhận bằng tên DB): dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init` để gắn login `sevent_app` với user trong DB (cần khi khôi phục sang VPS khác), chạy lại `api`.
+Khôi phục (ghi đè toàn bộ DB, script hỏi xác nhận bằng tên DB): kiểm tra file bằng `RESTORE VERIFYONLY` khi `api` còn chạy (file hỏng thì dừng, không đụng gì), dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init` để gắn login `sevent_app` với user trong DB (cần khi khôi phục sang VPS khác), chạy lại `api`. Lỗi sau khi đã dừng `api` thì script vẫn mở lại DB (`MULTI_USER`) và chạy lại `api`; nếu `RESTORE` hỏng giữa chừng, DB có thể ở trạng thái `RESTORING` (dữ liệu cũ đã bị ghi đè): chạy lại script với một file `.bak` tốt.
 
 ```bash
 ./deploy/restore-db.sh backups/sevent-20261220-020000Z.bak
