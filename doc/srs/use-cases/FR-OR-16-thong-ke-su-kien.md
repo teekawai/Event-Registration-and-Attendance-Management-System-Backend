@@ -32,6 +32,9 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #54 `GET /reports/trend`
 - #55 `GET /reports/details`
 
+### Mẫu JSON
+Như [FR-AD-08](FR-AD-08-thong-ke-toan-he-thong.md#mẫu-json); Organiser gửi thêm `eventId` (bắt buộc).
+
 ## Tiêu chí chấp nhận
 - [ ] Given Organiser A, When gọi `/reports/summary?eventId=` sự kiện của B, Then `403`
 - [ ] Given bấm số `Waitlisted = 5` của 1 phiên, Then drill-down đúng 5 dòng

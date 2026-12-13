@@ -169,3 +169,87 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-review-dao-deploy`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 11/12/2026 – Tuấn (Claude Code, phiên 2)
+
+### AI-TUAN-021 · Rà việc còn lại và push branch e2e
+- **Initial state:** 4 issue của Tuấn còn mở (#81, #102, #103, #104). Commit e2e của #102 chỉ ở local.
+- **AI action:** Claude Code, prompt P01, P09 (`tuan/2026-12-11-claude-code-2.md`).
+- **AI output:** test BR bắt buộc (CONTRIBUTING mục 8) đã có; branch `test/102-end-to-end-flow` đang track `origin/main`, `git push` trơn sẽ đẩy lên `main`; FR-OR-16 thiếu dòng trỏ mẫu JSON.
+- **Human evaluation:** Tuấn bảo push (P09).
+- **Decision:** Accepted.
+- **Implementation:** rebase lên `main`, push `f520e2d` lên `origin/test/102-end-to-end-flow`; chưa mở PR.
+- **Verification:** format sạch, build Release 0 lỗi, 346/346 test. AI chỉ đọc tên test khi rà issue, chưa đọc nội dung.
+- **Reflection:** —
+
+### AI-TUAN-022 · Gỡ approve #158, #162
+- **Initial state:** Tuấn đã approve #158, #162 nhưng Đạo chưa trả lời comment.
+- **AI action:** Claude Code, prompt P02–P03.
+- **AI output:** xác nhận 2 thread ở #158 chưa có reply; gợi ý nhắn hoặc tag Đạo.
+- **Human evaluation:** Tuấn chọn gỡ approve, chờ Đạo trả lời hết.
+- **Decision:** Modified.
+- **Implementation:** dismiss 2 approve kèm lý do; comment giữ nguyên.
+- **Verification:** 2 review ở trạng thái `DISMISSED`.
+- **Reflection:** —
+
+### AI-TUAN-023 · Rà cấu trúc thư mục, mở #164
+- **Initial state:** chưa ai soát cấu trúc thư mục so với CONTRIBUTING mục 3–4.
+- **AI action:** Claude Code, prompt P04–P06.
+- **AI output:** danh sách chỗ lệch (WeatherForecast còn sót, `Services/` 2 kiểu, DTO gom file, CONTRIBUTING mục 3 lệch code, file đặt sai thư mục); thống kê người tạo theo git author; issue #164 gán Đạo.
+- **Human evaluation:** Tuấn hỏi lại "sao doc thắng code lại phải sửa doc?"; AI nhận đã trích sai CLAUDE.md (câu đó nói về `doc/` với CLAUDE.md) và nêu lý do khác: CONTRIBUTING mục 3 tự mâu thuẫn.
+- **Decision:** Accepted.
+- **Implementation:** issue #164.
+- **Verification:** AI chỉ xem cấu trúc, namespace, số type mỗi file; không đọc logic.
+- **Reflection:** —
+
+### AI-TUAN-024 · Xóa WeatherForecast (#165)
+- **Initial state:** `WeatherForecastController`, `WeatherForecast.cs`, file `.http` mẫu còn từ template; `GET /WeatherForecast` mở công khai.
+- **AI action:** Claude Code, prompt P05, P07–P08.
+- **AI output:** commit xóa 3 file; issue #165; PR #168.
+- **Human evaluation:** Tuấn đọc code (xác nhận 13/12). Ở P08 Tuấn chỉ cho tạo PR, chưa ghi AI-Usage (ghi ở AI-TUAN-028).
+- **Decision:** Accepted.
+- **Implementation:** PR #168.
+- **Verification:** format sạch, build 0 warning, 345/345 test, CI xanh; Đạo approve.
+- **Reflection:** —
+
+### AI-TUAN-025 · Gom service vào thư mục con (#166)
+- **Initial state:** 6 cặp service của Tuấn nằm phẳng trong `Services/`, namespace `SEvent.Services`.
+- **AI action:** Claude Code, prompt P05, P07–P08.
+- **AI output:** `git mv` 6 cặp vào `Certificates/`, `Events/`, `Feedbacks/`, `Registrations/`, `Reports/`, `Sessions/`; sửa namespace, `using`, CONTRIBUTING mục 3; issue #166; PR #169.
+- **Human evaluation:** Tuấn đọc code (xác nhận 13/12).
+- **Decision:** Accepted.
+- **Implementation:** PR #169.
+- **Verification:** format sạch, build 0 warning, 345/345 test, coverage 95.5% bằng `main`, CI xanh; Đạo approve (thay đổi dùng chung).
+- **Reflection:** —
+
+## 13/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-026 · Review lại PR của Đạo
+- **Initial state:** Đạo trả lời review 11/12 trên #157–#160, #162, #163 và mở #170 (JSON mẫu auth).
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P04 (`tuan/2026-12-13-claude-code.md`).
+- **AI output:** kiểm commit sửa (559abdb, 5f1f154, be42b42, 8e962b6) và trả lời; review #170 đối chiếu `AuthMessages`, `LoginRequest`, `ProblemDetailsSetup`, `MeResponse`. Đăng `COMMENT`: #157 còn thiếu ảnh Postman, #159 chưa trả lời `UseForwardedHeaders` và quyết định nền tảng deploy, #170 hỏi cặp FE đã đồng ý H6 chưa. Báo #158, #160, #162, #163 approve được.
+- **Human evaluation:** Tuấn bỏ yêu cầu ảnh Postman ở #157 (P03).
+- **Decision:** Modified.
+- **Implementation:** review trên #157, #159, #170; trả lời thread #157. Không approve, không merge.
+- **Verification:** CI xanh trên 7 PR. AI không build/test các PR này ở local. Tuấn đọc code các PR: Chưa.
+- **Reflection:** —
+
+### AI-TUAN-027 · Xử lý review trên #168, #169
+- **Initial state:** Đạo approve #168, #169 kèm 1 nên sửa (CONTRIBUTING:106), 1 câu hỏi (`Repositories/` để phẳng), 1 nit (test route `/api/`), 1 câu hỏi AI-Usage.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P05–P07.
+- **AI output:** đề xuất sửa CONTRIBUTING:106, hỏi nhóm ở #164 về `Repositories/`, mở issue cho test route.
+- **Human evaluation:** Tuấn chọn gom `Repositories/` ngay trong #169 (quên làm lúc trước) và bỏ test route (chỉ xóa file thừa).
+- **Decision:** Modified.
+- **Implementation:** `274a7c8` gom 24 file repository vào 12 thư mục con, namespace `SEvent.Repositories.<Nhóm>`, cập nhật CONTRIBUTING mục 3 và `Repositories/README.md`; `59195cd` CONTRIBUTING mục 4 namespace theo thư mục. Trả lời thread #168, #169; sửa title/mô tả #169; yêu cầu Đạo review lại.
+- **Verification:** Tuấn đọc code (P07). Format sạch, build `-warnaserror` 0 lỗi, 349/349 test, CI xanh. Chờ Đạo review lại phần `Repositories/`.
+- **Reflection:** —
+
+### AI-TUAN-028 · Ghi AI-Usage
+- **Initial state:** AI-TUAN-021…027 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P07; prompt phiên 11/12 lấy từ lịch sử phiên Claude Code.
+- **AI output:** prompt log `tuan/2026-12-11-claude-code-2.md`, `tuan/2026-12-13-claude-code.md` và các dòng trong file `-tuan`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-structure`).
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —

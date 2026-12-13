@@ -32,6 +32,23 @@
 ## API
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #2 `POST /auth/login`
+- #3a `POST /auth/refresh`: request, response, lỗi ở `api-contract.md` mục 1.2
+
+### Mẫu JSON
+#2 request:
+```json
+{ "email": "an.nguyen@example.com", "password": "An2026xx" }
+```
+`200 OK`: access token, refresh token và `user` (`id`, `email`, `fullName`, `roles`), mẫu ở `api-contract.md` mục 1.2.
+
+Sai email, sai mật khẩu hoặc tài khoản chưa kích hoạt (3a, BR-02, A4), cùng một thông báo:
+```json
+{ "status": 401, "code": "INVALID_CREDENTIALS", "title": "Email hoặc mật khẩu không đúng.", "errors": null }
+```
+Thiếu trường hoặc email sai định dạng:
+```json
+{ "status": 400, "code": "VALIDATION_FAILED", "title": "Dữ liệu không hợp lệ.", "errors": { "email": ["Email không hợp lệ."], "password": ["Mật khẩu là bắt buộc."] } }
+```
 
 ## Tiêu chí chấp nhận
 - [ ] Given email viết hoa `an.nguyen@example.com`, When đăng nhập đúng mật khẩu, Then thành công (BR-01)

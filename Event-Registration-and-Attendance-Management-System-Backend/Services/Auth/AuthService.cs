@@ -2,7 +2,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Auth;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Users;
 
 namespace SEvent.Services.Auth;
 

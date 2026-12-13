@@ -19,3 +19,11 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-018 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
 | AI-TUAN-019 | Tuấn | Đọc code PR; duyệt comment trước khi đăng | Đồng ý | P04, P05; review trên #157–#160, #162, #163 | Chạy thử deploy khi có VPS |
 | AI-TUAN-020 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
+| AI-TUAN-021 | — | Chưa | — | `f520e2d` | Mở PR #102 |
+| AI-TUAN-022 | Tuấn | Quyết định gỡ approve | Đồng ý | P03; review `DISMISSED` trên #158, #162 | — |
+| AI-TUAN-023 | Tuấn | Đọc báo cáo rà soát, hỏi lại lập luận "doc thắng code" | Phát hiện AI trích sai | P05; issue #164 | Đạo xử lý #164 |
+| AI-TUAN-024 | Tuấn, Đạo | Tuấn đọc code; Đạo review | Đạo approve | P07 (13/12); PR #168 | — |
+| AI-TUAN-025 | Tuấn, Đạo | Tuấn đọc code; Đạo review | Đạo approve | P07 (13/12); PR #169 | — |
+| AI-TUAN-026 | Tuấn | Duyệt kết luận, bỏ yêu cầu ảnh #157 | Đồng ý đăng | P02–P04; review trên #157, #159, #170 | Tuấn đọc code các PR của Đạo: Chưa |
+| AI-TUAN-027 | Tuấn | Đọc code `274a7c8`, `59195cd` | Đồng ý push | P07; PR #169 | Đạo review lại phần `Repositories/` |
+| AI-TUAN-028 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |

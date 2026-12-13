@@ -5,8 +5,8 @@ using SEvent.Common.Errors;
 using SEvent.Dtos.Registrations;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Repositories;
-using SEvent.Services;
+using SEvent.Repositories.Registrations;
+using SEvent.Services.Registrations;
 using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.Registrations;

@@ -6,8 +6,8 @@ using SEvent.Common.Paging;
 using SEvent.Dtos.Reports;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Repositories;
-using SEvent.Services;
+using SEvent.Repositories.Reports;
+using SEvent.Services.Reports;
 using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.Reports;
