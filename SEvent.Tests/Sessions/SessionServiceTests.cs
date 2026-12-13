@@ -4,8 +4,12 @@ using SEvent.Common.Errors;
 using SEvent.Dtos.Sessions;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Repositories;
-using SEvent.Services;
+using SEvent.Repositories.Events;
+using SEvent.Repositories.Registrations;
+using SEvent.Repositories.Sessions;
+using SEvent.Services.Events;
+using SEvent.Services.Registrations;
+using SEvent.Services.Sessions;
 using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.Sessions;

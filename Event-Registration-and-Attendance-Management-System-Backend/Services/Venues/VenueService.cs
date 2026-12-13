@@ -2,7 +2,7 @@ using SEvent.Common.Errors;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Venues;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Venues;
 
 namespace SEvent.Services.Venues;
 

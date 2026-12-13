@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SEvent.Common.Auth;
 using SEvent.Common.Paging;
 using SEvent.Dtos.Registrations;
-using SEvent.Services;
+using SEvent.Services.Registrations;
 
 namespace SEvent.Controllers;
 

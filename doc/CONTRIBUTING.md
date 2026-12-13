@@ -70,8 +70,8 @@ Một project Web API, chia theo lớp. Thêm project mới (class library) là 
 ```
 Event-Registration-and-Attendance-Management-System-Backend/
 ├── Controllers/        # Nhận request, gọi service, trả response. Không chứa logic nghiệp vụ.
-├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 cặp IXxxService + XxxService.
-├── Repositories/      # Truy vấn DB qua AppDbContext. Mỗi nhóm chức năng 1 cặp IXxxRepository + XxxRepository.
+├── Services/           # Logic nghiệp vụ (BR-xx). Mỗi nhóm chức năng 1 thư mục con (Events/, Registrations/...) chứa cặp IXxxService + XxxService.
+├── Repositories/      # Truy vấn DB qua AppDbContext. Mỗi nhóm chức năng 1 thư mục con (Events/, Registrations/...) chứa cặp IXxxRepository + XxxRepository.
 ├── Models/
 │   ├── AppDbContext.cs
 │   ├── Configurations/ # IEntityTypeConfiguration<T> cho từng entity (khóa, index, check).
@@ -91,7 +91,7 @@ doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, dat
 ```
 
 - Luồng gọi: controller → service → repository → `AppDbContext`.
-- Truy vấn DB nằm trong `Repositories/` (mỗi nhóm chức năng 1 cặp `IXxxRepository` + `XxxRepository`); controller và service không dùng `AppDbContext` trực tiếp.
+- Truy vấn DB nằm trong `Repositories/` (mỗi nhóm chức năng 1 thư mục con chứa cặp `IXxxRepository` + `XxxRepository`); controller và service không dùng `AppDbContext` trực tiếp.
 - Đổi mẫu cho **cả project** (ví dụ bỏ lớp Repository, đổi tên `Models/`) là quyết định **dùng chung**: PR riêng, có lý do, 1 approve của người BE còn lại, sửa mục này trong cùng PR.
 
 ## 4. Quy ước code C# (mặc định)
@@ -103,7 +103,7 @@ doc/                    # README.md, srs/, api-contract.md, CONTRIBUTING.md, dat
 - Role, trạng thái dùng `enum` C# lưu dạng chuỗi (`HasConversion<string>()`), không viết chuỗi rời rạc `"Confirmed"` trong code.
 - Thời gian: kiểu `DateTimeOffset` UTC, lấy qua `TimeProvider` inject để test được BR liên quan thời gian; không dùng `DateTime.Now`.
 - Comment tiếng Việt hoặc tiếng Anh đều được, chỉ viết khi giải thích **tại sao**. Chỗ cài đặt một BR thì ghi mã: `// BR-23: tự động đẩy danh sách chờ`.
-- Namespace gốc `SEvent` (`SEvent.Services`, `SEvent.Controllers`…), file-scoped namespace.
+- Namespace theo thư mục, gốc `SEvent` (`SEvent.Services.Events`, `SEvent.Repositories.Events`, `SEvent.Controllers`…), file-scoped namespace.
 - Lint: `.editorconfig` + .NET analyzer (`Directory.Build.props`, `AnalysisLevel=latest-recommended`). CI build với `-warnaserror` nên mọi cảnh báo đều làm đỏ CI. Tắt rule thì ghi lý do trong `.editorconfig`.
 - Chạy `dotnet format` trước khi commit.
 
