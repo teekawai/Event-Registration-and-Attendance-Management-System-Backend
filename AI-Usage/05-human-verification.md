@@ -27,7 +27,7 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-TUAN-006 | Tuấn | Chọn 3 phương án cho điểm chưa rõ; đọc `report-spec.md` và bảng tính tay; duyệt mô tả PR | Đồng ý | P02, P03; PR của issue #101 | Khải (FE) xác nhận các điểm *(đề xuất)*; đối chiếu với API khi làm #86 |
 | AI-TUAN-007 | — | Chưa | — | P01–P02 | Tuấn gửi nơi footer xuất hiện để xác định nguyên nhân |
 | AI-TUAN-008 | Tuấn | Đọc hết code thay đổi của 5 PR; chọn cách xử lý từng mục (P04, P06); yêu cầu chạy test và compose trước khi push | Đồng ý push | P04–P10; #127, #132, #135, #136, #137 | Đạo review lại 7 PR và resolve thread |
-| AI-TUAN-009 | — | Chưa | — | PR này | Tuấn đọc lại khi viết reflection |
+| AI-TUAN-009 | Tuấn | Đọc lại các dòng AI-Usage (13/12) | Đồng ý | PR này | — |
 | AI-DAO-022 | Đạo | Đọc bản nháp review và đồng ý đăng Approve | Đồng ý | Review trên #127, #132, #134–#137 | Đạo tự đọc lại code PR; Tuấn giải conflict `Program.cs` cho #134–#137 và merge |
 | AI-DAO-023 | — | Chưa | — | #139 | Thành viên khác review #139; kiểm tra runtime .NET trên server deploy |
 | AI-DAO-024 | — | Chưa | — | PR #139 | Đạo đọc lại khi viết reflection |
@@ -45,6 +45,9 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-036 | Đạo | Đọc review, yêu cầu chuyển câu hỏi #150 thành thread, tự Approve #143 | #143 merged | Review trên #143, #150, #151 | Tuấn trả lời thread #150 |
 | AI-DAO-037 | — | Chưa | — | PR #152, #154 | Tuấn review (#154 đổi phần dùng chung) |
 | AI-DAO-038 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-039 | Đạo | Đọc nháp review, chọn Approve | #151 approved | Review trên #151 | — |
+| AI-DAO-040 | — | Chưa | — | PR #99 | Chạy collection trên API đã seed (local hoặc URL deploy); Tuấn review |
+| AI-DAO-041 | — | Chưa | — | PR #99 | Đạo đọc lại khi viết reflection |
 | AI-DAO-042 | — | Chưa | — | PR `/health` | Tuấn review (`Program.cs` dùng chung) |
 | AI-DAO-043 | Đạo | Chọn nền tảng VPS + compose | — | PR compose | `up` trên VPS thật, kiểm tra `/health`, Swagger, HTTPS; báo nhóm và team FE về nền tảng, `SEVENT_API_URL` |
 | AI-DAO-044 | — | Chưa | — | PR CD | Cấu hình biến/secret, chạy CD lần đầu sau khi merge, xem log 3 job |
@@ -56,3 +59,5 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-050 | Đạo | Chọn hướng cho 2 câu hỏi, yêu cầu phân tích thêm, duyệt push | Đồng ý | Thread trên 6 PR, FE#25, #171 | Tuấn kiểm tra lại các thread; chạy thử restore trên VPS/local |
 | AI-DAO-051 | Đạo | Đọc nháp review | Yêu cầu Approve cả 2 | Review trên #168, #169 | — |
 | AI-DAO-052 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |
+| AI-DAO-053 | Đạo | Xác nhận cặp FE đã đồng ý H6 | Đồng ý merge | Thread đã resolve trên #170; commit squash ef9a7a1 | Bổ sung tên người FE chốt, ngày chốt hoặc link tin nhắn; Tuấn xem câu trả lời ở thread |
+| AI-DAO-054 | — | Chưa | — | PR này | Đạo đọc lại khi viết reflection |

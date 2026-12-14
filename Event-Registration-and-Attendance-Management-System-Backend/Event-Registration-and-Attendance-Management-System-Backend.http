@@ -1,6 +1,0 @@
-@Event_Registration_and_Attendance_Management_System_Backend_HostAddress = http://localhost:5111
-
-GET {{Event_Registration_and_Attendance_Management_System_Backend_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
