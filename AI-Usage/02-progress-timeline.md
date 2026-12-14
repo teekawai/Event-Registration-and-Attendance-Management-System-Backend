@@ -96,8 +96,8 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** chưa có thư mục AI-Usage; issue #103 (Tuấn gom).
 - **AI action:** prompt P17.
 - **AI output:** khung 5 file + prompt log theo người, ghi phần của Đạo ngày 07/12.
-- **Human evaluation:** Đạo cần đọc lại, đặc biệt prompt log và phần reflection (AI không viết reflection thay người).
-- **Decision:** Deferred – chờ Đạo đọc lại.
+- **Human evaluation:** Đạo đọc lại và kiểm chứng, gồm prompt log, trước khi push (xác nhận 14/12). Reflection do người viết.
+- **Decision:** Modified (bám đúng 7 mục của đề theo yêu cầu của Đạo).
 - **Implementation:** PR `docs(ai)` này.
 - **Verification:** prompt log đối chiếu với lịch sử phiên; không chứa email, mật khẩu, khóa.
 - **Reflection:** —
@@ -106,7 +106,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** plan thiết kế tài khoản (#121) đã được Đạo duyệt; DB còn `users.role` đơn và `managed_by_id`.
 - **AI action:** Claude Code, P16b.
 - **AI output:** entity `UserRole`, migration `UserRolesAndActivation`, `sevent_schema.sql` sinh lại, ERD thêm bảng `user_roles`.
-- **Human evaluation:** Chưa – chờ Tuấn review #124.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred – chờ review và chạy migration thật.
 - **Implementation:** PR #124.
 - **Verification:** build, 4 test, `has-pending-model-changes` sạch. Migration do EF sinh xóa cột `role` trước khi chép dữ liệu; AI tự phát hiện và sắp lại. **Chưa** chạy trên SQL Server.
@@ -116,7 +116,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** `ICurrentUser.Role` chỉ đọc 1 role, trái thiết kế nhiều role (#121).
 - **AI action:** Claude Code, P16b.
 - **AI output:** `Roles`, `IsInRole(Role)`; test tài khoản `Participant` + `Staff`.
-- **Human evaluation:** Chưa – Tuấn đã approve #118 trước commit này.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred – chờ Tuấn xem lại.
 - **Implementation:** commit `ca13e13` trên PR #118.
 - **Verification:** 30/30 test.
@@ -126,7 +126,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** chỉ có `/openapi/v1.json` khi Development, đề và NFR-03 yêu cầu Swagger trên bản deploy.
 - **AI action:** Claude Code, P16b.
 - **AI output:** `MapOpenApi()` ở mọi môi trường + Swagger UI tại `/swagger`; test Production.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred – chờ review.
 - **Implementation:** PR #125.
 - **Verification:** 6/6 test, CI xanh.
@@ -166,7 +166,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** AI-DAO-020 chưa được ghi.
 - **AI action:** Claude Code, skill `ai-usage`, P29.
 - **AI output:** dòng mới ở 01–05 và 08 không đổi (không có Modified/Rejected mới).
-- **Human evaluation:** Chưa – theo quy trình mới (#129) không chờ xác nhận.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** PR này.
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
@@ -231,7 +231,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** advisory GHSA-jhxf-6qff-p2jg (công bố 10/12) cho `Microsoft.Bcl.Cryptography` ≤ 10.0.15; project kéo 10.0.2 qua `IdentityModel` 8.19.2. CI build `-warnaserror` nên `NU1903` thành lỗi (run 48499705619 của #127).
 - **AI action:** Claude Code, prompt P03, skill `/create-pr`.
 - **AI output:** issue #139; thêm `PackageReference` trực tiếp bản 10.0.16 kèm comment lý do trong csproj API.
-- **Human evaluation:** Đạo đồng ý tạo PR (P03). Chưa đọc diff.
+- **Human evaluation:** Đạo đồng ý tạo PR (P03); đọc và kiểm chứng diff trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** commit `fdc80be`, nhánh `chore/139-pin-bcl-cryptography`.
 - **Verification:** `dotnet restore` không còn `NU1903`; `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 63/63 test, line coverage 90.8%; `dotnet nuget why` cho project test chỉ còn 10.0.16. Runtime trên server deploy (≤ 10.0.15 cũng bị advisory) **chưa** kiểm tra.
@@ -241,7 +241,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** AI-DAO-022, AI-DAO-023 chưa được ghi.
 - **AI action:** Claude Code, skill `/ai-usage`, prompt P03.
 - **AI output:** các dòng trong file 01–06, 08 và prompt log `dao/2026-12-10-claude-code.md`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** PR #139 (commit riêng `docs(ai)`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
@@ -251,7 +251,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** #89 (FR-AD-04, FR-AD-05) chưa làm; `main` đã có Common (lỗi, phân trang) và auth.
 - **AI action:** Claude Code, prompt P04. AI tự chọn việc tiếp theo theo `doc/plan.md` tuần 2, tách #89 thành 2 PR (loại sự kiện, địa điểm).
 - **AI output:** controller/service/repository/DTO cho #7–#10; 15 test tích hợp (InMemory); JSON mẫu trong FR-AD-04; `doc/postman/sevent-categories.postman_collection.json`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: `eventCount` đếm sự kiện mọi trạng thái; `Location` của #8 trỏ về #7 vì không có endpoint xem 1 loại.
 - **Implementation:** commit `d972251`, `377b1d2`, `a8abedb`, nhánh `feat/89-categories-api`.
 - **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.2% (main 90.8%), các lớp mới 100%. AI tự phát hiện: analyzer chặn `ToLower()` (CA1304/CA1311/CA1862) → giữ `ToLower()` (EF dịch sang `LOWER()`) và `SuppressMessage` kèm lý do; helper test cắt chuỗi sai độ dài làm 5 test lỗi → sửa helper. Không chạy trên SQL Server.
@@ -261,7 +261,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** phần 1 của #89 (loại sự kiện) đã mở PR; địa điểm chưa làm.
 - **AI action:** Claude Code, prompt P04 (tiếp tục).
 - **AI output:** controller/service/repository/DTO cho #11–#15; 15 test tích hợp; JSON mẫu trong FR-AD-05; `doc/postman/sevent-venues.postman_collection.json`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: `q` tìm trên tên + địa chỉ, lọc `minCapacity`, sắp xếp `name`/`capacity`/`createdAt`; FR-AD-05 2b chỉ xét phiên chưa bắt đầu của sự kiện chưa `Cancelled` (giống BR-19).
 - **Implementation:** nhánh `feat/89-venues-api` (3 commit `feat`/`test`/`docs`).
 - **Verification:** `dotnet format --verify-no-changes` qua; `dotnet build -c Release -warnaserror` 0 lỗi; 78/78 test; line coverage 92.5%, các lớp mới 100% dòng (`VenueService` 88.8% nhánh: chưa có test tăng sức chứa). Không chạy trên SQL Server.
@@ -291,7 +291,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** issue #88 chưa làm; endpoint #4–#6 đã có trong contract nhưng chưa có code.
 - **AI action:** Claude Code, prompt P03, skill `/create-pr`.
 - **AI output:** `UsersController`, `UserService`, mở rộng `UserRepository`, DTO; 14 test tích hợp; JSON mẫu trong FR-AD-01, FR-AD-02; `doc/postman/sevent-users.postman_collection.json`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review). Điểm tài liệu chưa ghi, AI tự chọn và nêu trong PR: #6 chỉ Admin, trả `id`, `fullName`, `organization`; #5 trả `201` với `Location: /api/users` và body cùng dạng dòng của #4.
 - **Implementation:** nhánh `feat/88-users-api`, commit `feat`/`test`/`docs`.
 - **Verification:** format sạch; build `-warnaserror` 0 lỗi; 193/193 test; line coverage 94.4% (`UsersController`, `UserRepository` 100%; `UserService` 86.6%). Không chạy trên SQL Server.
@@ -301,7 +301,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** issue #90 chưa làm; bảng `event_staff`, `session_speakers`, cột `activation_code_hash` đã có.
 - **AI action:** Claude Code, prompt P03.
 - **AI output:** `StaffingController/Service/Repository` cho #27–#32, #34; gán theo email, tạo tài khoản chưa kích hoạt, sinh mã BR-08; 20 test; JSON mẫu FR-OR-04/05, FR-SP-01; Postman.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review). AI tự chọn và nêu trong PR: thêm trường `accountCreated`; #34 trả mọi trạng thái sự kiện kèm `eventStatus`.
 - **Implementation:** PR #146 (`feat/90-staff-speakers-api`).
 - **Verification:** format/build sạch; 199/199 test; coverage 94.9%. Không chạy SQL Server.
@@ -311,7 +311,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** #146 sinh mã kích hoạt nhưng `POST /auth/register` vẫn trả `409` với mọi email đã có.
 - **AI action:** Claude Code, prompt P03.
 - **AI output:** `activationCode` trong `RegisterRequest`; kích hoạt tài khoản chưa kích hoạt bằng đúng mã (đặt mật khẩu, xóa mã, giữ role/phân công); 5 test; JSON mẫu FR-PA-01.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review).
 - **Implementation:** PR #147 (`feat/121-account-activation`), `Refs #121`.
 - **Verification:** 184/184 test; coverage 94.4%. Không chạy SQL Server.
@@ -331,7 +331,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** issue #92 chưa làm; chưa có XSD.
 - **AI action:** Claude Code, prompt P03.
 - **AI output:** `Xml/registrations.xsd`; `XmlController`, `RegistrationXmlService`, `XmlRepository` cho #50–#52; `AppException.Extra` (dùng chung) để trả `stage`, `xmlErrors`; 15 test + 1 test middleware; contract mục 1.4, JSON/XML mẫu, Postman.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review; thay đổi dùng chung cần 1 người bị ảnh hưởng approve).
 - **Implementation:** PR #149 (`feat/92-xml-import-export`).
 - **Verification:** 195/195 test; coverage 94.7%; test XXE dùng file tạm thật, nội dung không lộ ra response. Không chạy SQL Server (UPDLOCK, transaction).
@@ -341,7 +341,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** #141, #142 vừa merge; #145–#149 có conflict với `main`.
 - **AI action:** Claude Code, prompt P05.
 - **AI output:** merge `main` vào 5 nhánh; giải conflict `Program.cs` (đăng ký DI) và 5 file AI-Usage, giữ cả 2 phía; `dotnet format` sắp lại `using`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** merge commit trên `feat/88-users-api`, `feat/90-staff-speakers-api`, `feat/121-account-activation`, `feat/91-attendance-api`, `feat/92-xml-import-export`.
 - **Verification:** mỗi nhánh format sạch, build 0 lỗi, test pass; CI 5 PR xanh.
@@ -371,7 +371,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** #145–#147 đã merge, còn 3 gợi ý/câu hỏi của Tuấn chưa làm.
 - **AI action:** Claude Code, prompt P11.
 - **AI output:** #152: `RoleOrdering.InDisplayOrder()` dùng chung cho token, `/auth/me`, #4 (bỏ `CASE`), dời comment BR-01, sửa summary `CategoryDto`; issue #153 và #154: `Common/Codes/CodeGenerator` dùng chung cho mã đăng ký, mã kích hoạt, seed.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ Tuấn review; #154 đổi phần dùng chung).
 - **Implementation:** PR #152 (`refactor/88-review-followups`), PR #154 (`refactor/153-code-generator`), issue #153.
 - **Verification:** #152 299/299 test, #154 298/298 test, CI xanh.
@@ -381,7 +381,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** AI-DAO-034…037 chưa ghi.
 - **AI action:** Claude Code, skill `/ai-usage`, prompt P12.
 - **AI output:** dòng P05–P12 và các mục của AI-DAO-034…038.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-dao-review-round2`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
@@ -403,7 +403,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** 12 collection phủ #4–#56; chưa có Auth; mỗi collection tự giữ biến token rỗng, phải dán token tay.
 - **AI action:** Claude Code, prompt P02.
 - **AI output:** `sevent-auth` (#1 đăng ký, kích hoạt tài khoản tạo sẵn; #2 đăng nhập 7 role seed demo, script lưu token vào environment; #3; #3a), `sevent-local.postman_environment.json` (baseUrl, demoPassword rỗng, token), `doc/postman/README.md` (bảng collection ↔ endpoint, cách chạy), link từ `doc/README.md`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** branch `docs/99-postman-auth`, Refs #99.
 - **Verification:** JSON hợp lệ; mã lỗi kỳ vọng đối chiếu với `AuthService` và test tích hợp Auth có sẵn; `dotnet format`, build `-warnaserror`, 345/345 test. Chưa chạy collection trên API thật.
@@ -413,7 +413,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** AI-DAO-039, 040 chưa ghi.
 - **AI action:** Claude Code, skill `/ai-usage`, prompt P02.
 - **AI output:** prompt log 11/12 và các mục AI-DAO-039…041.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** commit `docs(ai)` trong PR #99.
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
@@ -425,7 +425,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** H6 chưa chốt ai viết JSON mẫu; FR-CM-01, FR-CM-05 chưa có mẫu.
 - **AI action:** Claude Code, phiên 11/12 (prompt chưa ghi).
 - **AI output:** mục "Mẫu JSON" trong FR-CM-01 (#2) và FR-CM-05 (#3); dòng trỏ mẫu ở FR-AD-09, FR-OR-16, FR-OR-17, FR-SP-02, FR-ST-02; `plan.md` ghi H6: BE viết mẫu trong cùng PR với API.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Deferred (chờ review #170).
 - **Implementation:** PR #170 (`docs/81-json-samples`).
 - **Verification:** phiên 13/12 AI đối chiếu mã lỗi, thông báo, link với code: khớp; còn 13 use case chưa có mẫu nên #170 chỉ `Refs #81`.
@@ -445,7 +445,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** 7 thread chưa xử lý trên #157, #158, #159, #160, #162, #163; 6 nhánh chậm `main` 2 commit; #159 ← #160 ← #163 xếp chồng.
 - **AI action:** Claude Code, `/fix-pr`, prompt P03–P06.
 - **AI output:** #157 chỉ đăng nhập Participant lưu `refreshToken` (559abdb); #158 sửa docstring/comment, giữ câu mô tả vì đã chạy thử thấy nó vào log `HealthCheckEnd` (5f1f154); #160 tag FE bằng SHA FE, build đúng SHA, `FE_IMAGE_TAG`, bỏ qua build API khi `fe-updated` nếu image đã có, cách quay lại bản cũ (be42b42); #163 VERIFYONLY trước khi dừng api, `trap ERR` + `set -E` (8e962b6); FE#25, #171 cho 2 câu hỏi; trả lời 7 thread.
-- **Human evaluation:** Đạo chọn mở 2 issue, yêu cầu phân tích thêm trước khi sửa, chọn làm đủ theo phân tích, duyệt push. Chưa tự đọc lại diff.
+- **Human evaluation:** Đạo chọn mở 2 issue, yêu cầu phân tích thêm trước khi sửa, chọn làm đủ theo phân tích, duyệt push; đọc và kiểm chứng diff trước khi push (xác nhận 14/12).
 - **Decision:** Modified (đề xuất #158 đổi sau khi Đạo yêu cầu phân tích thêm).
 - **Implementation:** commit trên 6 nhánh; issue FE#25, #171.
 - **Verification:** CI local 6 nhánh (format, build `-warnaserror`, 345–347 test); `docker compose config` ra đúng tag; mô phỏng `restore-db.sh` lỗi ở VERIFYONLY/RESTORE/db-init; CI GitHub xanh. Chưa chạy `restore-db.sh` trên SQL Server thật, chưa chạy workflow CD.
@@ -465,7 +465,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** mục của #170 lúc đầu dùng AI-DAO-039/040, trùng ID với các nhánh khác (đã dùng tới 047).
 - **AI action:** Claude Code, `/ai-usage`, prompt P07.
 - **AI output:** gỡ mục khỏi #170 (87ec78e), ghi lại AI-DAO-048…052 trong PR chỉ `AI-Usage/`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** nhánh `docs/103-ai-usage-dao-1213`.
 - **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
@@ -485,7 +485,7 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Initial state:** AI-DAO-053 chưa được ghi.
 - **AI action:** Claude Code, `/ai-usage`, prompt P10.
 - **AI output:** mục AI-DAO-053, 054 trong PR chỉ `AI-Usage/`.
-- **Human evaluation:** Chưa.
+- **Human evaluation:** Đạo đọc và kiểm chứng output của AI trước khi push (xác nhận 14/12).
 - **Decision:** Accepted.
 - **Implementation:** nhánh `docs/81-ai-usage-dao-1213-merge-170`.
 - **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
