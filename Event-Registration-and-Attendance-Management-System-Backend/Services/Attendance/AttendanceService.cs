@@ -2,7 +2,7 @@ using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Attendance;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Attendance;
 
 namespace SEvent.Services.Attendance;
 

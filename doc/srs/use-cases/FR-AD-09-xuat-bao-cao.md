@@ -30,6 +30,9 @@
 Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #56 `GET /reports/export`
 
+### Mẫu JSON
+#56 trả file, không phải JSON: tên file, cột và định dạng CSV/XML ở [`report-spec.md`](../report-spec.md). Lỗi tham số như #53 (`400 VALIDATION_FAILED`, mẫu ở [FR-AD-08](FR-AD-08-thong-ke-toan-he-thong.md#mẫu-json)).
+
 ## Tiêu chí chấp nhận
 - [ ] Given file CSV mở bằng Excel, Then tiếng Việt hiển thị đúng (UTF-8 có BOM) và dòng đầu là tiêu đề tiếng Việt
 - [ ] Given bộ lọc đang xem, Then số dòng và số liệu trong file khớp với bảng trên màn hình

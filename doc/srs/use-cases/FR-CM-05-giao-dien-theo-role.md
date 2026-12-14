@@ -26,6 +26,16 @@ Số `#` là số endpoint trong [`api-contract.md`](../../api-contract.md).
 - #3 `GET /auth/me`
 - FE chỉ ẩn/hiện giao diện; BE vẫn kiểm tra quyền ở mọi endpoint (BR-04).
 
+### Mẫu JSON
+#3 `200 OK` (tài khoản `Participant` + `Staff`; `roles` theo thứ tự `Admin`, `Organiser`, `Staff`, `Speaker`, `Participant`):
+```json
+{ "id": 12, "email": "an.nguyen@example.com", "fullName": "Nguyễn Văn An", "phone": "0901234567", "organization": null, "roles": ["Staff", "Participant"] }
+```
+Không có token, token sai hoặc hết hạn, hoặc gửi refresh token ở header:
+```json
+{ "status": 401, "code": "UNAUTHORIZED", "title": "Bạn cần đăng nhập để tiếp tục.", "errors": null }
+```
+
 ## Tiêu chí chấp nhận
 - [ ] Given đăng nhập Participant, When gõ URL `/admin/users`, Then thấy trang 403
 - [ ] Given đăng nhập Participant, When gọi thẳng API `GET /users`, Then BE trả `403`

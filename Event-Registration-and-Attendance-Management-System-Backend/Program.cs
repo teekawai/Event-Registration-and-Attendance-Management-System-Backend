@@ -5,15 +5,32 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SEvent.Common.Auth;
+using SEvent.Common.Health;
 using SEvent.Common.Json;
 using SEvent.Middleware;
 using SEvent.Models;
 using SEvent.Models.Seed;
-using SEvent.Repositories;
-using SEvent.Services;
+using SEvent.Repositories.Attendance;
+using SEvent.Repositories.Categories;
+using SEvent.Repositories.Certificates;
+using SEvent.Repositories.Events;
+using SEvent.Repositories.Feedbacks;
+using SEvent.Repositories.Registrations;
+using SEvent.Repositories.Reports;
+using SEvent.Repositories.Sessions;
+using SEvent.Repositories.Staffing;
+using SEvent.Repositories.Users;
+using SEvent.Repositories.Venues;
+using SEvent.Repositories.Xml;
 using SEvent.Services.Attendance;
 using SEvent.Services.Auth;
 using SEvent.Services.Categories;
+using SEvent.Services.Certificates;
+using SEvent.Services.Events;
+using SEvent.Services.Feedbacks;
+using SEvent.Services.Registrations;
+using SEvent.Services.Reports;
+using SEvent.Services.Sessions;
 using SEvent.Services.Staffing;
 using SEvent.Services.Users;
 using SEvent.Services.Venues;
@@ -154,6 +171,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
+// Kiểm tra sau deploy: GET /health (API + kết nối DB)
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
 var app = builder.Build();
 
 // NFR-08: `--seed` nạp dữ liệu demo vào DB trống rồi thoát, không mở cổng HTTP
@@ -187,5 +207,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
