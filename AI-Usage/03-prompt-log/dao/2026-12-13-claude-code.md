@@ -11,3 +11,6 @@ Nguyên văn prompt của người dùng trong phiên, theo thứ tự. Câu tr�
 | <a id="p05"></a>P05 | `Làm đủ như phân tích (Recommended)` | Sửa trong worktree riêng, merge `main` vào 6 nhánh, merge #160 vào #163; test tạm xác nhận log health; mô phỏng `restore-db.sh` bằng `docker` giả (phát hiện thiếu `set -E`); CI local 6 nhánh; nháp trả lời | AI-DAO-050 |
 | <a id="p06"></a>P06 | `Push và trả lời (Recommended)` | Push 6 nhánh, mở FE#25 và #171, trả lời 7 thread, request review Tuấn, sửa mô tả #160, #163; `/review-pr` #168, #169 (worktree, gộp `main`, CI local, kiểm tra conflict với nhánh đang mở), nháp review | AI-DAO-050, 051 |
 | <a id="p07"></a>P07 | `approve cả 2 và đăng comment đi` | Đính chính câu "đã kiểm tra CI" chưa đúng ở tin trước, kiểm tra CI thật; đăng Approve #168, #169 kèm comment; dọn worktree; ghi AI-Usage (phát hiện trùng ID, chuyển mục khỏi #170) | AI-DAO-051, 052 |
+| <a id="p08"></a>P08 | `resolve pr rồi merge vào cho mình` | Đọc PR #170: CI xanh, 1 thread của Tuấn hỏi cặp FE đã đồng ý H6 chưa; hỏi Đạo | AI-DAO-053 |
+| <a id="p09"></a>P09 | Trả lời câu hỏi: `FE đã đồng ý` | Ghi người chốt và ngày ghi nhận vào dòng H6 `plan.md` (3d2b40d), push, trả lời và resolve thread, chờ CI xanh, Squash and merge #170, xóa nhánh | AI-DAO-053 |
+| <a id="p10"></a>P10 | `ghi ai usage` | `/ai-usage`: ghi AI-DAO-053, 054 | AI-DAO-054 |

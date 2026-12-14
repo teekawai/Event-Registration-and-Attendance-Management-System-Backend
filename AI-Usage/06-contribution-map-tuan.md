@@ -8,3 +8,4 @@ Phần của Tuấn, tách khỏi [`06-contribution-map.md`](06-contribution-map
 | Review Common H4 | Tuấn | Đọc diff, nháp comment | Tuấn chọn kết luận | #118 · AI-TUAN-002 |
 | API phiên (FR-OR-03) | Tuấn | Viết code, test, JSON mẫu | Tuấn đọc code; chờ Đạo review | #82 · AI-TUAN-011 |
 | API báo cáo (#53–#56) | Tuấn | Viết code, test, chạy SQL Server đối chiếu | Tuấn đọc code; chờ Đạo review | #86 · AI-TUAN-012 |
+| Dọn cấu trúc thư mục (#164–#166) | Tuấn (phần của Tuấn), Đạo (#164) | Rà soát, `git mv`, đổi namespace, mở issue/PR | Tuấn đọc code; Đạo review | #168, #169 · AI-TUAN-023…025, 027 |

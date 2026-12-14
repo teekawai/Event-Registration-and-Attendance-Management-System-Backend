@@ -387,6 +387,38 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
 
+## 11/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-039 · Review lại #151 của Tuấn
+- **Initial state:** #151 (Postman cổng 5111) đã review 4 vòng, không còn điểm phải sửa; `main` có thêm #150, #152, #154, #156.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P02.
+- **AI output:** gộp thử `pr-151` với `main` (`git merge-tree`): không conflict, 12 collection (kể cả `sevent-sessions` mới) dùng `baseUrl` 5111, JSON hợp lệ, không còn `localhost:5000`; 1 nit: cổng `docker compose` là `${API_PORT:-8080}`.
+- **Human evaluation:** Đạo chọn Approve thay vì Comment.
+- **Decision:** Accepted.
+- **Implementation:** review Approve trên #151 (kèm nit ở `sevent-categories.postman_collection.json:4`).
+- **Verification:** CI #151 xanh; kiểm tra trên cây gộp với `main`.
+- **Reflection:** —
+
+### AI-DAO-040 · Postman đủ endpoint (#99)
+- **Initial state:** 12 collection phủ #4–#56; chưa có Auth; mỗi collection tự giữ biến token rỗng, phải dán token tay.
+- **AI action:** Claude Code, prompt P02.
+- **AI output:** `sevent-auth` (#1 đăng ký, kích hoạt tài khoản tạo sẵn; #2 đăng nhập 7 role seed demo, script lưu token vào environment; #3; #3a), `sevent-local.postman_environment.json` (baseUrl, demoPassword rỗng, token), `doc/postman/README.md` (bảng collection ↔ endpoint, cách chạy), link từ `doc/README.md`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `docs/99-postman-auth`, Refs #99.
+- **Verification:** JSON hợp lệ; mã lỗi kỳ vọng đối chiếu với `AuthService` và test tích hợp Auth có sẵn; `dotnet format`, build `-warnaserror`, 345/345 test. Chưa chạy collection trên API thật.
+- **Reflection:** —
+
+### AI-DAO-041 · Ghi AI-Usage
+- **Initial state:** AI-DAO-039, 040 chưa ghi.
+- **AI action:** Claude Code, skill `/ai-usage`, prompt P02.
+- **AI output:** prompt log 11/12 và các mục AI-DAO-039…041.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** commit `docs(ai)` trong PR #99.
+- **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
+
 ## 11/12/2026 – Đạo (Claude Code), phần #94
 
 ### AI-DAO-042 · Endpoint `/health` (#94)
@@ -458,5 +490,25 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Human evaluation:** Chưa.
 - **Decision:** Accepted.
 - **Implementation:** nhánh `docs/103-ai-usage-dao-1213`.
+- **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
+
+### AI-DAO-053 · Xử lý thread H6 và merge #170
+- **Initial state:** #170 CI xanh, mergeable; Tuấn review "Commented", 1 thread ở `doc/plan.md:223` hỏi cặp FE đã đồng ý H6 chưa, nếu có thì ghi người chốt và ngày.
+- **AI action:** Claude Code, prompt P08–P09.
+- **AI output:** hỏi Đạo thay vì tự đoán; thêm "Chốt: Đạo đề xuất, cặp FE đồng ý; ghi nhận 13/12" vào dòng H6; trả lời và resolve thread; Squash and merge #170, xóa nhánh.
+- **Human evaluation:** Đạo xác nhận cặp FE đã đồng ý và yêu cầu merge. Chưa cung cấp tên người FE, ngày chốt thật.
+- **Decision:** Accepted.
+- **Implementation:** commit `docs(plan): record who settled H6 and when` (3d2b40d) trên `docs/81-json-samples`; #170 merge thành ef9a7a1.
+- **Verification:** CI `build`, `pr-lint` xanh trên commit mới trước khi merge. Không chạy CI local (chỉ sửa 1 dòng tài liệu).
+- **Reflection:** —
+
+### AI-DAO-054 · Ghi AI-Usage
+- **Initial state:** AI-DAO-053 chưa được ghi.
+- **AI action:** Claude Code, `/ai-usage`, prompt P10.
+- **AI output:** mục AI-DAO-053, 054 trong PR chỉ `AI-Usage/`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** nhánh `docs/81-ai-usage-dao-1213-merge-170`.
 - **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —

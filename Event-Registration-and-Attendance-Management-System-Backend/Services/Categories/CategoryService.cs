@@ -1,7 +1,7 @@
 using SEvent.Common.Errors;
 using SEvent.Dtos.Categories;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Categories;
 
 namespace SEvent.Services.Categories;
 

@@ -19,3 +19,12 @@ Phần của Tuấn, tách khỏi [`04-output-evaluation.md`](04-output-evaluati
 | AI-TUAN-018 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
 | AI-TUAN-019 | Review #157–#160, #162, #163 | Comment có `file:line`, lý do và đề xuất sửa; grep xác nhận lỗi `Select` trước `OrderBy` chỉ có ở `CategoryRepository` | — | Không chạy local nên lỗi chỉ lộ khi chạy thật (compose, CD, restore) chưa được kiểm; AI-Usage của Đạo chỉ lướt |
 | AI-TUAN-020 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-TUAN-021 | Rà việc còn lại, push e2e | Phát hiện branch track `origin/main` trước khi push | Chỉ đọc tên test, chưa đọc nội dung (AI tự nêu) | Chưa đối chiếu toàn bộ endpoint với controller |
+| AI-TUAN-022 | Gỡ approve #158, #162 | Đúng 2 review, có lý do | — | — |
+| AI-TUAN-023 | Rà cấu trúc thư mục, #164 | Liệt kê đúng chỗ lệch, có người tạo theo git author | Trích sai CLAUDE.md "doc thắng code" (Tuấn phát hiện) | Không đọc logic; `Repositories/` để phẳng không được nêu (Đạo phát hiện ở #169) |
+| AI-TUAN-024 | Xóa WeatherForecast | Xóa đủ 3 file, không còn tham chiếu | — | — |
+| AI-TUAN-025 | Gom service | Chỉ rename + `namespace`/`using`; sửa CONTRIBUTING mục 3 | Bỏ sót dòng namespace ở CONTRIBUTING mục 4 (Đạo phát hiện) | — |
+| AI-TUAN-026 | Review lại 7 PR của Đạo | Kiểm từng commit sửa với comment cũ; mẫu #170 đối chiếu với code | Đòi ảnh Postman ở #157 dù Tuấn không cần (Tuấn sửa) | Không chạy local; deploy chưa chạy thật |
+| AI-TUAN-027 | Xử lý review #168, #169 | Diff ngoài rename chỉ `using`/`namespace`; 349/349 test | Lần ghi file đầu đổi xuống dòng LF → CRLF (AI tự phát hiện qua `git diff --stat`, sửa trước khi commit) | PR #169 lớn hơn phạm vi #166, chờ Đạo review lại |
+| AI-TUAN-028 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-TUAN-029 | `/fix-pr` #168, #169 | Đúng: 2 PR đã approve, CI xanh, các thread đã có trả lời; 3 commit `main` mới chỉ đổi docs | — | Không kiểm tra từng file trong 8 commit #168 thua `main` |

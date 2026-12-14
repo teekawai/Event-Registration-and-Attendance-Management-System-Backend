@@ -8,7 +8,7 @@ using SEvent.Common.Codes;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Xml;
 using SEvent.Entities;
-using SEvent.Repositories;
+using SEvent.Repositories.Xml;
 
 namespace SEvent.Services.Xml;
 
