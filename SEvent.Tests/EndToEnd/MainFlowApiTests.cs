@@ -42,7 +42,7 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
             registrationDeadline = Start.AddDays(-1),
         });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var eventId = (await ReadJsonAsync(created)).GetProperty("id").GetInt32();
+        var eventId = (await ReadJsonAsync(created, HttpStatusCode.Created)).GetProperty("id").GetInt32();
 
         // 2. Chuẩn bị: phiên capacity = 2 (FR-OR-03), gán Staff (FR-OR-04)
         var organiserClient = As(organiser, Role.Organiser);
@@ -55,7 +55,7 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
             capacity = 2,
         });
         Assert.Equal(HttpStatusCode.Created, session.StatusCode);
-        var sessionId = (await ReadJsonAsync(session)).GetProperty("id").GetInt32();
+        var sessionId = (await ReadJsonAsync(session, HttpStatusCode.Created)).GetProperty("id").GetInt32();
         Assert.Equal(HttpStatusCode.Created, (await organiserClient.PostAsJsonAsync($"/api/events/{eventId}/staff", new { email = staff.Email })).StatusCode);
 
         // 3. Công bố (FR-OR-02)
@@ -73,7 +73,7 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
         // 5. Người 2 hủy, người 3 tự lên Confirmed (BR-23)
         var cancel = await As(p2, Role.Participant).PostAsync($"/api/registrations/{Id(r2)}/cancel", null);
         Assert.Equal(HttpStatusCode.OK, cancel.StatusCode);
-        var promoted = await ReadJsonAsync(await As(p3, Role.Participant).GetAsync($"/api/registrations/{Id(r3)}"));
+        var promoted = await ReadJsonAsync(await As(p3, Role.Participant).GetAsync($"/api/registrations/{Id(r3)}"), HttpStatusCode.OK);
         Assert.Equal("Confirmed", promoted.GetProperty("status").GetString());
 
         // 6. Đóng đăng ký
@@ -83,9 +83,9 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
         var staffClient = As(staff, Role.Staff);
         factory.Clock.Now = Start;
         var checkIn = await staffClient.PostAsJsonAsync($"/api/sessions/{sessionId}/attendance/check-in", new { keyword = r1.GetProperty("code").GetString() });
-        Assert.Equal("Attended", (await ReadJsonAsync(checkIn)).GetProperty("status").GetString());
+        Assert.Equal("Attended", (await ReadJsonAsync(checkIn, HttpStatusCode.OK)).GetProperty("status").GetString());
         factory.Clock.Now = Start.AddHours(2).AddMinutes(1);
-        var finalized = await ReadJsonAsync(await staffClient.PostAsync($"/api/sessions/{sessionId}/attendance/finalize", null));
+        var finalized = await ReadJsonAsync(await staffClient.PostAsync($"/api/sessions/{sessionId}/attendance/finalize", null), HttpStatusCode.OK);
         Assert.Equal(1, finalized.GetProperty("markedAbsent").GetInt32());
 
         // 8. Đánh giá: chỉ lượt Attended gửi được (BR-31)
@@ -99,23 +99,22 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
         await ChangeStatusAsync(organiserClient, eventId, "Completed");
 
         // 10. Xét + cấp: chỉ người 1 đủ điều kiện (BR-34, BR-35)
-        var eligibility = await ReadJsonAsync(await organiserClient.GetAsync($"/api/events/{eventId}/certificates/eligibility"));
+        var eligibility = await ReadJsonAsync(await organiserClient.GetAsync($"/api/events/{eventId}/certificates/eligibility"), HttpStatusCode.OK);
         Assert.Equal(1, eligibility.GetProperty("eligibleCount").GetInt32());
-        var issued = await ReadJsonAsync(await organiserClient.PostAsync($"/api/events/{eventId}/certificates/issue", null));
+        var issued = await ReadJsonAsync(await organiserClient.PostAsync($"/api/events/{eventId}/certificates/issue", null), HttpStatusCode.OK);
         Assert.Equal(1, issued.GetProperty("issued").GetInt32());
 
         // 11. Nhận chứng nhận
-        var mine = await ReadJsonAsync(await As(p1, Role.Participant).GetAsync("/api/me/certificates"));
+        var mine = await ReadJsonAsync(await As(p1, Role.Participant).GetAsync("/api/me/certificates"), HttpStatusCode.OK);
         Assert.Equal(eventId, Assert.Single(mine.EnumerateArray()).GetProperty("eventId").GetInt32());
-        var none = await ReadJsonAsync(await As(p3, Role.Participant).GetAsync("/api/me/certificates"));
+        var none = await ReadJsonAsync(await As(p3, Role.Participant).GetAsync("/api/me/certificates"), HttpStatusCode.OK);
         Assert.Empty(none.EnumerateArray());
     }
 
     private async Task<JsonElement> RegisterAsync(User participant, int sessionId)
     {
         var response = await As(participant, Role.Participant).PostAsync($"/api/sessions/{sessionId}/registrations", null);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return await ReadJsonAsync(response);
+        return await ReadJsonAsync(response, HttpStatusCode.Created);
     }
 
     private static async Task ChangeStatusAsync(HttpClient client, int eventId, string toStatus)
@@ -144,6 +143,11 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
 
     private static int Id(JsonElement registration) => registration.GetProperty("id").GetInt32();
 
-    private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
-        JsonElement.Parse(await response.Content.ReadAsStringAsync());
+    /// <summary>Kiểm tra status trước khi đọc JSON, sai thì báo status và body thật thay vì <see cref="KeyNotFoundException"/>.</summary>
+    private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response, HttpStatusCode expected)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == expected, $"{response.StatusCode}: {body}");
+        return JsonElement.Parse(body);
+    }
 }
