@@ -92,7 +92,7 @@ public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<Atte
         var feedback = await As(p1, Role.Participant).PostAsJsonAsync($"/api/registrations/{Id(r1)}/feedback", new { rating = 5, comment = "Hay" });
         Assert.Equal(HttpStatusCode.Created, feedback.StatusCode);
         var absentFeedback = await As(p3, Role.Participant).PostAsJsonAsync($"/api/registrations/{Id(r3)}/feedback", new { rating = 1 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, absentFeedback.StatusCode);
+        Assert.Equal("INVALID_STATE", (await ReadJsonAsync(absentFeedback, HttpStatusCode.UnprocessableEntity)).GetProperty("code").GetString());
 
         // 9. Hoàn thành sau khi sự kiện kết thúc
         factory.Clock.Now = Start.AddHours(3).AddMinutes(1);
