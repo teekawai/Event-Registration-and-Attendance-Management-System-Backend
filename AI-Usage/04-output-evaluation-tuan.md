@@ -27,3 +27,4 @@ Phần của Tuấn, tách khỏi [`04-output-evaluation.md`](04-output-evaluati
 | AI-TUAN-026 | Review lại 7 PR của Đạo | Kiểm từng commit sửa với comment cũ; mẫu #170 đối chiếu với code | Đòi ảnh Postman ở #157 dù Tuấn không cần (Tuấn sửa) | Không chạy local; deploy chưa chạy thật |
 | AI-TUAN-027 | Xử lý review #168, #169 | Diff ngoài rename chỉ `using`/`namespace`; 349/349 test | Lần ghi file đầu đổi xuống dòng LF → CRLF (AI tự phát hiện qua `git diff --stat`, sửa trước khi commit) | PR #169 lớn hơn phạm vi #166, chờ Đạo review lại |
 | AI-TUAN-028 | Ghi AI-Usage | Đủ các file, cùng ID | — | Không có người xác nhận trước khi merge (theo #129) |
+| AI-TUAN-029 | `/fix-pr` #168, #169 | Đúng: 2 PR đã approve, CI xanh, các thread đã có trả lời; 3 commit `main` mới chỉ đổi docs | — | Không kiểm tra từng file trong 8 commit #168 thua `main` |

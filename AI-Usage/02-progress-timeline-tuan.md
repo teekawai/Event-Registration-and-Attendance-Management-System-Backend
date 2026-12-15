@@ -253,3 +253,14 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-structure`).
 - **Verification:** `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+### AI-TUAN-029 · `/fix-pr` cho các PR của Tuấn
+- **Initial state:** #168, #169 đã được Đạo approve, còn 2 thread chưa resolve.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P01.
+- **AI output:** Báo không còn việc phải sửa: CI xanh, merge được, thread đã có trả lời, chờ Đạo resolve; 3 commit mới trên `main` chỉ đổi docs.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** Không đổi code, không push.
+- **Verification:** `gh pr checks`, `gh pr view` (mergeable `CLEAN`).
+- **Reflection:** —
+
