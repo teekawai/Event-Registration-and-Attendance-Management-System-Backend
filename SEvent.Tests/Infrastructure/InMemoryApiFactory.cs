@@ -21,7 +21,8 @@ public class InMemoryApiFactory : SEventApiFactory
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-            // InMemory không có transaction; bỏ cảnh báo để gọi được endpoint mở transaction (BR-22, BR-35)
+            // InMemory không có transaction và khóa hàng; bỏ cảnh báo để gọi được endpoint mở transaction (BR-22, BR-35).
+            // Hệ quả: test dùng factory này chỉ kiểm tra BR-22 tuần tự; đăng ký song song nằm ở RegistrationConcurrencySqlServerTests.
             services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(_dbName)
                 .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
         });
