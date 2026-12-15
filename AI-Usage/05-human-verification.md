@@ -50,6 +50,7 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-041 | Đạo | Đọc và kiểm chứng output của AI trước khi push (Đạo xác nhận 14/12) | Đồng ý | PR #99 | — |
 | AI-DAO-042 | — | Chưa | — | PR `/health` | Tuấn review (`Program.cs` dùng chung) |
 | AI-DAO-043 | Đạo | Chọn nền tảng VPS + compose | — | PR compose | `up` trên VPS thật, kiểm tra `/health`, Swagger, HTTPS; báo nhóm và team FE về nền tảng, `SEVENT_API_URL` |
+| AI-DAO-044 | — | Chưa | — | PR CD | Cấu hình biến/secret, chạy CD lần đầu sau khi merge, xem log 3 job |
 | AI-DAO-048 | Đạo | Đọc và kiểm chứng output của AI trước khi push (Đạo xác nhận 14/12) | Đồng ý | PR #170 | Tuấn review #170 |
 | AI-DAO-049 | Đạo | Đọc tiêu đề, mô tả, commit trước khi push | Đồng ý push | PR #170 | — |
 | AI-DAO-050 | Đạo | Chọn hướng cho 2 câu hỏi, yêu cầu phân tích thêm, duyệt push | Đồng ý | Thread trên 6 PR, FE#25, #171 | Tuấn kiểm tra lại các thread; chạy thử restore trên VPS/local |
