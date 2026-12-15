@@ -12,24 +12,8 @@ using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.Attendance;
 
-/// <summary>API InMemory với đồng hồ cố định cho các BR điểm danh phụ thuộc thời gian.</summary>
-public sealed class AttendanceApiFactory : InMemoryApiFactory
-{
-    public FixedTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero));
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        base.ConfigureWebHost(builder);
-        builder.ConfigureServices(services =>
-        {
-            services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider>(Clock);
-        });
-    }
-}
-
 /// <summary>Tiêu chí chấp nhận của FR-ST-01, FR-ST-03, FR-ST-04, FR-ST-05 và BR-04, BR-27…30.</summary>
-public class AttendanceApiTests(AttendanceApiFactory factory) : IClassFixture<AttendanceApiFactory>
+public class AttendanceApiTests(ClockApiFactory factory) : IClassFixture<ClockApiFactory>
 {
     // Phiên mẫu bắt đầu 08:00 giờ VN (01:00 UTC), dài 2 giờ
     private static readonly DateTimeOffset Start = new(2026, 12, 20, 1, 0, 0, TimeSpan.Zero);

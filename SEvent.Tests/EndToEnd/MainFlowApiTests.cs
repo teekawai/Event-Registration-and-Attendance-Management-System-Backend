@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using SEvent.Entities;
 using SEvent.Models;
-using SEvent.Tests.Attendance;
 using SEvent.Tests.Infrastructure;
 
 namespace SEvent.Tests.EndToEnd;
@@ -14,7 +13,7 @@ namespace SEvent.Tests.EndToEnd;
 /// Luồng chính <c>srs/00-overview.md</c> mục 8 qua HTTP: Create → Publish → Register → Confirm/Waitlist
 /// → Attend → Feedback → Eligibility → Certificate, kèm quy tắc biên capacity = 2 (BR-22, BR-23).
 /// </summary>
-public class MainFlowApiTests(AttendanceApiFactory factory) : IClassFixture<AttendanceApiFactory>
+public class MainFlowApiTests(ClockApiFactory factory) : IClassFixture<ClockApiFactory>
 {
     // Sự kiện 08:00–11:00 giờ VN ngày 25/12, phiên 08:00–10:00
     private static readonly DateTimeOffset Start = new(2026, 12, 25, 1, 0, 0, TimeSpan.Zero);
