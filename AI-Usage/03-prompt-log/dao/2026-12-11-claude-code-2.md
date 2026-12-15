@@ -1,0 +1,9 @@
+# Prompt log – Đạo – 11/12/2026 – Claude Code (Claude Opus 5.5), phần #94
+
+Cùng phiên với [`2026-12-11-claude-code.md`](2026-12-11-claude-code.md) (P01–P02), tách file vì phần này nằm ở PR khác. Nguyên văn prompt của người dùng, theo thứ tự; câu trả lời cho câu hỏi của AI cũng là prompt. Chi tiết ở [`../../02-progress-timeline.md`](../../02-progress-timeline.md).
+
+| # | Prompt (nguyên văn) | AI làm | ID |
+|---|---|---|---|
+| <a id="p03"></a>P03 | `ok push và tạo pr đi` | Push `docs/99-postman-auth`, mở PR #157, theo dõi CI (xanh) | AI-DAO-040 |
+| <a id="p04"></a>P04 | `làm tiếp #94 docker deploy đi` | Đọc #94, `Dockerfile`/`compose.yaml` (#120), Dockerfile FE; thấy nền tảng chưa chốt, chưa có `/health`; hỏi nền tảng và hạ tầng | AI-DAO-042, 043 |
+| <a id="p05"></a>P05 | Trả lời 2 câu hỏi: `VPS + docker compose (Recommended)`, `Chưa có, làm phần cấu hình trước` | PR `/health` (check kết nối DB, 2 test, ghi contract); PR compose cho VPS: `compose.prod.yaml` (FE build từ repo FE, Caddy HTTPS, login `sevent_app` quyền đọc/ghi, không mở cổng DB/API), `deploy/`, `.env.prod.example`, `doc/deploy.md`, ghi quyết định nền tảng vào `plan.md`, NFR-02, CONTRIBUTING, CLAUDE.md | AI-DAO-042, 043 |

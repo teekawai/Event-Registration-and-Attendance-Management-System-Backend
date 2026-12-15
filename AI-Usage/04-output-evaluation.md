@@ -48,6 +48,8 @@
 | AI-DAO-039 | Review lại #151 | Kiểm tra trên cây gộp với `main` mới nên phủ cả collection mới (`sevent-sessions`) | — | — |
 | AI-DAO-040 | Postman Auth + environment | Phủ đủ #1–#3a, có ca lỗi cho mỗi endpoint; token dùng chung qua environment | — | Chưa chạy trên API thật; script lưu token cần chọn environment, nếu không chỉ lưu trong collection Auth; `otherStaffToken` = staff2 dựa vào cách seed chia sự kiện theo `i % 2` |
 | AI-DAO-041 | Ghi AI-Usage | Đủ các file, cùng ID | — | — |
+| AI-DAO-042 | `/health` | Không cần package mới; test cả ca mất DB | — | Ca mất DB dựa vào cổng 1 trên loopback bị từ chối ngay; máy CI chặn khác thì test chậm tới `Connect Timeout=2` |
+| AI-DAO-043 | Compose cho VPS | API không dùng `sa`, DB/API không mở cổng, secret chỉ ở `.env` | — | Chưa chạy thật: `db-init.sql` (biến sqlcmd từ môi trường), Caddy HTTPS, build FE từ git URL; FE chưa đọc `SEVENT_API_URL` và đang dùng mock auth; quyết định nền tảng cần cả nhóm biết (`plan.md` mục Chưa chốt) |
 | AI-DAO-048 | JSON mẫu #2, #3 | Mã lỗi, thông báo, thứ tự `roles` khớp code | Ghi chú BR-04 ở FR-CM-05 bị đẩy xuống dưới mẫu (AI tự phát hiện 13/12) | Chưa chạy thật trên Swagger |
 | AI-DAO-049 | Mở PR #170 | Rebase sạch, CI xanh | — | — |
 | AI-DAO-050 | Sửa 6 PR | Mỗi thread 1 commit đúng phạm vi; #158 kiểm chứng bằng chạy thử thay vì đoán | Bản đầu của trap #163 không chạy khi lỗi trong hàm `sql` vì thiếu `set -E` (AI tự phát hiện khi mô phỏng); đề xuất ban đầu cho #158 (bỏ câu mô tả) không đúng vì câu đó có vào log (phát hiện khi Đạo yêu cầu phân tích thêm) | `restore-db.sh` chưa chạy trên SQL Server thật; `cd.yml` chưa chạy trên GitHub; build context Git theo SHA chưa thử |

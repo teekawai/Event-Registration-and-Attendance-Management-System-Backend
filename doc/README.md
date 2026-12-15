@@ -9,6 +9,7 @@ Thứ tự nên đọc khi mới vào dự án:
    - [`postman/`](postman/) – Postman collection cho mọi endpoint, environment local, cách chạy.
 5. [`database/`](database/) – `sevent_schema.sql` và ERD (`sevent_erd.drawio`).
 6. [`CONTRIBUTING.md`](CONTRIBUTING.md) – quy ước code, git, PR, test, ghi nhận AI.
+   - [`deploy.md`](deploy.md) – deploy lên VPS bằng `docker compose`, kiểm tra sau deploy.
 7. [`plan.md`](plan.md) – mốc thời gian, ai làm use case nào, hàng rào chung, CI/CD, peer feedback.
 
 ```
@@ -23,6 +24,7 @@ doc/
 ├── database/
 ├── postman/                ← collection theo nhóm endpoint + README cách chạy
 ├── CONTRIBUTING.md
+├── deploy.md               ← deploy lên VPS
 └── plan.md               ← kế hoạch 3 tuần và phân công
 ```
 

@@ -6,7 +6,7 @@ Hướng dẫn cho Claude Code (và người mới) khi làm việc trong repo n
 SEvent: hệ thống đăng ký và điểm danh sự kiện (đồ án SSI06, Nhóm 4: Tuấn, Đạo, Hiển, Khải). Repo này là **API**; FE nằm ở repo `Event-Registration-and-Attendance-Management-System-Frontend`.
 
 - Stack: ASP.NET Core Web API **.NET 10**, EF Core, **SQL Server** (EF Core provider SqlServer), xác thực **JWT stateless + refresh token** (BR-03; code hiện cấu hình JWT Bearer), BCrypt, Swagger/OpenAPI.
-- Deploy: **nền tảng chưa chốt**. Yêu cầu của thầy: cả API và FE đều phải deploy, demo không dùng localhost (NFR-02).
+- Deploy: 1 VPS chạy `docker compose` (`compose.yaml` + `compose.prod.yaml`, Caddy HTTPS), hướng dẫn ở `doc/deploy.md`. Yêu cầu của thầy: cả API và FE đều phải deploy, demo không dùng localhost (NFR-02).
 - Mốc: M1 09/12/2026 (đăng nhập trên URL deploy, **đóng băng API contract**), M2 16/12 (feature freeze), M3 23/12 (nộp).
 
 ## Đọc gì trước
