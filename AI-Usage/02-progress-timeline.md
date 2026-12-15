@@ -451,6 +451,36 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Verification:** `yaml.safe_load` được, `docker compose config` hợp lệ (image GHCR), `bash -n`. Chưa chạy workflow, chưa có VPS; actionlint bị chặn cài.
 - **Reflection:** —
 
+### AI-DAO-045 · Sao lưu DB và kiểm tra trước khi nộp (#98)
+- **Initial state:** #159, #160 có deploy và CD; chưa có sao lưu DB, chưa có checklist demo trên URL thật.
+- **AI action:** Claude Code, prompt P08.
+- **AI output:** `deploy/backup-db.sh` (`BACKUP ... WITH CHECKSUM`, `RESTORE VERIFYONLY`, chép ra `backups/`, giữ 14 bản), `deploy/restore-db.sh` (xác nhận bằng tên DB, dừng `api`, `RESTORE ... WITH REPLACE`, chạy lại `db-init`), `db-init.sql` thêm `ALTER USER ... WITH LOGIN` cho DB khôi phục từ server khác, `backups/` vào `.gitignore`/`.dockerignore`, `deploy.md` mục 7 (cron, chép bản sao về máy khác) và mục 8 (checklist M3 theo kịch bản end-to-end). AI tự phát hiện thêm: image SQL Server mặc định là bản Developer, không được dùng cho môi trường thật → `MSSQL_PID=Express` trong #159.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** branch `chore/98-db-backup` xếp chồng trên `ci/96-cd-deploy` (#160); commit `MSSQL_PID` trên `chore/94-vps-compose` (#159).
+- **Verification:** `bash -n`, `docker compose config` có `MSSQL_PID: Express`. Chưa chạy sao lưu/khôi phục thật.
+- **Reflection:** —
+
+### AI-DAO-046 · Chạy thử deploy trên Docker local, sửa `/categories` (#161)
+- **Initial state:** #158–#160 và #98 chưa chạy thật; Đạo nhắc máy có Docker (daemon đang tắt, Đạo tự bật).
+- **AI action:** Claude Code, prompt P09–P11.
+- **AI output:** chạy `compose.yaml` + `compose.prod.yaml` (`SITE_ADDRESS=:80`, `.env` mật khẩu ngẫu nhiên); seed qua `sevent_app`; script gọi 37 GET với 5 role và các thao tác ghi; phát hiện `GET /api/categories` 500 (`Select` vào record rồi mới `OrderBy`, EF Core không dịch được; test InMemory không bắt được); sửa `CategoryRepository` (sắp xếp trước khi `Select`), thêm 2 test dùng provider SQL Server; tạo issue #161.
+- **Human evaluation:** Đạo nhắc máy có Docker, bật daemon, đồng ý tạo issue và push.
+- **Decision:** Accepted.
+- **Implementation:** branch `fix/161-category-list-sqlserver`; mô tả #158–#160 và PR #98 cập nhật kết quả chạy thật.
+- **Verification:** compose: đúng thứ tự, SQL Server Express, chỉ mở 80/443; `sevent_app` bị từ chối `CREATE TABLE`; `/health` 200/503/200 khi tắt bật DB; redeploy theo `IMAGE_TAG`; sao lưu/khôi phục giữ đủ dữ liệu; sau khi sửa 0 lỗi 5xx; test mới đỏ với code cũ, 347/347 xanh. Chưa thử: HTTPS của Caddy (cần domain), đăng nhập GHCR trong `deploy.sh`, workflow CD trên GitHub.
+- **Reflection:** —
+
+### AI-DAO-047 · Rà và đóng #121
+- **Initial state:** #121 còn mở, checklist trống, dù các PR liên quan đã merge.
+- **AI action:** Claude Code, prompt P12.
+- **AI output:** đối chiếu 5 hướng sửa và 4 chỗ đang cấn với `main` (A1/`user_roles`, bỏ `managed_by_id`, `password_hash` NULL, mã kích hoạt BR-08/BR-54, Staff không tự check-in, claim `role` mảng, Swagger mọi môi trường); đánh dấu checklist kèm số PR, comment bảng đối chiếu, đóng issue.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** issue #121 (sửa mô tả, comment, đóng). Không đổi code.
+- **Verification:** `grep` entity, `sevent_schema.sql`, `api-contract.md`, service; Swagger ở `Production` (AI-DAO-046).
+- **Reflection:** —
+
 ## 13/12/2026 – Đạo (Claude Code)
 
 ### AI-DAO-048 · JSON mẫu cho đăng nhập và người dùng hiện tại (#81, làm 11/12)

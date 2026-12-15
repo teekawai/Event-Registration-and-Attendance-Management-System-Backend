@@ -26,3 +26,4 @@ Phần nào có AI hỗ trợ, ai chịu trách nhiệm (hiểu và bảo vệ �
 | Postman: Auth, environment chung, hướng dẫn chạy (#1–#3a) | Đạo | Viết collection, environment, README | Chờ Tuấn review | #99 · AI-DAO-040 |
 | Deploy: `/health`, compose cho VPS, hướng dẫn deploy (#94) | Đạo | Viết health check + test, compose/Caddy/db-init, tài liệu | Chờ Tuấn review; chưa chạy trên VPS | #94 · AI-DAO-042, 043 |
 | CD: build image GHCR, deploy VPS, kiểm tra sau deploy (#96, #97) | Đạo | Viết workflow, script deploy, tài liệu | Chưa chạy; chờ VPS | #96, #97 · AI-DAO-044 |
+| Sao lưu/khôi phục DB, checklist trước khi nộp (#98) | Đạo | Viết script, tài liệu | Chưa chạy thật | #98 · AI-DAO-045 |
