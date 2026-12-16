@@ -94,6 +94,8 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
         Assert.Equal([Role.Staff, Role.Participant], user.Roles.Select(r => r.Role).Order());
         // BR-08: chỉ lưu hash
         Assert.True(BCrypt.Net.BCrypt.Verify(code, user.ActivationCodeHash));
+        // #181: hash mã kích hoạt dùng work factor thấp
+        Assert.StartsWith("$2a$04$", user.ActivationCodeHash, StringComparison.Ordinal);
 
         var login = await factory.CreateClient().PostAsJsonAsync("/api/auth/login", new { email, password = Password });
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
