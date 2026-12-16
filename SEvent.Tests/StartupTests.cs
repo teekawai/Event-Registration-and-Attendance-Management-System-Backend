@@ -46,4 +46,16 @@ public class StartupTests(SEventApiFactory factory) : IClassFixture<SEventApiFac
         var ex = Assert.Throws<InvalidOperationException>(() => noKey.CreateClient());
         Assert.Contains("Jwt:Key", ex.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Startup_JwtKeyShorterThan32Bytes_Throws()
+    {
+        // #185: khóa ngắn phải lỗi lúc khởi động, không phải lúc đăng nhập
+        using var shortKey = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+            .UseEnvironment("Testing")
+            .UseSetting("Jwt:Key", new string('k', 31)));
+
+        var ex = Assert.Throws<InvalidOperationException>(() => shortKey.CreateClient());
+        Assert.Contains("Jwt:Key", ex.Message, StringComparison.Ordinal);
+    }
 }

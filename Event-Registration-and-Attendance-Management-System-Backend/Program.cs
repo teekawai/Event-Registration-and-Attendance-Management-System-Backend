@@ -94,6 +94,12 @@ if (string.IsNullOrEmpty(jwtOptions.Key))
     throw new InvalidOperationException("Missing config: Jwt:Key");
 }
 
+// HS256 cần khóa ≥ 256 bit; khóa ngắn hơn chỉ lỗi khi ký token (login trả 500), nên báo ngay lúc khởi động
+if (Encoding.UTF8.GetByteCount(jwtOptions.Key) < JwtOptions.MinKeyBytes)
+{
+    throw new InvalidOperationException($"Config Jwt:Key must be at least {JwtOptions.MinKeyBytes} bytes");
+}
+
 builder.Services.Configure<JwtOptions>(jwt);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
