@@ -16,6 +16,16 @@ public sealed class StaffingRepository(AppDbContext db) : IStaffingRepository
     public Task<User?> FindUserForUpdateAsync(string normalizedEmail, CancellationToken ct) =>
         db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
 
+    public async Task<bool> HasLinksOutsideOrganiserAsync(int userId, int organiserId, CancellationToken ct) =>
+        await db.Registrations.AnyAsync(r => r.ParticipantId == userId && r.Session.Event.OrganiserId != organiserId, ct)
+        || await db.EventStaff.AnyAsync(s => s.UserId == userId && s.Event.OrganiserId != organiserId, ct)
+        || await db.SessionSpeakers.AnyAsync(s => s.UserId == userId && s.Session.Event.OrganiserId != organiserId, ct);
+
+    public async Task<bool> HasAnyLinkAsync(int userId, CancellationToken ct) =>
+        await db.Registrations.AnyAsync(r => r.ParticipantId == userId, ct)
+        || await db.EventStaff.AnyAsync(s => s.UserId == userId, ct)
+        || await db.SessionSpeakers.AnyAsync(s => s.UserId == userId, ct);
+
     public Task<bool> IsStaffAsync(int eventId, int userId, CancellationToken ct) =>
         db.EventStaff.AnyAsync(s => s.EventId == eventId && s.UserId == userId, ct);
 

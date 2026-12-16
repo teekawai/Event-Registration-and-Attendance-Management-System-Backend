@@ -10,7 +10,7 @@
 2. Bấm "Thêm Staff", nhập email của Staff.
 3. Nếu email đã là tài khoản cá nhân (của bất kỳ ai, do ai tạo) → gán luôn, thêm role `Staff` nếu chưa có, không sửa hồ sơ (BR-07).
 4. Nếu chưa có → nhập thêm họ tên (bắt buộc), SĐT, đơn vị; BE tạo tài khoản cá nhân **chưa kích hoạt** (`Participant` + `Staff`) rồi gán. Organiser không đặt mật khẩu; response trả **mã kích hoạt** (chỉ một lần, BR-08), FE hiện mã kèm hướng dẫn "báo người này vào Đăng ký bằng đúng email và nhập mã" (A4).
-   - Email là tài khoản cá nhân **chưa kích hoạt** → vẫn gán như bước 3, kèm mã kích hoạt mới thay mã cũ.
+   - Email là tài khoản cá nhân **chưa kích hoạt** → vẫn gán như bước 3, kèm mã kích hoạt mới thay mã cũ nếu được cấp lại (người gán là Admin, hoặc tài khoản còn ít nhất 1 lượt đăng ký/phân công và mọi liên kết đều thuộc sự kiện của Organiser này; không còn liên kết nào thì chỉ Admin; BR-08). Không được cấp lại thì `activationCode = null`, mã cũ giữ nguyên; FE hiện "Người này đã nhận mã từ lời mời trước. Nếu mất mã, nhờ nhà tổ chức đã mời hoặc Admin cấp lại."
 5. Gỡ: bấm "Gỡ" → chỉ xóa gán, không xóa tài khoản.
 
 ## Luồng thay thế / lỗi
@@ -25,7 +25,7 @@
 | `fullName` | string | Khi email chưa có tài khoản | BR-06; bị bỏ qua nếu tài khoản đã có |
 | `phone, organization` | string |  | BR-06; chỉ dùng khi tạo mới |
 
-Response có `activationCode` (string hoặc `null`): chỉ khác `null` khi tài khoản được gán chưa kích hoạt.
+Response có `activationCode` (string hoặc `null`): chỉ khác `null` khi tài khoản được gán chưa kích hoạt **và** vừa được tạo hoặc được cấp lại mã (BR-08). `isActivated = false` + `activationCode = null` nghĩa là không cấp lại.
 
 ## Giao diện (web)
 - Tab "Staff" trong `/organiser/events/:id`, modal thêm Staff.
@@ -74,6 +74,10 @@ Gán/gỡ được ở mọi trạng thái sự kiện (kể cả `Draft`, `Comp
 - [ ] Given Staff đã được Organiser A gán, When Organiser B thêm cùng email vào sự kiện của B, Then được gán (BR-07)
 - [ ] Given email của tài khoản Organiser, When thêm làm Staff, Then `409`
 - [ ] Given email chưa có tài khoản, When thêm kèm họ tên, Then tạo tài khoản chưa kích hoạt và response có `activationCode`; đăng nhập bằng email đó bị `401` cho tới khi người đó Đăng ký kèm mã (FR-PA-01)
-- [ ] Given tài khoản chưa kích hoạt, When gán lại (sự kiện khác), Then nhận mã mới, mã cũ hết dùng được
+- [ ] Given tài khoản chưa kích hoạt do chính Organiser này mời, When gán lại (sự kiện khác), Then nhận mã mới, mã cũ hết dùng được
+- [ ] Given tài khoản chưa kích hoạt có lượt đăng ký/phân công ở sự kiện của Organiser khác, When gán, Then gán thành công, `activationCode = null`, mã cũ vẫn dùng được
+- [ ] Given Organiser A mời rồi gỡ (tài khoản không còn liên kết), When Organiser B gán, Then gán thành công, `activationCode = null`, mã A đã báo vẫn dùng được
+- [ ] Given tài khoản chưa kích hoạt không còn liên kết nào, When chính Organiser đã mời gán lại, Then `activationCode = null` (nhờ Admin cấp lại)
+- [ ] Given tài khoản chưa kích hoạt bất kỳ, When Admin gán, Then nhận mã mới
 - [ ] Given gỡ Staff khỏi sự kiện, Then Staff vẫn đăng nhập được nhưng không còn thấy phiên của sự kiện đó
 - [ ] Given email Staff đã có, kèm họ tên khác, When gán, Then tên tài khoản không đổi (BR-07)
