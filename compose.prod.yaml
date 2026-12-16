@@ -50,9 +50,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Đọc IP client từ X-Forwarded-For để giới hạn tần suất login/register (#182) tính theo IP thật: Caddy đặt header
-      # (bỏ header client tự gửi), FE chuyển tiếp nó khi gọi login/register từ server (FE #68). API không mở cổng ra
-      # ngoài nên chỉ Caddy và FE gửi được header này
-      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      # (bỏ header client tự gửi), FE chuyển tiếp nó khi gọi login/register từ server (FE #68). API chỉ tin header từ
+      # địa chỉ trong mạng private (mạng docker), xem Middleware/TrustedProxyHeaders.cs
+      ForwardedHeaders__Enabled: "true"
       # API không dùng sa: chỉ sevent_app (db_datareader + db_datawriter)
       ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sevent_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
     # Chỉ đi qua Caddy

@@ -23,6 +23,7 @@ public sealed class AuthRateLimitTests : IClassFixture<InMemoryApiFactory>, IDis
         // TestServer không có IP client: middleware đặt RemoteIpAddress theo header của test
         _factory = factory.WithWebHostBuilder(b => b
             .UseSetting("RateLimiting:AuthPermitLimit", Limit.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .UseSetting("ForwardedHeaders:Enabled", "true")
             .ConfigureServices(s => s.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter())));
     }
 
@@ -73,10 +74,46 @@ public sealed class AuthRateLimitTests : IClassFixture<InMemoryApiFactory>, IDis
         }
     }
 
-    private HttpClient Client(string ip)
+    [Fact]
+    public async Task Login_BehindPrivateProxy_LimitedPerForwardedIp()
+    {
+        // #182: Caddy/FE trong mạng docker (IP private) → tính theo IP trong X-Forwarded-For
+        var limited = Client("172.18.0.5", forwardedFor: "203.0.113.40");
+        for (var i = 0; i < Limit; i++)
+        {
+            await Login(limited);
+        }
+
+        var blocked = await Login(limited);
+        var otherClient = await Login(Client("172.18.0.5", forwardedFor: "203.0.113.41"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, otherClient.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_SpoofedForwardedForFromPublicIp_Ignored()
+    {
+        // #182: request đi thẳng từ IP public, đổi X-Forwarded-For mỗi lần vẫn bị tính theo IP thật
+        for (var i = 0; i < Limit; i++)
+        {
+            await Login(Client("198.51.100.7", forwardedFor: $"203.0.113.{50 + i}"));
+        }
+
+        var response = await Login(Client("198.51.100.7", forwardedFor: "203.0.113.99"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
+
+    private HttpClient Client(string ip, string? forwardedFor = null)
     {
         var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Add(IpHeader, ip);
+        if (forwardedFor is not null)
+        {
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", forwardedFor);
+        }
+
         return client;
     }
 
