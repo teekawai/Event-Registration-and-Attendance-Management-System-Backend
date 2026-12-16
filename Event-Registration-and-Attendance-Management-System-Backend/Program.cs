@@ -126,6 +126,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddAuthRateLimiting(builder.Configuration);
+builder.Services.AddTrustedProxyHeaders();
 
 // Người dùng (#4–#6)
 builder.Services.AddScoped<IUserService, UserService>();
@@ -191,6 +193,8 @@ if (args.Contains("--seed"))
 }
 
 // Configure the HTTP request pipeline.
+// #182: IP client từ X-Forwarded-For, chỉ tin proxy trong mạng private; chạy đầu tiên để mọi middleware thấy IP thật
+app.UseTrustedProxyHeaders(app.Configuration);
 app.UseExceptionHandler();
 // 401/403/404... không có body thì cũng trả ProblemDetails
 app.UseStatusCodePages();
@@ -208,6 +212,9 @@ app.UseSwaggerUI(options =>
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+// #182: giới hạn tần suất login/register theo IP (endpoint gắn [EnableRateLimiting])
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

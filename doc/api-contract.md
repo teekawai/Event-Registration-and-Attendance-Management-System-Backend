@@ -73,6 +73,7 @@ Mọi lỗi trả `Content-Type: application/problem+json` theo [RFC 9457](https
 | 422 | `INVALID_STATE` | Thao tác không hợp lệ với trạng thái hiện tại (chuyển trạng thái sai, sửa khi đã khóa…) |
 | 422 | `REGISTRATION_CLOSED` | Sự kiện không mở đăng ký hoặc đã quá hạn (BR-22 mục 1–2) |
 | 422 | `CHECKIN_NOT_ALLOWED` | Không check-in được lượt này (BR-28…30) |
+| 429 | `TOO_MANY_REQUESTS` | Gọi `POST /auth/login` (#2) hoặc `POST /auth/register` (#1) quá hạn mức từ một IP (mặc định 20 lần/phút, đổi bằng cấu hình `RateLimiting:AuthPermitLimit`; FE không hard-code số này); header `Retry-After` là số giây cần chờ |
 | 500 | `INTERNAL_ERROR` | Lỗi không lường trước; không trả stack trace (NFR-05) |
 
 Thêm mã mới: thêm dòng vào bảng này trong cùng PR với code, báo FE.
