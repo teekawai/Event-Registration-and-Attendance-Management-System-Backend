@@ -134,7 +134,7 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
         if (!user.IsActivated)
         {
             activationCode = CodeGenerator.Generate();
-            user.ActivationCodeHash = BCrypt.Net.BCrypt.HashPassword(activationCode);
+            user.ActivationCodeHash = ActivationCodeHasher.Hash(activationCode);
         }
 
         assign(user);
