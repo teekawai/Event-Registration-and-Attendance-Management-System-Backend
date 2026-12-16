@@ -173,10 +173,9 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
     public Task<bool> HasSessionOutsideAsync(int eventId, DateTimeOffset startAt, DateTimeOffset endAt, CancellationToken ct) =>
         db.Sessions.AnyAsync(s => s.EventId == eventId && (s.StartAt < startAt || s.EndAt > endAt), ct);
 
-    public Task<List<Registration>> GetActiveRegistrationsAsync(int eventId, CancellationToken ct) =>
+    public Task<List<Registration>> GetRegistrationsAsync(int eventId, RegistrationStatus[] statuses, CancellationToken ct) =>
         db.Registrations
-            .Where(r => r.Session.EventId == eventId
-                && (r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Waitlisted))
+            .Where(r => r.Session.EventId == eventId && statuses.Contains(r.Status))
             .ToListAsync(ct);
 
     public void Add(Event entity) => db.Events.Add(entity);

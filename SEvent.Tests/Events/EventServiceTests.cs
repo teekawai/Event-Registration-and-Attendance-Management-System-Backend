@@ -395,6 +395,65 @@ public sealed class EventServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ChangeStatusAsync_CompletedWithConfirmed_MarksAbsentWithHistory()
+    {
+        var closed = SeedEvent(EventStatus.RegistrationClosed, sessions: 2);
+        var sessions = closed.Sessions.ToList();
+        SeedRegistrations(sessions[0], RegistrationStatus.Confirmed, 2);
+        SeedRegistrations(sessions[1], RegistrationStatus.Confirmed, 1);
+        SeedRegistrations(sessions[0], RegistrationStatus.Attended, 2);
+        SeedRegistrations(sessions[1], RegistrationStatus.Waitlisted, 1);
+        _time.Now = closed.EndAt;
+
+        await Service(Organiser).ChangeStatusAsync(closed.Id, To(EventStatus.Completed), CancellationToken.None);
+
+        Assert.Equal(3, await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Absent));
+        Assert.Equal(2, await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Attended));
+        Assert.Equal(1, await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Waitlisted));
+        var history = await _db.RegistrationStatusHistory.ToListAsync();
+        Assert.Equal(3, history.Count);
+        Assert.All(history, h =>
+        {
+            Assert.Equal(RegistrationStatus.Confirmed, h.FromStatus);
+            Assert.Equal(RegistrationStatus.Absent, h.ToStatus);
+            Assert.Equal(OrganiserId, h.ChangedById);
+            Assert.Equal("Tự chốt điểm danh khi hoàn tất sự kiện", h.Note);
+        });
+        var eventHistory = await Service(Organiser).GetStatusHistoryAsync(closed.Id, CancellationToken.None);
+        Assert.Contains("3 lượt", eventHistory[0].Note);
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_CompletedWithConfirmedAndNote_AppendsAutoNoteWithinLimit()
+    {
+        var closed = SeedEvent(EventStatus.RegistrationClosed, sessions: 1);
+        SeedRegistrations(closed.Sessions.First(), RegistrationStatus.Confirmed, 1);
+        _time.Now = closed.EndAt;
+
+        await Service(Organiser).ChangeStatusAsync(closed.Id, To(EventStatus.Completed, new string('x', 500)), CancellationToken.None);
+
+        var eventHistory = await Service(Organiser).GetStatusHistoryAsync(closed.Id, CancellationToken.None);
+        Assert.Equal(500, eventHistory[0].Note!.Length);
+        Assert.EndsWith("1 lượt chưa check-in chuyển thành Vắng.)", eventHistory[0].Note);
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_CompletedWithoutConfirmed_KeepsNote()
+    {
+        var closed = SeedEvent(EventStatus.RegistrationClosed, sessions: 1);
+        SeedRegistrations(closed.Sessions.First(), RegistrationStatus.Attended, 1);
+        SeedRegistrations(closed.Sessions.First(), RegistrationStatus.Waitlisted, 1);
+        _time.Now = closed.EndAt;
+
+        await Service(Organiser).ChangeStatusAsync(closed.Id, To(EventStatus.Completed, "Xong"), CancellationToken.None);
+
+        var eventHistory = await Service(Organiser).GetStatusHistoryAsync(closed.Id, CancellationToken.None);
+        Assert.Equal("Xong", eventHistory[0].Note);
+        Assert.Empty(await _db.RegistrationStatusHistory.ToListAsync());
+        Assert.Equal(1, await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Waitlisted));
+    }
+
+    [Fact]
     public async Task ChangeStatusAsync_CancelWithoutNote_ThrowsValidationFailed()
     {
         var published = SeedEvent(EventStatus.Published, sessions: 1);

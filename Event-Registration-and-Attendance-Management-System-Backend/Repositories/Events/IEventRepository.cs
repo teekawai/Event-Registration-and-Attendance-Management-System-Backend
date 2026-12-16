@@ -33,8 +33,8 @@ public interface IEventRepository
     /// <summary>Có phiên nào nằm ngoài khoảng <c>[startAt, endAt]</c> không (BR-11, BR-18).</summary>
     Task<bool> HasSessionOutsideAsync(int eventId, DateTimeOffset startAt, DateTimeOffset endAt, CancellationToken ct);
 
-    /// <summary>Các lượt <c>Confirmed</c>/<c>Waitlisted</c> của mọi phiên trong sự kiện, có theo dõi thay đổi (BR-16).</summary>
-    Task<List<Registration>> GetActiveRegistrationsAsync(int eventId, CancellationToken ct);
+    /// <summary>Các lượt ở <paramref name="statuses"/> của mọi phiên trong sự kiện, có theo dõi thay đổi (BR-16, BR-29).</summary>
+    Task<List<Registration>> GetRegistrationsAsync(int eventId, RegistrationStatus[] statuses, CancellationToken ct);
 
     void Add(Event entity);
 
