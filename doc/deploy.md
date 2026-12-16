@@ -38,6 +38,8 @@ docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 
 Thứ tự chạy: `db` khỏe → `migrate` áp migration rồi thoát → `db-init` tạo/cập nhật login `sevent_app` rồi thoát → `api`, `fe`, `caddy`.
 
+**Rate limit login/register (#182):** mặc định 20 lần/phút mỗi IP (`AUTH_PERMIT_LIMIT` trong `.env`). Buổi demo cả lớp vào chung một mạng NAT (cùng 1 IP public) thì đặt `AUTH_PERMIT_LIMIT=60` rồi `docker compose -f compose.yaml -f compose.prod.yaml up -d api`; demo xong trả về 20.
+
 Secret chỉ nằm trong `.env` trên VPS (và GitHub Secrets khi làm CD #96), không commit, không dán vào issue/PR/chat.
 
 ## 3. Nạp dữ liệu demo (NFR-08)

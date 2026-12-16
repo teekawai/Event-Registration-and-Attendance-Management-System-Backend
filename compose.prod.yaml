@@ -53,6 +53,8 @@ services:
       # (bỏ header client tự gửi), FE chuyển tiếp nó khi gọi login/register từ server (FE #68). API chỉ tin header từ
       # địa chỉ trong mạng private (mạng docker), xem Middleware/TrustedProxyHeaders.cs
       ForwardedHeaders__Enabled: "true"
+      # Số lần login/register mỗi IP mỗi phút (#182), mặc định 20; buổi demo cả lớp chung NAT nâng lên, xem doc/deploy.md
+      RateLimiting__AuthPermitLimit: ${AUTH_PERMIT_LIMIT:-20}
       # API không dùng sa: chỉ sevent_app (db_datareader + db_datawriter)
       ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sevent_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
     # Chỉ đi qua Caddy
