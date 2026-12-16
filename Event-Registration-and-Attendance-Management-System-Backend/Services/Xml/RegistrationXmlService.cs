@@ -17,6 +17,12 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
 {
     // BR-56
     public const long MaxFileBytes = 2 * 1024 * 1024;
+
+    /// <summary>
+    /// Giới hạn cả request multipart (file + boundary/header của form): Kestrel dừng nhận khi vượt,
+    /// không đọc hết ~30 MB mặc định rồi mới kiểm <see cref="MaxFileBytes"/> (#184).
+    /// </summary>
+    public const long MaxRequestBytes = MaxFileBytes + (64 * 1024);
     public const int MaxRows = 2000;
 
     public const string ImportNote = "Nhập từ file XML";
@@ -79,7 +85,7 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         // BR-56: quá kích thước → 1 lỗi cả file
         if (length > MaxFileBytes)
         {
-            throw Invalid("Schema", [FileError("File vượt quá 2 MB.")]);
+            throw FileTooLarge();
         }
 
         // BR-52 bước 1: cú pháp + XSD, gom mọi lỗi
@@ -439,6 +445,9 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         value.ToUniversalTime().ToString(DateTimeFormat, CultureInfo.InvariantCulture);
 
     private static XmlErrorDto FileError(string message) => new(0, 0, 0, null, message);
+
+    /// <summary>BR-56: file quá 2 MB → <c>400 XML_INVALID</c>, 1 lỗi cả file (FR-OR-14 2a).</summary>
+    public static AppException FileTooLarge() => Invalid("Schema", [FileError("File vượt quá 2 MB.")]);
 
     /// <summary>
     /// BR-52: <c>400 XML_INVALID</c>, không ghi gì. <c>errors</c> theo quy ước contract (key <c>rows[n].field</c>, <c>file</c>),

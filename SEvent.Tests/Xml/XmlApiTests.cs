@@ -203,6 +203,20 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     }
 
     [Fact]
+    public async Task Import_RequestOverSizeLimit_RejectedBeforeReadingWithXmlInvalid()
+    {
+        // #184: Content-Length vượt giới hạn → chặn trước model binding, vẫn đúng dạng lỗi FR-OR-14 2a
+        var e = await AddEventAsync();
+        var content = Xml(e.EventId, []) + new string(' ', (int)RegistrationXmlService.MaxRequestBytes);
+
+        var body = await AssertXmlInvalidAsync(await Import(e, content), "Schema");
+
+        var error = Assert.Single(body.GetProperty("xmlErrors").EnumerateArray());
+        Assert.Equal(0, error.GetProperty("line").GetInt32());
+        Assert.Equal("File vượt quá 2 MB.", error.GetProperty("message").GetString());
+    }
+
+    [Fact]
     public async Task Import_Over2000Rows_SingleError()
     {
         var e = await AddEventAsync();
