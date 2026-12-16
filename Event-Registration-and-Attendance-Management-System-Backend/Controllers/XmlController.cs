@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Xml;
+using SEvent.Middleware;
 using SEvent.Services.Xml;
 
 namespace SEvent.Controllers;
@@ -28,6 +29,10 @@ public sealed class XmlController(IRegistrationXmlService xml) : ControllerBase
     /// <summary>#51 Nhập danh sách đăng ký từ file XML; lỗi thì không ghi gì (FR-OR-14, BR-52…BR-56).</summary>
     [HttpPost("events/{eventId:int}/registrations/import")]
     [Consumes("multipart/form-data")]
+    // BR-56, #184: request quá lớn bị chặn trước khi đọc form, vẫn trả 400 XML_INVALID như FR-OR-14 2a
+    [RequestSizeLimit(RegistrationXmlService.MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = RegistrationXmlService.MaxRequestBytes)]
+    [RejectOversizedXmlUpload]
     [Produces("application/json")]
     [ProducesResponseType<XmlImportResultDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

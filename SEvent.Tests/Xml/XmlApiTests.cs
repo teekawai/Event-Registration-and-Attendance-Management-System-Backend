@@ -205,6 +205,32 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     }
 
     [Fact]
+    public async Task Import_RequestOverSizeLimit_RejectedBeforeReadingWithXmlInvalid()
+    {
+        // #184: Content-Length vượt giới hạn → chặn trước model binding, vẫn đúng dạng lỗi FR-OR-14 2a
+        var e = await AddEventAsync();
+        var content = Xml(e.EventId, []) + new string(' ', (int)RegistrationXmlService.MaxRequestBytes);
+
+        var body = await AssertXmlInvalidAsync(await Import(e, content), "Schema");
+
+        var error = Assert.Single(body.GetProperty("xmlErrors").EnumerateArray());
+        Assert.Equal(0, error.GetProperty("line").GetInt32());
+        Assert.Equal("File vượt quá 2 MB.", error.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task Import_ChunkedRequestOverSizeLimit_XmlInvalid()
+    {
+        // #184: request chunked (không có Content-Length) vượt giới hạn bị cắt khi đọc form, vẫn trả lỗi FR-OR-14 2a
+        var e = await AddEventAsync();
+        var content = Xml(e.EventId, []) + new string(' ', (int)RegistrationXmlService.MaxRequestBytes);
+
+        var body = await AssertXmlInvalidAsync(await Import(e, content, chunked: true), "Schema");
+
+        Assert.Equal("File vượt quá 2 MB.", Assert.Single(body.GetProperty("xmlErrors").EnumerateArray()).GetProperty("message").GetString());
+    }
+
+    [Fact]
     public async Task Import_Over2000Rows_SingleError()
     {
         var e = await AddEventAsync();
@@ -365,13 +391,16 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
     private sealed record EventSetup(
         int EventId, int OrganiserId, int Session1, DateTimeOffset Session1Start, int Session2, DateTimeOffset Session2Start, DateTimeOffset Now);
 
-    private async Task<HttpResponseMessage> Import(EventSetup e, string content, int? asUserId = null)
+    private async Task<HttpResponseMessage> Import(EventSetup e, string content, int? asUserId = null, bool chunked = false)
     {
         using var form = new MultipartFormDataContent();
         var file = new ByteArrayContent(Encoding.UTF8.GetBytes(content));
         file.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
         form.Add(file, "file", "registrations.xml");
-        return await As(asUserId ?? e.OrganiserId, Role.Organiser).PostAsync($"/api/events/{e.EventId}/registrations/import", form);
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/events/{e.EventId}/registrations/import") { Content = form };
+        // chunked: gửi không kèm Content-Length để thử giới hạn khi đọc body
+        request.Headers.TransferEncodingChunked = chunked;
+        return await As(asUserId ?? e.OrganiserId, Role.Organiser).SendAsync(request);
     }
 
     private static async Task<JsonElement> AssertXmlInvalidAsync(HttpResponseMessage response, string stage)
