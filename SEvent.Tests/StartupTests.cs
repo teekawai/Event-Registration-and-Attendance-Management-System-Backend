@@ -46,4 +46,31 @@ public class StartupTests(SEventApiFactory factory) : IClassFixture<SEventApiFac
         var ex = Assert.Throws<InvalidOperationException>(() => noKey.CreateClient());
         Assert.Contains("Jwt:Key", ex.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Startup_JwtKeyShorterThan32Bytes_Throws()
+    {
+        // #185: khóa ngắn phải lỗi lúc khởi động, không phải lúc đăng nhập
+        using var shortKey = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+            .UseEnvironment("Testing")
+            .UseSetting("Jwt:Key", new string('k', 31)));
+
+        var ex = Assert.Throws<InvalidOperationException>(() => shortKey.CreateClient());
+        Assert.Contains("Jwt:Key", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk")]
+    [InlineData("đđđđđđđđđđđđđđđđ")]
+    public void Startup_JwtKeyAtLeast32Bytes_Starts(string key)
+    {
+        // #185: biên 32 byte, và 16 ký tự có dấu (2 byte UTF-8 mỗi ký tự) vẫn đủ: kiểm đếm byte, không đếm ký tự
+        using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+            .UseEnvironment("Testing")
+            .UseSetting("Jwt:Key", key));
+
+        using var client = app.CreateClient();
+
+        Assert.NotNull(client);
+    }
 }
