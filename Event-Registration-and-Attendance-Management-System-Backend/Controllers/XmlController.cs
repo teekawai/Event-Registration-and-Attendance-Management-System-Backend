@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using SEvent.Common.Auth;
 using SEvent.Common.Errors;
 using SEvent.Dtos.Xml;
+using SEvent.Middleware;
 using SEvent.Services.Xml;
 
 namespace SEvent.Controllers;
@@ -58,25 +58,5 @@ public sealed class XmlController(IRegistrationXmlService xml) : ControllerBase
     {
         var file = xml.GetSchema();
         return File(file.Content, file.ContentType, file.FileName);
-    }
-
-    /// <summary>
-    /// Chạy trước model binding: <c>Content-Length</c> đã vượt giới hạn thì trả lỗi XML ngay, không nhận file.
-    /// Request không có <c>Content-Length</c> (chunked) vẫn bị <see cref="RequestSizeLimitAttribute"/> chặn khi đọc.
-    /// </summary>
-    [AttributeUsage(AttributeTargets.Method)]
-    private sealed class RejectOversizedXmlUploadAttribute : Attribute, IResourceFilter
-    {
-        public void OnResourceExecuting(ResourceExecutingContext context)
-        {
-            if (context.HttpContext.Request.ContentLength > RegistrationXmlService.MaxRequestBytes)
-            {
-                throw RegistrationXmlService.FileTooLarge();
-            }
-        }
-
-        public void OnResourceExecuted(ResourceExecutedContext context)
-        {
-        }
     }
 }
