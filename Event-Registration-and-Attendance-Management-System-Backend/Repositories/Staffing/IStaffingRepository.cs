@@ -15,6 +15,12 @@ public interface IStaffingRepository
     /// <summary>Tài khoản theo email đã chuẩn hóa, kèm role, được theo dõi để cập nhật.</summary>
     Task<User?> FindUserForUpdateAsync(string normalizedEmail, CancellationToken ct);
 
+    /// <summary>
+    /// Tài khoản có lượt đăng ký (mọi trạng thái) hoặc phân công Staff/Speaker ở sự kiện của Organiser khác
+    /// <paramref name="organiserId"/> không (BR-08).
+    /// </summary>
+    Task<bool> HasLinksOutsideOrganiserAsync(int userId, int organiserId, CancellationToken ct);
+
     Task<bool> IsStaffAsync(int eventId, int userId, CancellationToken ct);
 
     Task<bool> IsSpeakerAsync(int sessionId, int userId, CancellationToken ct);

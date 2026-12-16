@@ -70,7 +70,7 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
     public async Task<IReadOnlyList<SpeakerSessionDto>> ListMySpeakerSessionsAsync(CancellationToken ct) =>
         await staffing.ListSpeakerSessionsAsync(currentUser.Id, ct);
 
-    /// <summary>BR-07, BR-08: gán theo email, tạo tài khoản chưa kích hoạt nếu chưa có, cấp mã kích hoạt mới nếu chưa kích hoạt.</summary>
+    /// <summary>BR-07, BR-08: gán theo email, tạo tài khoản chưa kích hoạt nếu chưa có, cấp mã kích hoạt mới nếu chưa kích hoạt và được phép.</summary>
     private async Task<AssignResultDto> AssignAsync(
         AssignPersonRequest request,
         Role role,
@@ -129,9 +129,9 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
             user.Roles.Add(new UserRole { Role = role });
         }
 
-        // BR-08: tài khoản chưa kích hoạt nhận mã mới thay mã cũ; chỉ lưu hash, trả nguyên văn 1 lần
+        // BR-08: tài khoản chưa kích hoạt nhận mã mới thay mã cũ khi được phép cấp lại; chỉ lưu hash, trả nguyên văn 1 lần
         string? activationCode = null;
-        if (!user.IsActivated)
+        if (!user.IsActivated && (created || await CanReissueCodeAsync(user.Id, ct)))
         {
             activationCode = CodeGenerator.Generate();
             user.ActivationCodeHash = BCrypt.Net.BCrypt.HashPassword(activationCode);
@@ -146,6 +146,14 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
         return new AssignResultDto(
             user.Id, user.Email, user.FullName, user.Phone, user.Organization, user.IsActivated, created, activationCode);
     }
+
+    /// <summary>
+    /// BR-08: cấp lại mã cho tài khoản chưa kích hoạt đã có chỉ khi người gán là Admin (đường lấy lại mã khi mất),
+    /// hoặc mọi lượt đăng ký và phân công của tài khoản đều thuộc sự kiện của Organiser đang gán. Nếu không,
+    /// Organiser khác lấy được mã mới, kích hoạt thay chủ email và vô hiệu mã người đó đã nhận (#191).
+    /// </summary>
+    private async Task<bool> CanReissueCodeAsync(int userId, CancellationToken ct) =>
+        currentUser.IsAdmin || !await staffing.HasLinksOutsideOrganiserAsync(userId, currentUser.Id, ct);
 
     private async Task EnsureEventOwnerAsync(int eventId, CancellationToken ct)
     {
