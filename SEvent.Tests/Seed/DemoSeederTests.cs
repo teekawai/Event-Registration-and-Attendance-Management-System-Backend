@@ -87,6 +87,46 @@ public sealed class DemoSeederTests : IDisposable
     }
 
     [Fact]
+    public async Task SeedAsync_EmptyDb_AccountsHaveFullIdentity()
+    {
+        await Seeder().SeedAsync(CancellationToken.None);
+
+        var users = await _db.Users.Include(u => u.Roles).ToListAsync();
+        foreach (var role in new[] { Role.Organiser, Role.Staff, Role.Speaker })
+        {
+            Assert.True(users.Count(u => u.Roles.Any(r => r.Role == role)) >= 5);
+        }
+
+        // Tài khoản kịch bản demo và Postman vẫn còn
+        string[] logins = ["admin@example.com", "organiser1@example.com", "organiser2@example.com", "staff1@example.com", "staff2@example.com",
+            "speaker1@example.com", "participant71@example.com", "participant73@example.com"];
+        Assert.All(logins, email => Assert.Contains(users, u => u.Email == email));
+
+        // BR-01: email chữ thường, duy nhất; BR-06: số di động 10 chữ số, không trùng
+        Assert.All(users, u => Assert.Equal(u.Email.ToLowerInvariant(), u.Email));
+        Assert.Equal(users.Count, users.Select(u => u.Email).Distinct().Count());
+        Assert.All(users, u => Assert.Matches(@"^0[35789]\d{8}$", u.Phone));
+        Assert.Equal(users.Count, users.Select(u => u.Phone).Distinct().Count());
+        Assert.All(users, u => Assert.DoesNotMatch(@"\b(Văn|Thị) [A-Z]$", u.FullName));
+    }
+
+    [Fact]
+    public async Task SeedAsync_EmptyDb_EventsHaveDescriptionAndSingleVenue()
+    {
+        await Seeder().SeedAsync(CancellationToken.None);
+
+        var events = await _db.Events.Include(e => e.Sessions).ToListAsync();
+        Assert.True(events.Count >= 20);
+        Assert.All(events, e => Assert.True(e.Description?.Length > 100));
+        Assert.All(events, e => Assert.Single(e.Sessions.Select(s => s.VenueId).Distinct()));
+
+        // Kịch bản demo và file XML mẫu dùng sự kiện 9 (phiên 25–27) của organiser1
+        var web = events.Single(e => e.Name == "Khóa học Lập trình Web");
+        Assert.Equal(9, web.Id);
+        Assert.Equal("organiser1@example.com", (await _db.Users.FindAsync(web.OrganiserId))!.Email);
+    }
+
+    [Fact]
     public async Task SeedAsync_DbHasData_DoesNothing()
     {
         await Seeder().SeedAsync(CancellationToken.None);

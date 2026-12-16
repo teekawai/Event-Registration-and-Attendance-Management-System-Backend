@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using SEvent.Common.Codes;
 using SEvent.Entities;
@@ -13,27 +15,15 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
 {
     public const string PasswordKey = "Seed:DemoPassword";
 
-    private const int ParticipantCount = 80;
-
     // Giờ Việt Nam (api-contract.md mục 1.3)
     private static readonly TimeSpan Vn = TimeSpan.FromHours(7);
 
-    private static readonly string[] FamilyNames = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ"];
-    private static readonly string[] MiddleNames = ["Văn", "Thị", "Minh", "Thu", "Đức", "Ngọc", "Quang", "Thanh", "Hải", "Gia"];
-    private static readonly string[] GivenNames =
-        ["An", "Bình", "Cường", "Dung", "Giang", "Hà", "Hiếu", "Hùng", "Khánh", "Lan", "Linh", "Long", "Mai", "Nam", "Ngân", "Phúc", "Quân", "Sơn", "Tâm", "Trang", "Tú", "Vy", "Yến"];
-
-    private static readonly string[] Comments =
-    [
-        "Nội dung rất thực tế, áp dụng được ngay.",
-        "Diễn giả nói dễ hiểu.",
-        "Phòng hơi nóng, còn lại ổn.",
-        "Mong có thêm thời gian hỏi đáp.",
-        "Tài liệu chia sẻ đầy đủ.",
-        "Hơi dài, nên chia nhỏ phần thực hành.",
-    ];
-
     private readonly Random _random = new(20261208);
+
+    // Riêng cho số điện thoại để không làm đổi chuỗi ngẫu nhiên của lượt đăng ký
+    private readonly Random _phoneRandom = new(20261216);
+    private readonly HashSet<string> _phones = [];
+    private readonly HashSet<string> _emails = [];
     private readonly HashSet<string> _codes = [];
 
     /// <summary>Trả <c>false</c> nếu DB đã có dữ liệu (không ghi gì).</summary>
@@ -64,30 +54,17 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
         var venues = CreateVenues(today.AddDays(-120));
         await db.SaveChangesAsync(ct);
 
-        var plans = new EventPlan[]
+        for (var i = 0; i < Plans.Length; i++)
         {
-            new("Hội thảo Chuyển đổi số 2026", 0, -80, EventStatus.Completed, IssueCertificates: true),
-            new("Workshop Thiết kế UI/UX", 1, -60, EventStatus.Completed, IssueCertificates: true),
-            new("Khóa học Phân tích dữ liệu cơ bản", 2, -45, EventStatus.Completed, IssueCertificates: false),
-            new("Hội thảo An toàn thông tin", 0, -30, EventStatus.Completed, IssueCertificates: true),
-            new("Giao lưu Khởi nghiệp sinh viên", 3, -20, EventStatus.Cancelled),
-            new("Workshop Kiểm thử phần mềm", 1, 3, EventStatus.RegistrationClosed),
-            new("Hội thảo AI ứng dụng", 0, 10, EventStatus.Published),
-            new("Giao lưu Doanh nghiệp và Sinh viên", 3, 15, EventStatus.Published),
-            new("Khóa học Lập trình Web", 2, 20, EventStatus.Published),
-            new("Workshop DevOps nhập môn", 1, 35, EventStatus.Draft),
-        };
-
-        for (var i = 0; i < plans.Length; i++)
-        {
-            var organiser = accounts.Organisers[i % accounts.Organisers.Count];
-            var ev = CreateEvent(plans[i], today, categories[plans[i].Category], organiser, accounts.Admin, now);
-            CreateSessions(ev, venues, accounts.Speakers, i);
+            var plan = Plans[i];
+            var organiser = accounts.Organisers[plan.Organiser];
+            var ev = CreateEvent(plan, today, categories[plan.Category], organiser, accounts.Admin, now);
+            CreateSessions(ev, plan, venues[plan.Venue], accounts.Speakers, i);
             var staff = accounts.Staff[i % accounts.Staff.Count];
             db.EventStaff.Add(new EventStaff { Event = ev, User = staff });
-            if (plans[i].Status != EventStatus.Draft)
+            if (plan.Status != EventStatus.Draft)
             {
-                CreateRegistrations(ev, plans[i], accounts.Participants, organiser, staff, now);
+                CreateRegistrations(ev, plan, accounts.Participants, organiser, staff, now);
             }
 
             await db.SaveChangesAsync(ct);
@@ -105,7 +82,16 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
     {
         User NewUser(string email, string name, string? organization, params Role[] roles)
         {
-            var user = new User { Email = email, FullName = name, Organization = organization, PasswordHash = hash, CreatedAt = createdAt };
+            _emails.Add(email);
+            var user = new User
+            {
+                Email = email,
+                FullName = name,
+                Phone = NewPhone(),
+                Organization = organization,
+                PasswordHash = hash,
+                CreatedAt = createdAt,
+            };
             foreach (var role in roles)
             {
                 user.Roles.Add(new UserRole { Role = role });
@@ -115,56 +101,90 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
             return user;
         }
 
-        var admin = NewUser("admin@example.com", "Quản trị viên", null, Role.Admin);
-        List<User> organisers =
-        [
-            NewUser("organiser1@example.com", "Lê Hoàng Minh", "CLB Công nghệ", Role.Organiser),
-            NewUser("organiser2@example.com", "Trần Thu Hà", "Trung tâm Đào tạo Sáng tạo", Role.Organiser),
-        ];
+        var admins = Admins.Select(p => NewUser(p.Email, p.FullName, p.Organization, Role.Admin)).ToList();
+        var organisers = Organisers.Select(p => NewUser(p.Email, p.FullName, p.Organization, Role.Organiser)).ToList();
 
         // BR-07: Staff/Speaker là tài khoản cá nhân, có thêm role Participant
-        List<User> staff =
-        [
-            NewUser("staff1@example.com", "Phạm Đức Anh", null, Role.Participant, Role.Staff),
-            NewUser("staff2@example.com", "Vũ Ngọc Lan", null, Role.Participant, Role.Staff),
-        ];
-        List<User> speakers =
-        [
-            NewUser("speaker1@example.com", "TS. Nguyễn Quang Huy", "Đại học Bách khoa", Role.Participant, Role.Speaker),
-            NewUser("speaker2@example.com", "ThS. Đỗ Thanh Tâm", "Công ty Phần mềm Sao Việt", Role.Participant, Role.Speaker),
-        ];
+        var staff = StaffMembers.Select(p => NewUser(p.Email, p.FullName, p.Organization, Role.Participant, Role.Staff)).ToList();
+        var speakers = Speakers.Select(p => NewUser(p.Email, p.FullName, p.Organization, Role.Participant, Role.Speaker)).ToList();
 
         var participants = new List<User>();
-        for (var i = 1; i <= ParticipantCount; i++)
+        for (var i = 0; i < ParticipantNames.Length; i++)
         {
-            var name = $"{Pick(FamilyNames)} {Pick(MiddleNames)} {Pick(GivenNames)}";
-            participants.Add(NewUser($"participant{i:D2}@example.com", name, null, Role.Participant));
+            var email = i < NamedParticipantCount ? NameEmail(ParticipantNames[i], i) : $"participant{i + 1:D2}@example.com";
+            participants.Add(NewUser(email, ParticipantNames[i], null, Role.Participant));
         }
 
-        return new Accounts(admin, organisers, staff, speakers, participants);
+        return new Accounts(admins[0], organisers, staff, speakers, participants);
+    }
+
+    private string NameEmail(string fullName, int index)
+    {
+        // BR-01: email chữ thường; ghép từ họ tên không dấu theo vài kiểu hay gặp
+        var parts = fullName.Split(' ').Select(ToAscii).ToArray();
+        var given = parts[^1];
+        var rest = string.Concat(parts[..^1]);
+        var initials = string.Concat(parts[..^1].Select(p => p[0]));
+        var year = 98 + (index % 9);
+        var local = (index % 4) switch
+        {
+            0 => $"{given}.{rest}",
+            1 => $"{rest}{given}{year % 100:D2}",
+            2 => $"{given}{initials}",
+            _ => $"{parts[0]}.{given}",
+        };
+
+        var domain = EmailDomains[index % EmailDomains.Length];
+        var email = $"{local}@{domain}";
+        for (var n = 2; !_emails.Add(email); n++)
+        {
+            email = $"{local}{n}@{domain}";
+        }
+
+        return email;
+    }
+
+    private static string ToAscii(string value)
+    {
+        var builder = new StringBuilder();
+        foreach (var c in value.Replace('đ', 'd').Replace('Đ', 'D').Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                builder.Append(char.ToLowerInvariant(c));
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private string NewPhone()
+    {
+        // BR-06: 10 chữ số, đầu số di động Việt Nam
+        string phone;
+        do
+        {
+            phone = PhonePrefixes[_phoneRandom.Next(PhonePrefixes.Length)] + _phoneRandom.Next(0, 10_000_000).ToString("D7", CultureInfo.InvariantCulture);
+        }
+        while (!_phones.Add(phone));
+
+        return phone;
     }
 
     private List<Category> CreateCategories(DateTimeOffset createdAt)
     {
-        List<Category> categories =
-        [
-            new() { Name = "Hội thảo", Description = "Chia sẻ chuyên đề, nhiều diễn giả", CreatedAt = createdAt, UpdatedAt = createdAt },
-            new() { Name = "Workshop", Description = "Thực hành theo nhóm nhỏ", CreatedAt = createdAt, UpdatedAt = createdAt },
-            new() { Name = "Khóa học", Description = "Nhiều buổi, có bài tập", CreatedAt = createdAt, UpdatedAt = createdAt },
-            new() { Name = "Giao lưu", Description = "Kết nối, hỏi đáp", CreatedAt = createdAt, UpdatedAt = createdAt },
-        ];
+        var categories = CategorySeeds
+            .Select(c => new Category { Name = c.Name, Description = c.Description, CreatedAt = createdAt, UpdatedAt = createdAt })
+            .ToList();
         db.Categories.AddRange(categories);
         return categories;
     }
 
     private List<Venue> CreateVenues(DateTimeOffset createdAt)
     {
-        List<Venue> venues =
-        [
-            new() { Name = "Hội trường A", Address = "Tầng 1, Tòa A", Capacity = 120, CreatedAt = createdAt, UpdatedAt = createdAt },
-            new() { Name = "Phòng Lab 2", Address = "Tầng 3, Tòa B", Capacity = 30, CreatedAt = createdAt, UpdatedAt = createdAt },
-            new() { Name = "Phòng hội thảo 301", Address = "Tầng 3, Tòa A", Capacity = 50, CreatedAt = createdAt, UpdatedAt = createdAt },
-        ];
+        var venues = VenueSeeds
+            .Select(v => new Venue { Name = v.Name, Address = v.Address, Capacity = v.Capacity, CreatedAt = createdAt, UpdatedAt = createdAt })
+            .ToList();
         db.Venues.AddRange(venues);
         return venues;
     }
@@ -177,7 +197,7 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
         var ev = new Event
         {
             Name = plan.Name,
-            Description = $"{plan.Name} do {organiser.Organization} tổ chức. Dữ liệu demo.",
+            Description = plan.Description,
             Category = category,
             Organiser = organiser,
             StartAt = startAt,
@@ -219,23 +239,24 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
         return ev;
     }
 
-    private static void CreateSessions(Event ev, List<Venue> venues, List<User> speakers, int index)
+    private static void CreateSessions(Event ev, EventPlan plan, Venue venue, List<User> speakers, int index)
     {
-        // 3 phiên nối nhau, không trùng giờ (BR-18, BR-19); sự kiện ở các ngày khác nhau nên không trùng địa điểm
-        (string Title, int Hour, int Hours, Venue Venue, int Capacity)[] slots =
+        // 3 phiên nối nhau cùng địa điểm, không trùng giờ (BR-18, BR-19); sự kiện ở các ngày khác nhau nên không trùng địa điểm
+        (int Hour, int Hours, int Capacity)[] slots =
         [
-            ("Khai mạc và chia sẻ chính", 0, 2, venues[0], 60),
-            ("Thực hành nhóm", 2, 3, venues[1], index % 2 == 0 ? 12 : 20),
-            ("Hỏi đáp và tổng kết", 6, 3, venues[2], 40),
+            (0, 2, 60),
+            (2, 3, index % 2 == 0 ? 12 : 20),
+            (6, 3, 40),
         ];
 
-        foreach (var slot in slots)
+        for (var s = 0; s < slots.Length; s++)
         {
+            var slot = slots[s];
             var session = new Session
             {
-                Title = slot.Title,
+                Title = plan.Sessions[s],
                 Event = ev,
-                Venue = slot.Venue,
+                Venue = venue,
                 StartAt = ev.StartAt.AddHours(slot.Hour),
                 EndAt = ev.StartAt.AddHours(slot.Hour + slot.Hours),
                 Capacity = slot.Capacity,
@@ -412,8 +433,6 @@ public sealed partial class DemoSeeder(AppDbContext db, TimeProvider time, IConf
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seed xong: {Events} sự kiện, {Sessions} phiên, {Registrations} lượt đăng ký.")]
     private static partial void LogSeeded(ILogger logger, int events, int sessions, int registrations);
-
-    private sealed record EventPlan(string Name, int Category, int DayOffset, EventStatus Status, bool IssueCertificates = false);
 
     private sealed record Accounts(User Admin, List<User> Organisers, List<User> Staff, List<User> Speakers, List<User> Participants);
 }
