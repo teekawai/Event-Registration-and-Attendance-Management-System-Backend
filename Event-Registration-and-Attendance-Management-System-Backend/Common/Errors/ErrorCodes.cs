@@ -15,6 +15,7 @@ public static class ErrorCodes
     public const string InvalidState = "INVALID_STATE";
     public const string RegistrationClosed = "REGISTRATION_CLOSED";
     public const string CheckinNotAllowed = "CHECKIN_NOT_ALLOWED";
+    public const string TooManyRequests = "TOO_MANY_REQUESTS";
     public const string InternalError = "INTERNAL_ERROR";
 
     private static readonly Dictionary<string, int> StatusByCode = new(StringComparer.Ordinal)
@@ -31,6 +32,7 @@ public static class ErrorCodes
         [InvalidState] = StatusCodes.Status422UnprocessableEntity,
         [RegistrationClosed] = StatusCodes.Status422UnprocessableEntity,
         [CheckinNotAllowed] = StatusCodes.Status422UnprocessableEntity,
+        [TooManyRequests] = StatusCodes.Status429TooManyRequests,
         [InternalError] = StatusCodes.Status500InternalServerError,
     };
 
@@ -47,6 +49,7 @@ public static class ErrorCodes
         StatusCodes.Status404NotFound => NotFound,
         StatusCodes.Status409Conflict => Conflict,
         StatusCodes.Status422UnprocessableEntity => InvalidState,
+        StatusCodes.Status429TooManyRequests => TooManyRequests,
         _ => InternalError,
     };
 }

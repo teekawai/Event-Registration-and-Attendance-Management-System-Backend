@@ -120,6 +120,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddAuthRateLimiting(builder.Configuration);
 
 // Người dùng (#4–#6)
 builder.Services.AddScoped<IUserService, UserService>();
@@ -202,6 +203,9 @@ app.UseSwaggerUI(options =>
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+// #182: giới hạn tần suất login/register theo IP (endpoint gắn [EnableRateLimiting])
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
