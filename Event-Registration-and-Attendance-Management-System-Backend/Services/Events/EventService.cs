@@ -10,6 +10,8 @@ namespace SEvent.Services.Events;
 public sealed class EventService(IEventRepository events, ICurrentUser currentUser, TimeProvider time) : IEventService
 {
     private const string CancelledByEventNote = "Sự kiện bị hủy";
+    private const string AutoAbsentNote = "Tự chốt điểm danh khi hoàn tất sự kiện";
+    private const int StatusNoteMaxLength = 500; // event_status_history.note
 
     // BR-15: sự kiện công khai
     private static readonly EventStatus[] PublicStatuses =
@@ -183,6 +185,13 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
             throw InvalidState($"Không chuyển được sự kiện từ {entity.Status} sang {toStatus}.");
         }
 
+        // BR-29, BR-27: đổi trạng thái, khóa và chuyển lượt đăng ký, ghi lịch sử chạy trong 1 transaction
+        return await events.InTransactionAsync(() => ApplyStatusAsync(id, entity, toStatus, note, now, ct), ct);
+    }
+
+    private async Task<EventDetailDto> ApplyStatusAsync(
+        int id, Event entity, EventStatus toStatus, string? note, DateTimeOffset now, CancellationToken ct)
+    {
         switch (toStatus)
         {
             case EventStatus.Published:
@@ -199,6 +208,19 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
                 break;
             case EventStatus.Completed when now < entity.EndAt:
                 throw InvalidState("Chưa tới thời gian kết thúc sự kiện.");
+            case EventStatus.Completed:
+                // BR-29: hoàn tất sự kiện thì tự chốt điểm danh, mọi lượt Confirmed còn lại → Absent, cùng lần lưu
+                var absent = await MoveRegistrationsAsync(
+                    id, [RegistrationStatus.Confirmed], RegistrationStatus.Absent, AutoAbsentNote, now, ct);
+                if (absent > 0)
+                {
+                    var auto = $"Tự chốt điểm danh: {absent} lượt chưa check-in chuyển thành Vắng.";
+                    note = note is null
+                        ? auto
+                        : $"{note[..Math.Min(note.Length, StatusNoteMaxLength - auto.Length - 3)]} ({auto})";
+                }
+
+                break;
             case EventStatus.Cancelled:
                 if (note is null)
                 {
@@ -206,21 +228,9 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
                 }
 
                 // BR-16: hủy mọi lượt Confirmed/Waitlisted của sự kiện, ghi lịch sử, cùng lần lưu
-                foreach (var registration in await events.GetActiveRegistrationsAsync(id, ct))
-                {
-                    events.AddRegistrationHistory(new RegistrationStatusHistory
-                    {
-                        RegistrationId = registration.Id,
-                        FromStatus = registration.Status,
-                        ToStatus = RegistrationStatus.Cancelled,
-                        ChangedById = currentUser.Id,
-                        ChangedAt = now,
-                        Note = CancelledByEventNote,
-                    });
-                    registration.Status = RegistrationStatus.Cancelled;
-                    registration.UpdatedAt = now;
-                }
-
+                await MoveRegistrationsAsync(
+                    id, [RegistrationStatus.Confirmed, RegistrationStatus.Waitlisted],
+                    RegistrationStatus.Cancelled, CancelledByEventNote, now, ct);
                 break;
         }
 
@@ -244,6 +254,29 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
     {
         await FindOwnedAsync(id, ct);
         return await events.GetStatusHistoryAsync(id, ct);
+    }
+
+    // Chuyển các lượt đăng ký của sự kiện sang trạng thái mới kèm lịch sử (BR-16, BR-29); trả về số lượt đã chuyển
+    private async Task<int> MoveRegistrationsAsync(
+        int eventId, RegistrationStatus[] from, RegistrationStatus to, string note, DateTimeOffset now, CancellationToken ct)
+    {
+        var registrations = await events.GetRegistrationsAsync(eventId, from, ct);
+        foreach (var registration in registrations)
+        {
+            events.AddRegistrationHistory(new RegistrationStatusHistory
+            {
+                RegistrationId = registration.Id,
+                FromStatus = registration.Status,
+                ToStatus = to,
+                ChangedById = currentUser.Id,
+                ChangedAt = now,
+                Note = note,
+            });
+            registration.Status = to;
+            registration.UpdatedAt = now;
+        }
+
+        return registrations.Count;
     }
 
     // BR-04: không tồn tại → 404, không phải chủ sở hữu → 403, Admin vượt qua

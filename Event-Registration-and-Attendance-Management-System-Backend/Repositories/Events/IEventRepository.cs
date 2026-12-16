@@ -33,8 +33,8 @@ public interface IEventRepository
     /// <summary>Có phiên nào nằm ngoài khoảng <c>[startAt, endAt]</c> không (BR-11, BR-18).</summary>
     Task<bool> HasSessionOutsideAsync(int eventId, DateTimeOffset startAt, DateTimeOffset endAt, CancellationToken ct);
 
-    /// <summary>Các lượt <c>Confirmed</c>/<c>Waitlisted</c> của mọi phiên trong sự kiện, có theo dõi thay đổi (BR-16).</summary>
-    Task<List<Registration>> GetActiveRegistrationsAsync(int eventId, CancellationToken ct);
+    /// <summary>Các lượt ở <paramref name="statuses"/> của mọi phiên trong sự kiện, có theo dõi thay đổi (BR-16, BR-29). Gọi trong <see cref="InTransactionAsync{T}"/>: SQL Server khóa các hàng đọc được (<c>UPDLOCK</c>).</summary>
+    Task<List<Registration>> GetRegistrationsAsync(int eventId, RegistrationStatus[] statuses, CancellationToken ct);
 
     void Add(Event entity);
 
@@ -44,4 +44,7 @@ public interface IEventRepository
 
     /// <summary>Một lần lưu = 1 transaction, nên đổi trạng thái và ghi lịch sử nằm chung (BR-14, BR-16).</summary>
     Task SaveChangesAsync(CancellationToken ct);
+
+    /// <summary>Chạy <paramref name="work"/> trong 1 transaction, giữ khóa hàng tới khi commit (BR-27, BR-29).</summary>
+    Task<T> InTransactionAsync<T>(Func<Task<T>> work, CancellationToken ct);
 }

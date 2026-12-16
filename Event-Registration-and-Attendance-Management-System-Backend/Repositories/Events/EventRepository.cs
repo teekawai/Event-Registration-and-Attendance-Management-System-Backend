@@ -173,11 +173,17 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
     public Task<bool> HasSessionOutsideAsync(int eventId, DateTimeOffset startAt, DateTimeOffset endAt, CancellationToken ct) =>
         db.Sessions.AnyAsync(s => s.EventId == eventId && (s.StartAt < startAt || s.EndAt > endAt), ct);
 
-    public Task<List<Registration>> GetActiveRegistrationsAsync(int eventId, CancellationToken ct) =>
-        db.Registrations
-            .Where(r => r.Session.EventId == eventId
-                && (r.Status == RegistrationStatus.Confirmed || r.Status == RegistrationStatus.Waitlisted))
+    public Task<List<Registration>> GetRegistrationsAsync(int eventId, RegistrationStatus[] statuses, CancellationToken ct)
+    {
+        var registrations = db.Database.IsRelational()
+            // BR-29: khóa như AttendanceRepository.LockConfirmedAsync để chốt điểm danh và hoàn tất sự kiện cùng lúc không ghi lịch sử 2 lần
+            ? db.Registrations.FromSql(
+                $"SELECT * FROM registrations WITH (UPDLOCK, ROWLOCK) WHERE session_id IN (SELECT id FROM sessions WHERE event_id = {eventId})")
+            : db.Registrations;
+        return registrations
+            .Where(r => r.Session.EventId == eventId && statuses.Contains(r.Status))
             .ToListAsync(ct);
+    }
 
     public void Add(Event entity) => db.Events.Add(entity);
 
@@ -186,4 +192,19 @@ public sealed class EventRepository(AppDbContext db) : IEventRepository
     public void AddRegistrationHistory(RegistrationStatusHistory history) => db.RegistrationStatusHistory.Add(history);
 
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+
+    public async Task<T> InTransactionAsync<T>(Func<Task<T>> work, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        if (!db.Database.IsRelational())
+        {
+            return await work();
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var result = await work();
+        await transaction.CommitAsync(ct);
+        return result;
+    }
 }
