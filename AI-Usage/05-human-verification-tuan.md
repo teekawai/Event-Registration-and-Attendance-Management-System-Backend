@@ -28,3 +28,4 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-027 | Tuấn | Đọc code `274a7c8`, `59195cd` | Đồng ý push | P07; PR #169 | Đạo review lại phần `Repositories/` |
 | AI-TUAN-028 | Tuấn | Đọc lại các dòng AI-Usage (13/12) | Đồng ý | PR này | — |
 | AI-TUAN-029 | — | Chưa | — | P01; #168, #169 | — |
+| AI-TUAN-030 | Tuấn | Đọc bản nháp reflection, sửa câu về cách kiểm chứng code, yêu cầu ghi vào file | Đồng ý | Tin nhắn 15/12 trong thread; PR này | Chưa đối chiếu lại với Đạo; prompt log phiên 15/12 chưa ghi |
