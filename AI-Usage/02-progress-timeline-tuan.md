@@ -264,3 +264,35 @@ Phần của Tuấn, tách khỏi [`02-progress-timeline.md`](02-progress-timeli
 - **Verification:** `gh pr checks`, `gh pr view` (mergeable `CLEAN`).
 - **Reflection:** —
 
+
+## 16/12/2026 – Tuấn (Claude Code)
+
+### AI-TUAN-031 · Review lại các PR của Đạo
+- **Initial state:** Tuấn đã đăng review ở #192 và #187 lúc 11:12 (phiên khác). Đạo sau đó trả lời thread và push thêm commit lên #187; #186, #188–#190 đã approve.
+- **AI action:** Claude Code, skill `/review-pr`, prompt P01–P03 (P02 bị Tuấn từ chối).
+- **AI output:** Bảng PR theo trạng thái. #192 chưa có động tĩnh mới, thread `StaffingService.cs:155` (lỗ hổng #191) vẫn mở. #187: 3 thread đã sửa; soạn 2 comment gợi ý (`ForwardLimit` của `X-Forwarded-For`, nhắc trả `AUTH_PERMIT_LIMIT` về 20 sau demo), đề xuất kết luận `COMMENT`.
+- **Human evaluation:** Chưa. Tuấn chưa trả lời có đăng, đổi sang `APPROVE` hay sửa nội dung.
+- **Decision:** Deferred.
+- **Implementation:** Không đăng review, không đổi code.
+- **Verification:** `gh pr view`, `gh pr checks`, `gh pr diff`, `gh api` (comment). Không chạy `dotnet test` trong worktree, không kiểm tra cách FE #68 xử lý `X-Forwarded-For`.
+- **Reflection:** —
+
+### AI-TUAN-032 · `/fix-pr` cho #199 và #201
+- **Initial state:** #199 bị Đạo Request changes: thread bắt buộc sửa race `EventService.cs:256` (BR-29, BR-27), thread nit về dữ liệu cũ, và 2 ý ngoài diff (cặp commit `Revert`, thiếu `AI-Usage`). #201 có 1 nit về KPI. Cả hai nhánh còn commit local chưa push và thiếu 6 commit mới của `main`.
+- **AI action:** Claude Code, skill `/fix-pr`, prompt P04–P06.
+- **AI output:** Bảng triage; merge `origin/main` vào hai nhánh; nhận ra `e150d38` (#201) và `1432a85` (#199: `UPDLOCK` + transaction + test SQL Server) đã có sẵn từ trước nên không viết lại; chạy format/build/test; sau khi Tuấn đồng ý thì push, sửa mô tả #199, trả lời 3 thread, 1 comment chung, thêm Đạo vào reviewer.
+- **Human evaluation:** Tuấn trả lời 3 câu: chấp nhận dữ liệu cũ (không viết script), #199 có dùng AI, cho phép chuyển nhánh; sau đó đồng ý push và nói đã đọc code.
+- **Decision:** Accepted.
+- **Implementation:** push `91b73fa` lên `fix/198-auto-absent-on-complete` (#199) và `46b5082` lên `docs/200-reschedule-overlap-tradeoff` (#201); mô tả #199 thêm khóa chống race, dữ liệu cũ, số test; reply thread `4947529898`, `4947529910`, `4947530329`.
+- **Verification:** `dotnet format --verify-no-changes` (phần kết quả cuối bị cắt khỏi output, build ngay sau đó vẫn chạy), `dotnet build -c Release -warnaserror` 0 warning, `dotnet test` 371 passed, 2 skipped. Test concurrency `EventCompleteConcurrencySqlServerTests` bị skip vì chưa đặt `SEVENT_TEST_SQLSERVER`, CI cũng không chạy nên khóa `UPDLOCK` chưa được chứng minh trên SQL Server thật. CI của 2 PR còn `pending` lúc kết thúc phiên. Chờ Đạo review lại.
+- **Reflection:** —
+
+### AI-TUAN-033 · Ghi AI-Usage
+- **Initial state:** AI-TUAN-031, 032 chưa được ghi.
+- **AI action:** Claude Code, `/ai-usage`, prompt P06.
+- **AI output:** prompt log `tuan/2026-12-16-claude-code.md` và các dòng trong file `-tuan`.
+- **Human evaluation:** Chưa.
+- **Decision:** Accepted.
+- **Implementation:** PR chỉ `AI-Usage/` (`docs/103-ai-usage-tuan-fix-pr-199-201`).
+- **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
