@@ -29,3 +29,6 @@ Phần của Tuấn, tách khỏi [`05-human-verification.md`](05-human-verifica
 | AI-TUAN-028 | Tuấn | Đọc lại các dòng AI-Usage (13/12) | Đồng ý | PR này | — |
 | AI-TUAN-029 | — | Chưa | — | P01; #168, #169 | — |
 | AI-TUAN-030 | Tuấn | Đọc bản nháp reflection, sửa câu về cách kiểm chứng code, yêu cầu ghi vào file | Đồng ý | Tin nhắn 15/12 trong thread; PR này | Chưa đối chiếu lại với Đạo; prompt log phiên 15/12 chưa ghi |
+| AI-TUAN-031 | — | Chưa | — | P01–P03 | Tuấn chưa quyết đăng review #187 |
+| AI-TUAN-032 | Tuấn | Đọc code #199 (nói "t đọc ròi" ở P06); trả lời 3 câu hỏi triage; đồng ý push | Đồng ý push | P05, P06; push `91b73fa`, `46b5082` | Chưa chạy test concurrency trên SQL Server; chờ CI và Đạo review lại |
+| AI-TUAN-033 | — | Chưa | — | P06 | — |

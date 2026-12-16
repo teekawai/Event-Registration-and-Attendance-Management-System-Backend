@@ -13,3 +13,4 @@ Phần của Tuấn, tách khỏi [`08-modified-or-rejected-cases.md`](08-modifi
 | T7 | AI-TUAN-026 | Giữ yêu cầu ảnh Postman chạy trên API thật ở #157 | **Modified**: Tuấn bỏ yêu cầu này | Tuấn thấy không cần ảnh cho PR chỉ có collection | Trả lời thread #157, PR approve được |
 | T8 | AI-TUAN-027 | Hỏi nhóm ở #164 về việc `Repositories/` để phẳng | **Modified**: Tuấn bảo gom ngay trong #169 | Tuấn quên làm cùng lúc với `Services/` | `274a7c8`; chờ Đạo review lại |
 | T9 | AI-TUAN-027 | Mở issue thêm test kiểm tra mọi route bắt đầu bằng `/api/` | **Rejected** | #168 chỉ xóa file thừa, không cần test | Trả lời thread #168, không mở issue |
+| T10 | AI-TUAN-031 | Chuyển sang nhánh `fix/198-auto-absent-on-complete` bằng `git checkout` rồi đọc feedback #199 (đáp lời "branch 199") | **Rejected**: Tuấn từ chối lệnh, gõ lại yêu cầu `/review-pr` cho PR của Đạo | Tuấn cần review PR của Đạo, không cần đổi nhánh | AI bỏ lệnh checkout, quay lại review #187 |
