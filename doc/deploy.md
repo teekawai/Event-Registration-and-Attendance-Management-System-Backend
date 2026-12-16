@@ -10,7 +10,7 @@ Internet ──443──▶ caddy ─┬─ /api/*, /swagger, /openapi/*, /healt
 | File | Vai trò |
 |---|---|
 | `compose.yaml` | SQL Server, migration (EF Core bundle), API. Dùng cả khi chạy local |
-| `compose.prod.yaml` | Thêm khi deploy: FE, Caddy, login DB riêng cho API, `restart`, không mở cổng DB/API ra ngoài |
+| `compose.prod.yaml` | Thêm khi deploy: FE, Caddy, login DB riêng cho API, `restart`, xoay log Docker (10 MB × 3 file mỗi service), không mở cổng DB/API ra ngoài |
 | `deploy/Caddyfile` | Định tuyến theo đường dẫn, HTTPS tự động |
 | `deploy/db-init.sql` | Tạo login `sevent_app` chỉ có `db_datareader` + `db_datawriter`; API không dùng `sa` |
 | `.env.prod.example` | Mẫu biến môi trường; trên VPS copy thành `.env` |
