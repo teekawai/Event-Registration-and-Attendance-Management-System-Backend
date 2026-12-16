@@ -95,7 +95,7 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
         var emails = rows.Select(r => r.Email).Distinct().ToList();
         await ValidateAsync(ev, rows, await xml.ListSessionsAsync(eventId, ct), emails, ct);
 
-        // BR-08: sinh mã + hash BCrypt cho email mới ngoài transaction (mỗi hash ~0,2 s), để không giữ khóa phiên lâu
+        // BR-08: sinh mã + hash BCrypt cho email mới ngoài transaction (work factor thấp, xem ActivationCodeHasher), để không giữ khóa phiên lâu
         var prepared = await PrepareAccountsAsync(emails, ct);
 
         return await xml.InTransactionAsync(
@@ -138,7 +138,7 @@ public sealed class RegistrationXmlService(IXmlRepository xml, ICurrentUser curr
             (email, _) =>
             {
                 var code = CodeGenerator.Generate();
-                result[email] = (code, BCrypt.Net.BCrypt.HashPassword(code));
+                result[email] = (code, ActivationCodeHasher.Hash(code));
                 return ValueTask.CompletedTask;
             });
         return new Dictionary<string, (string Code, string Hash)>(result);
