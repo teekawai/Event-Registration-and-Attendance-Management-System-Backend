@@ -38,8 +38,9 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      # Đọc IP client từ X-Forwarded-For do Caddy đặt (Caddy bỏ X-Forwarded-For client tự gửi), để giới hạn tần suất
-      # login/register (#182) tính theo IP thật; API không mở cổng ra ngoài nên chỉ Caddy gửi được header này
+      # Đọc IP client từ X-Forwarded-For để giới hạn tần suất login/register (#182) tính theo IP thật: Caddy đặt header
+      # (bỏ header client tự gửi), FE chuyển tiếp nó khi gọi login/register từ server (FE #66). API không mở cổng ra
+      # ngoài nên chỉ Caddy và FE gửi được header này
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       # API không dùng sa: chỉ sevent_app (db_datareader + db_datawriter)
       ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sevent_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
