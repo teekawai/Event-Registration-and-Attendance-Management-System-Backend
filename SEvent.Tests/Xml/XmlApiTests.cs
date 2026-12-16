@@ -90,6 +90,8 @@ public class XmlApiTests(InMemoryApiFactory factory) : IClassFixture<InMemoryApi
         Assert.Equal([Role.Participant], created.Roles.Select(r => r.Role));
         var code = codes.Single(c => c.GetProperty("email").GetString() == newEmails[0]).GetProperty("activationCode").GetString();
         Assert.True(BCrypt.Net.BCrypt.Verify(code, created.ActivationCodeHash));
+        // #181: 2000 email mới không làm đầy CPU
+        Assert.StartsWith("$2a$04$", created.ActivationCodeHash, StringComparison.Ordinal);
     }
 
     [Fact]
