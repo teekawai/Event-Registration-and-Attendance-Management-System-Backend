@@ -153,6 +153,42 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
     }
 
     [Fact]
+    public async Task AssignStaff_InactiveAccountRemovedByInviterThenOtherOrganiser_NoNewCode()
+    {
+        // BR-08, #191: A mời → A gỡ (không còn liên kết) → B gán: không nhận mã, mã A đã báo vẫn dùng được
+        var (organiserA, eventA, _) = await AddEventAsync();
+        var (organiserB, eventB, _) = await AddEventAsync();
+        var email = Unique("moi.roi.go");
+        var clientA = As(organiserA, Role.Organiser);
+        var first = await ReadJsonAsync(await clientA.PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Người Bị Gỡ" }));
+        Assert.Equal(HttpStatusCode.NoContent, (await clientA.DeleteAsync($"/api/events/{eventA}/staff/{first.GetProperty("userId").GetInt32()}")).StatusCode);
+
+        var response = await As(organiserB, Role.Organiser).PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadJsonAsync(response)).GetProperty("activationCode").ValueKind);
+        var hash = (await factory.FindUserAsync(email))!.ActivationCodeHash;
+        Assert.True(BCrypt.Net.BCrypt.Verify(first.GetProperty("activationCode").GetString(), hash));
+    }
+
+    [Fact]
+    public async Task AssignStaff_InactiveAccountWithoutLinksByInviter_NoNewCode()
+    {
+        // BR-08, #191: không còn liên kết thì không biết ai đã mời, kể cả Organiser đã mời cũng nhờ Admin cấp lại
+        var (organiser, eventA, _) = await AddEventAsync();
+        var (_, eventB, _) = await AddEventAsync(organiser);
+        var email = Unique("go.roi.gan.lai");
+        var client = As(organiser, Role.Organiser);
+        var first = await ReadJsonAsync(await client.PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Gán Lại" }));
+        await client.DeleteAsync($"/api/events/{eventA}/staff/{first.GetProperty("userId").GetInt32()}");
+
+        var response = await client.PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadJsonAsync(response)).GetProperty("activationCode").ValueKind);
+    }
+
+    [Fact]
     public async Task AssignSpeaker_InactiveAccountWithRegistrationAtOtherOrganiser_NoNewCode()
     {
         // BR-08, #191: tài khoản tạo khi nhập XML có lượt đăng ký ở sự kiện của A

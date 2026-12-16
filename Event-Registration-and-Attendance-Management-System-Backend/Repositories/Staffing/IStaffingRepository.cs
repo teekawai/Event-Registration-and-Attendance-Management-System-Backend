@@ -21,6 +21,9 @@ public interface IStaffingRepository
     /// </summary>
     Task<bool> HasLinksOutsideOrganiserAsync(int userId, int organiserId, CancellationToken ct);
 
+    /// <summary>Tài khoản có ít nhất 1 lượt đăng ký (mọi trạng thái) hoặc phân công Staff/Speaker không (BR-08).</summary>
+    Task<bool> HasAnyLinkAsync(int userId, CancellationToken ct);
+
     Task<bool> IsStaffAsync(int eventId, int userId, CancellationToken ct);
 
     Task<bool> IsSpeakerAsync(int sessionId, int userId, CancellationToken ct);

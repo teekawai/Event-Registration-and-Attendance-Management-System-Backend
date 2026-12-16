@@ -149,11 +149,14 @@ public sealed class StaffingService(IStaffingRepository staffing, ICurrentUser c
 
     /// <summary>
     /// BR-08: cấp lại mã cho tài khoản chưa kích hoạt đã có chỉ khi người gán là Admin (đường lấy lại mã khi mất),
-    /// hoặc mọi lượt đăng ký và phân công của tài khoản đều thuộc sự kiện của Organiser đang gán. Nếu không,
-    /// Organiser khác lấy được mã mới, kích hoạt thay chủ email và vô hiệu mã người đó đã nhận (#191).
+    /// hoặc tài khoản còn ít nhất 1 lượt đăng ký/phân công và mọi liên kết đều thuộc sự kiện của Organiser đang gán.
+    /// Tài khoản không còn liên kết nào (ví dụ người mời đã gỡ) thì chỉ Admin cấp lại: không biết ai đã mời, nên Organiser
+    /// khác không được lấy mã mới, kích hoạt thay chủ email và vô hiệu mã người đó đã nhận (#191).
     /// </summary>
     private async Task<bool> CanReissueCodeAsync(int userId, CancellationToken ct) =>
-        currentUser.IsAdmin || !await staffing.HasLinksOutsideOrganiserAsync(userId, currentUser.Id, ct);
+        currentUser.IsAdmin
+        || (await staffing.HasAnyLinkAsync(userId, ct)
+            && !await staffing.HasLinksOutsideOrganiserAsync(userId, currentUser.Id, ct));
 
     private async Task EnsureEventOwnerAsync(int eventId, CancellationToken ct)
     {

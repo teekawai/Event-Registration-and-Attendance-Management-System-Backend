@@ -21,6 +21,11 @@ public sealed class StaffingRepository(AppDbContext db) : IStaffingRepository
         || await db.EventStaff.AnyAsync(s => s.UserId == userId && s.Event.OrganiserId != organiserId, ct)
         || await db.SessionSpeakers.AnyAsync(s => s.UserId == userId && s.Session.Event.OrganiserId != organiserId, ct);
 
+    public async Task<bool> HasAnyLinkAsync(int userId, CancellationToken ct) =>
+        await db.Registrations.AnyAsync(r => r.ParticipantId == userId, ct)
+        || await db.EventStaff.AnyAsync(s => s.UserId == userId, ct)
+        || await db.SessionSpeakers.AnyAsync(s => s.UserId == userId, ct);
+
     public Task<bool> IsStaffAsync(int eventId, int userId, CancellationToken ct) =>
         db.EventStaff.AnyAsync(s => s.EventId == eventId && s.UserId == userId, ct);
 
