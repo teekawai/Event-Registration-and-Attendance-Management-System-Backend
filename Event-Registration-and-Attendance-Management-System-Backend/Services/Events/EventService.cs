@@ -185,6 +185,13 @@ public sealed class EventService(IEventRepository events, ICurrentUser currentUs
             throw InvalidState($"Không chuyển được sự kiện từ {entity.Status} sang {toStatus}.");
         }
 
+        // BR-29, BR-27: đổi trạng thái, khóa và chuyển lượt đăng ký, ghi lịch sử chạy trong 1 transaction
+        return await events.InTransactionAsync(() => ApplyStatusAsync(id, entity, toStatus, note, now, ct), ct);
+    }
+
+    private async Task<EventDetailDto> ApplyStatusAsync(
+        int id, Event entity, EventStatus toStatus, string? note, DateTimeOffset now, CancellationToken ct)
+    {
         switch (toStatus)
         {
             case EventStatus.Published:
