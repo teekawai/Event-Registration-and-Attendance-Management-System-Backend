@@ -74,6 +74,7 @@ public static class ProblemDetailsSetup
         StatusCodes.Status404NotFound => "Không tìm thấy tài nguyên.",
         StatusCodes.Status405MethodNotAllowed => "Phương thức không được hỗ trợ.",
         StatusCodes.Status415UnsupportedMediaType => "Định dạng dữ liệu không được hỗ trợ.",
+        StatusCodes.Status429TooManyRequests => "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
         _ => "Đã có lỗi xảy ra, vui lòng thử lại sau.",
     };
 

@@ -94,6 +94,8 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
         Assert.Equal([Role.Staff, Role.Participant], user.Roles.Select(r => r.Role).Order());
         // BR-08: chỉ lưu hash
         Assert.True(BCrypt.Net.BCrypt.Verify(code, user.ActivationCodeHash));
+        // #181: hash mã kích hoạt dùng work factor thấp
+        Assert.StartsWith("$2a$04$", user.ActivationCodeHash, StringComparison.Ordinal);
 
         var login = await factory.CreateClient().PostAsJsonAsync("/api/auth/login", new { email, password = Password });
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
@@ -128,6 +130,96 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
         var hash = (await factory.FindUserAsync(email))!.ActivationCodeHash;
         Assert.True(BCrypt.Net.BCrypt.Verify(newCode, hash));
         Assert.False(oldCode != newCode && BCrypt.Net.BCrypt.Verify(oldCode, hash));
+    }
+
+    [Fact]
+    public async Task AssignStaff_InactiveAccountInvitedByOtherOrganiser_AssignsWithoutNewCode()
+    {
+        // BR-08, #191: Organiser B gán người do A mời → không nhận mã, mã A đã báo cho người đó vẫn dùng được
+        var (organiserA, eventA, _) = await AddEventAsync();
+        var (organiserB, eventB, _) = await AddEventAsync();
+        var email = Unique("moi.boi.a");
+
+        var first = await ReadJsonAsync(await As(organiserA, Role.Organiser)
+            .PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Người Được Mời" }));
+        var response = await As(organiserB, Role.Organiser).PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await ReadJsonAsync(response);
+        Assert.False(body.GetProperty("isActivated").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("activationCode").ValueKind);
+        var hash = (await factory.FindUserAsync(email))!.ActivationCodeHash;
+        Assert.True(BCrypt.Net.BCrypt.Verify(first.GetProperty("activationCode").GetString(), hash));
+    }
+
+    [Fact]
+    public async Task AssignStaff_InactiveAccountRemovedByInviterThenOtherOrganiser_NoNewCode()
+    {
+        // BR-08, #191: A mời → A gỡ (không còn liên kết) → B gán: không nhận mã, mã A đã báo vẫn dùng được
+        var (organiserA, eventA, _) = await AddEventAsync();
+        var (organiserB, eventB, _) = await AddEventAsync();
+        var email = Unique("moi.roi.go");
+        var clientA = As(organiserA, Role.Organiser);
+        var first = await ReadJsonAsync(await clientA.PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Người Bị Gỡ" }));
+        Assert.Equal(HttpStatusCode.NoContent, (await clientA.DeleteAsync($"/api/events/{eventA}/staff/{first.GetProperty("userId").GetInt32()}")).StatusCode);
+
+        var response = await As(organiserB, Role.Organiser).PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadJsonAsync(response)).GetProperty("activationCode").ValueKind);
+        var hash = (await factory.FindUserAsync(email))!.ActivationCodeHash;
+        Assert.True(BCrypt.Net.BCrypt.Verify(first.GetProperty("activationCode").GetString(), hash));
+    }
+
+    [Fact]
+    public async Task AssignStaff_InactiveAccountWithoutLinksByInviter_NoNewCode()
+    {
+        // BR-08, #191: không còn liên kết thì không biết ai đã mời, kể cả Organiser đã mời cũng nhờ Admin cấp lại
+        var (organiser, eventA, _) = await AddEventAsync();
+        var (_, eventB, _) = await AddEventAsync(organiser);
+        var email = Unique("go.roi.gan.lai");
+        var client = As(organiser, Role.Organiser);
+        var first = await ReadJsonAsync(await client.PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Gán Lại" }));
+        await client.DeleteAsync($"/api/events/{eventA}/staff/{first.GetProperty("userId").GetInt32()}");
+
+        var response = await client.PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadJsonAsync(response)).GetProperty("activationCode").ValueKind);
+    }
+
+    [Fact]
+    public async Task AssignSpeaker_InactiveAccountWithRegistrationAtOtherOrganiser_NoNewCode()
+    {
+        // BR-08, #191: tài khoản tạo khi nhập XML có lượt đăng ký ở sự kiện của A
+        var (_, _, sessionA) = await AddEventAsync();
+        var (organiserB, _, sessionB) = await AddEventAsync();
+        var user = await factory.AddUserAsync(Unique("nhap.xml"), null, "Người Nhập XML", Role.Participant);
+        await AddRegistrationAsync(user.Id, sessionA);
+
+        var response = await As(organiserB, Role.Organiser).PostAsJsonAsync($"/api/sessions/{sessionB}/speakers", new { email = user.Email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadJsonAsync(response)).GetProperty("activationCode").ValueKind);
+        Assert.Null((await factory.FindUserAsync(user.Email))!.ActivationCodeHash);
+    }
+
+    [Fact]
+    public async Task AssignStaff_AdminReassignsInactiveAccountOfOtherOrganiser_NewCode()
+    {
+        // BR-08, #191: Admin cấp lại được mã cho người làm mất mã
+        var (organiserA, eventA, _) = await AddEventAsync();
+        var (_, eventB, _) = await AddEventAsync();
+        var admin = await factory.AddUserAsync(Unique("admin"), Password, Role.Admin);
+        var email = Unique("mat.ma");
+        await As(organiserA, Role.Organiser).PostAsJsonAsync($"/api/events/{eventA}/staff", new { email, fullName = "Người Mất Mã" });
+
+        var response = await As(admin.Id, Role.Admin).PostAsJsonAsync($"/api/events/{eventB}/staff", new { email });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var code = (await ReadJsonAsync(response)).GetProperty("activationCode").GetString();
+        Assert.NotNull(code);
+        Assert.True(BCrypt.Net.BCrypt.Verify(code, (await factory.FindUserAsync(email))!.ActivationCodeHash));
     }
 
     [Fact]
@@ -363,6 +455,23 @@ public class StaffingApiTests(InMemoryApiFactory factory) : IClassFixture<InMemo
         db.Events.Add(ev);
         await db.SaveChangesAsync();
         return (ownerId, ev.Id, session.Id);
+    }
+
+    private async Task AddRegistrationAsync(int participantId, int sessionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Registrations.Add(new Registration
+        {
+            Code = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
+            SessionId = sessionId,
+            ParticipantId = participantId,
+            Status = RegistrationStatus.Confirmed,
+            Source = RegistrationSource.XmlImport,
+            RegisteredAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync();
     }
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>

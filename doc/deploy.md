@@ -10,7 +10,7 @@ Internet ──443──▶ caddy ─┬─ /api/*, /swagger, /openapi/*, /healt
 | File | Vai trò |
 |---|---|
 | `compose.yaml` | SQL Server, migration (EF Core bundle), API. Dùng cả khi chạy local |
-| `compose.prod.yaml` | Thêm khi deploy: FE, Caddy, login DB riêng cho API, `restart`, không mở cổng DB/API ra ngoài |
+| `compose.prod.yaml` | Thêm khi deploy: FE, Caddy, login DB riêng cho API, `restart`, xoay log Docker (10 MB × 3 file mỗi service), không mở cổng DB/API ra ngoài |
 | `deploy/Caddyfile` | Định tuyến theo đường dẫn, HTTPS tự động |
 | `deploy/db-init.sql` | Tạo login `sevent_app` chỉ có `db_datareader` + `db_datawriter`; API không dùng `sa` |
 | `.env.prod.example` | Mẫu biến môi trường; trên VPS copy thành `.env` |
@@ -37,6 +37,8 @@ docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 ```
 
 Thứ tự chạy: `db` khỏe → `migrate` áp migration rồi thoát → `db-init` tạo/cập nhật login `sevent_app` rồi thoát → `api`, `fe`, `caddy`.
+
+**Rate limit login/register (#182):** mặc định 20 lần/phút mỗi IP (`AUTH_PERMIT_LIMIT` trong `.env`). Buổi demo cả lớp vào chung một mạng NAT (cùng 1 IP public) thì đặt `AUTH_PERMIT_LIMIT=60` rồi `docker compose -f compose.yaml -f compose.prod.yaml up -d api`; demo xong trả về 20.
 
 Secret chỉ nằm trong `.env` trên VPS (và GitHub Secrets khi làm CD #96), không commit, không dán vào issue/PR/chat.
 

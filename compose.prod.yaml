@@ -6,8 +6,16 @@
 # Deploy tay thì `up --build` build tại chỗ và gắn cùng tên image.
 # Hướng dẫn đầy đủ: doc/deploy.md
 
+# Log Docker (json-file) mặc định không giới hạn dung lượng: xoay ở 10 MB, giữ 3 file mỗi service để đĩa VPS không đầy dần
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   db:
+    logging: *logging
     restart: unless-stopped
     environment:
       # Bản Developer (mặc định của image) không được dùng cho môi trường thật; Express miễn phí, giới hạn 10 GB/DB
@@ -17,9 +25,11 @@ services:
 
   # Tạo login sevent_app chỉ có quyền đọc/ghi DB, chạy sau migration, chạy lại an toàn (đổi mật khẩu nếu login đã có)
   migrate:
+    logging: *logging
     image: ghcr.io/teekawai/sevent-migrator:${IMAGE_TAG:-latest}
 
   db-init:
+    logging: *logging
     image: mcr.microsoft.com/mssql/server:2022-latest
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "db,1433", "-U", "sa", "-C", "-b", "-i", "/db-init.sql"]
     environment:
@@ -34,10 +44,17 @@ services:
         condition: service_completed_successfully
 
   api:
+    logging: *logging
     image: ghcr.io/teekawai/sevent-api:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      # Đọc IP client từ X-Forwarded-For để giới hạn tần suất login/register (#182) tính theo IP thật: Caddy đặt header
+      # (bỏ header client tự gửi), FE chuyển tiếp nó khi gọi login/register từ server (FE #68). API chỉ tin header từ
+      # địa chỉ trong mạng private (mạng docker), xem Middleware/TrustedProxyHeaders.cs
+      ForwardedHeaders__Enabled: "true"
+      # Số lần login/register mỗi IP mỗi phút (#182), mặc định 20; buổi demo cả lớp chung NAT nâng lên, xem doc/deploy.md
+      RateLimiting__AuthPermitLimit: ${AUTH_PERMIT_LIMIT:-20}
       # API không dùng sa: chỉ sevent_app (db_datareader + db_datawriter)
       ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-sevent};User Id=sevent_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
     # Chỉ đi qua Caddy
@@ -47,6 +64,7 @@ services:
         condition: service_completed_successfully
 
   fe:
+    logging: *logging
     image: ghcr.io/teekawai/sevent-fe:${FE_IMAGE_TAG:-latest}
     build:
       # Build thẳng từ repo FE (public), không cần clone tay; đổi FE_REF để deploy branch/tag khác
@@ -60,6 +78,7 @@ services:
       - api
 
   caddy:
+    logging: *logging
     image: caddy:2
     restart: unless-stopped
     environment:
