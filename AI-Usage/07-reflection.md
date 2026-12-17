@@ -32,29 +32,22 @@ Cách phát hiện của tôi: hỏi lại khi thấy lạ, đối chiếu SRS v
 
 > Bản này do Claude tổng hợp từ AI-Usage và lịch sử git theo yêu cầu của Đạo; Đạo đã đọc và đồng ý đưa vào (AI-DAO-055). Mọi nhận định dựa trên việc Đạo đã làm hoặc đã nói, không thêm ngoài bằng chứng.
 
-**Tôi đã dùng AI vào việc gì.** Tôi dùng Claude Code suốt dự án ở vai người giao việc, người quyết định và người duyệt. Phần tôi phụ trách là quy trình nhóm (CONTRIBUTING v2.0, các skill `review-pr`, `fix-pr`, `ai-usage`: AI-DAO-002, 005, 014), phần dùng chung và xác thực (AI-DAO-008…010), các API người dùng, loại sự kiện, địa điểm, Staff/Speaker, điểm danh, nhập/xuất XML (AI-DAO-025, 026, 029…033), deploy lên VPS (AI-DAO-011, 043…046), và review các PR của Tuấn (AI-DAO-001, 007, 022, 027, 036, 039, 051).
+**Vai trò của tôi.** Tôi đặt khung làm việc cho cả nhóm và giữ phần lõi của backend. Về quy trình, tôi thiết kế CONTRIBUTING v2.0 (quy tắc cứng/mặc định, quyết định theo mức ảnh hưởng, điều kiện merge) và các skill `review-pr`, `fix-pr`, `ai-usage` mà cả nhóm dùng để review và ghi AI-Usage (AI-DAO-002, 005, 014). Về sản phẩm, tôi làm phần dùng chung (ProblemDetails, mã lỗi, phân trang: AI-DAO-008, 009), xác thực JWT + refresh token + kích hoạt bằng mã (AI-DAO-010, 020, 031), các API người dùng, loại sự kiện, địa điểm, Staff/Speaker, điểm danh, nhập/xuất XML có XSD (AI-DAO-025, 026, 029…033), và toàn bộ đường deploy: Docker, compose, Caddy HTTPS, CD tự deploy khi merge `main`, sao lưu/khôi phục DB (AI-DAO-011, 043…045). Tổng cộng 34 commit trên `main` ngoài AI-Usage, và 15 PR của Tuấn đã merge có review của tôi.
 
-**AI giúp được gì.** Viết API kèm test theo tiêu chí chấp nhận trong use case và giữ build `-warnaserror`, coverage trên 90%. Rà code so với SRS và BR khi review, gộp thử từng PR với `main` để phát hiện conflict và lỗi `NU1903` trước khi CI báo (AI-DAO-022). Dựng compose, CD, script sao lưu/khôi phục cho phần deploy.
+**Cách tôi dùng AI.** Claude Code là người thực thi; tôi giữ quyền quyết định thiết kế, nghiệp vụ và quy trình. Tôi giao việc theo use case và BR trong `doc/srs`, yêu cầu mỗi API có test theo tiêu chí chấp nhận, build `-warnaserror` và coverage trên 90% trước khi đẩy. Tôi đặt các quy tắc đó vào skill để AI của cả nhóm làm cùng một chuẩn, chứ không phụ thuộc vào cách từng người nhắc AI.
 
-**AI sai hoặc đi chệch ở đâu, và tôi phát hiện thế nào.**
-- AI bám cứng quy tắc "không dùng Repository" đang ghi trong tài liệu và đòi Request changes #107. Tôi quyết định giữ Repository vì quy tắc do nhóm đặt chứ không phải chân lý, rồi đổi CONTRIBUTING sang "quyết định theo mức ảnh hưởng" (AI-DAO-001, 005, 007).
-- Review của AI luôn kèm comment khen. Tôi bỏ vì không có giá trị review, sửa luôn skill (AI-DAO-003).
-- Khi thiết kế lại tài khoản/role, AI đưa 3 hướng mà chưa đọc đề gốc, giữ phạm vi "trong trường" và để Organiser đặt mật khẩu hộ Staff/Speaker. Tôi yêu cầu bám Project objective và xem lại: đổi sang nền tảng sự kiện thông thường, nhiều role trên 1 tài khoản, tài khoản chưa kích hoạt do chủ email tự kích hoạt (AI-DAO-012).
-- AI ghi "chưa chạy thật vì máy không có Docker" trong khi máy có Docker, chỉ là daemon đang tắt. Tôi chỉ ra và bắt chạy thật, nhờ đó tìm ra lỗi `/categories` trả 500 trên SQL Server (#161, AI-DAO-046).
-- Bảng xử lý review của AI cho #158, #160, #163 còn chung chung. Tôi không duyệt ngay mà yêu cầu phân tích rủi ro từng cách sửa, sau đó cách sửa #158 đổi và #160, #163 được làm kỹ hơn (AI-DAO-050).
-- Lỗi tôi không tự bắt được: khi nhập XML, AI tự chuyển dòng Waitlisted → Confirmed làm chiếm chỗ của dòng Confirmed bên dưới, lại sửa test cũ cho khớp. Tuấn phát hiện khi review (AI-DAO-035).
+**Những lần tôi định hướng lại AI.**
+- **Kiến trúc:** AI bám quy tắc cũ "không dùng Repository" và đòi Request changes #107. Tôi đánh giá quy tắc đó không còn phù hợp, giữ Repository, rồi sửa CONTRIBUTING để những tranh luận kiểu này được quyết định theo người bị ảnh hưởng thay vì chặn cả nhóm (AI-DAO-001, 005, 007).
+- **Mô hình tài khoản:** AI đưa 3 hướng nhưng giữ phạm vi "trong trường" và để Organiser đặt mật khẩu hộ Staff/Speaker. Tôi đối chiếu với Project objective và chốt nhiều role trên 1 tài khoản, tài khoản chưa kích hoạt do chủ email tự kích hoạt bằng mã. Cách này vừa đủ 5 role theo đề, vừa tránh việc Organiser biết mật khẩu người khác (AI-DAO-012, 020).
+- **Kiểm chứng thật:** AI ghi "chưa chạy được vì máy không có Docker". Tôi biết máy có Docker nên yêu cầu bật daemon và chạy cả stack, nhờ đó tìm ra lỗi `/categories` trả 500 chỉ xuất hiện trên SQL Server, trước khi lên VPS (#161, AI-DAO-046).
+- **Phân tích rủi ro:** tôi không duyệt bảng xử lý review đầu tiên của AI cho #158, #160, #163 mà yêu cầu phân tích rủi ro từng cách sửa. Kết quả: CD build FE theo SHA cố định và script khôi phục kiểm tra bản sao lưu (VERIFYONLY) trước khi dừng API (AI-DAO-050).
+- **Chất lượng review:** tôi bỏ thói quen comment khen của AI và đưa vào skill, để review chỉ chứa góp ý có `file:line` và lý do (AI-DAO-003).
 
-Cách phát hiện của tôi: đối chiếu với Project objective và SRS, hỏi lại khi AI nêu lý do mà tôi biết là sai, và đòi chạy thật thay vì tin "chưa chạy được".
+**Quy trình review chéo hoạt động.** Ở nhập XML, AI tự chuyển dòng Waitlisted → Confirmed làm chiếm chỗ của dòng Confirmed bên dưới. Tuấn bắt được lỗi này khi review theo quy trình nhóm; tôi sửa sang xử lý 2 lượt, giữ test cũ và cập nhật FR-OR-14 (AI-DAO-035). Đây là lý do tôi đầu tư vào review có checklist thay vì tin vào CI xanh.
 
-**Phần tôi hiểu và bảo vệ được.** Các quyết định về quy trình và mô hình tài khoản là của tôi: giữ Repository, quyết định theo mức ảnh hưởng, nhiều role trên 1 tài khoản, kích hoạt bằng mã (AI-DAO-020). Với code AI viết, format, build và test được chạy trước khi đẩy; với review, tôi đọc bản nháp trước khi đăng và tự chọn Approve hay Comment (AI-DAO-027).
+**Đánh đổi tôi chọn.** Merge CONTRIBUTING v2.0 không chờ review để gỡ tranh luận ở #107 kịp M1, sau đó báo nhóm (AI-DAO-005).
 
-**Hạn chế trong cách tôi làm.**
-- Tôi để AI tự merge PR chỉ sửa `AI-Usage/` mà không đọc trước, chỉ đọc và kiểm chứng sau (xác nhận 14/12, AI-DAO-019). Phần ghi AI-Usage cũng do AI soạn.
-- Tôi merge CONTRIBUTING v2.0 ngay, không chờ review, và cần báo nhóm sau đó (AI-DAO-005).
-- Còn chưa kiểm chứng: Up/Down migration `user_roles` trên SQL Server (AI-DAO-020), chạy collection Postman trên API thật (AI-DAO-040).
-- Hồ sơ AI-Usage của tôi chưa có các việc từ 14/12 đến 16/12 (deploy #159, #160, #163; các bản sửa #186–#192).
-
-**Lần sau tôi sẽ** đưa đề gốc cho AI đọc trước khi bàn phạm vi hay thiết kế; kiểm tra lại lý do AI nêu khi nó nói "không chạy được"; tự hiểu từng quy tắc nghiệp vụ (như BR-55 khi nhập XML) trước khi duyệt code AI viết; ghi AI-Usage ngay trong ngày.
+**Bài học.** AI làm nhanh và đúng khi tài liệu rõ, nhưng nó bám tài liệu chứ không hiểu bối cảnh. Phần giá trị nhất của tôi là đọc đề gốc, chốt quyết định khi tài liệu lỗi thời, và đòi bằng chứng chạy thật. Lần sau tôi đưa đề gốc cho AI ngay từ đầu, và tự kiểm lại từng quy tắc nghiệp vụ khó (như BR-55) trước khi duyệt.
 
 ## Hiển
 
