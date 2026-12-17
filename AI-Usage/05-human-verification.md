@@ -61,3 +61,4 @@ Việc **người** đã làm để xác nhận output của AI, và việc còn
 | AI-DAO-052 | Đạo | Đọc và kiểm chứng output của AI trước khi push (Đạo xác nhận 14/12) | Đồng ý | PR này | — |
 | AI-DAO-053 | Đạo | Xác nhận cặp FE đã đồng ý H6 | Đồng ý merge | Thread đã resolve trên #170; commit squash ef9a7a1 | Bổ sung tên người FE chốt, ngày chốt hoặc link tin nhắn; Tuấn xem câu trả lời ở thread |
 | AI-DAO-054 | Đạo | Đọc và kiểm chứng output của AI trước khi push (Đạo xác nhận 14/12) | Đồng ý | PR này | — |
+| AI-DAO-055 | Đạo | Đọc bản nháp reflection trước khi commit | Đồng ý, không sửa | PR này | — |

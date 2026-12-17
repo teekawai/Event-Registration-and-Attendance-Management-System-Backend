@@ -552,3 +552,15 @@ Theo mẫu mục VIII của Project objective (Initial state, AI action, AI outp
 - **Implementation:** nhánh `docs/81-ai-usage-dao-1213-merge-170`.
 - **Verification:** quét ID trên mọi nhánh remote; `grep` không có dữ liệu nhạy cảm; CI.
 - **Reflection:** —
+
+## 17/12/2026 – Đạo (Claude Code)
+
+### AI-DAO-055 · Reflection của Đạo
+- **Initial state:** `07-reflection.md` có phần Tuấn (AI-TUAN-030), phần Đạo còn trống; đề (mục III) bắt buộc reflection.
+- **AI action:** Claude Code, prompt P01–P02.
+- **AI output:** nháp phần Đạo (việc dùng AI, AI giúp gì, AI sai ở đâu và cách phát hiện, phần hiểu và bảo vệ được, hạn chế, lần sau), dẫn ID AI-DAO-001…050; ghi chú bản do Claude tổng hợp. AI nêu rõ quy ước "tự viết" và để Đạo đọc trước khi commit.
+- **Human evaluation:** Đạo đọc và đồng ý ("ổn rồi").
+- **Decision:** Accepted.
+- **Implementation:** `AI-Usage/07-reflection.md`, nhánh `docs/103-ai-usage-dao-reflection`.
+- **Verification:** mọi nhận định đối chiếu với register, `08-modified-or-rejected-cases.md`, `04-output-evaluation.md`, `git log`; `grep` không có dữ liệu nhạy cảm; CI.
+- **Reflection:** —
